@@ -73,6 +73,23 @@ void main() {
       expect(tester.widget<Text>(find.byType(Text)).style, style);
     });
 
+    testWidgets('draws the fraction glyph larger than the digits', (
+      tester,
+    ) async {
+      await tester.pumpDesignSystem(
+        AmountText(
+          quantity: Quantity(5, 4),
+          unit: 'tsp',
+          style: const TextStyle(fontSize: 16),
+        ),
+      );
+
+      final spans = tester.widget<Text>(find.byType(Text)).textSpan!;
+      final fraction = (spans as TextSpan).children![1] as TextSpan;
+      expect(fraction.text, '¼');
+      expect(fraction.style?.fontSize, 16 * 1.25);
+    });
+
     test('joins number and unit with a non-breaking space', () {
       expect(AmountText.textFor(Quantity(3, 4), 'cup'), '¾ cup');
       expect(AmountText.textFor(Quantity(3), null), '3');

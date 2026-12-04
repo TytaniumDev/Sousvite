@@ -12,6 +12,7 @@ void main() {
         standard.numberLarge,
         standard.number,
         standard.amount,
+        standard.ingredientAmount,
         standard.cookingAmount,
         standard.cookingTimer,
       ]) {
@@ -22,6 +23,12 @@ void main() {
     test('amount inherits the surrounding size', () {
       expect(standard.amount.fontSize, isNull);
       expect(standard.amount.fontWeight, FontWeight.w600);
+    });
+
+    test('an ingredient amount is a step larger than body text', () {
+      expect(standard.ingredientAmount.fontSize, 18);
+      expect(standard.ingredientAmount.height, 24 / 18);
+      expect(standard.ingredientAmount.fontWeight, FontWeight.w600);
     });
 
     test('cooking step sizes match the spec', () {

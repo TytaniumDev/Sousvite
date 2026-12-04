@@ -1,4 +1,5 @@
 import 'package:design_system/src/theme/context_ext.dart';
+import 'package:design_system/src/widgets/amount_spans.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:units/units.dart';
 
@@ -6,7 +7,9 @@ import 'package:units/units.dart';
 /// "1 ½ cups" (DESIGN_SYSTEM.md §5.4), or a range: "2–3 Tbsp".
 ///
 /// The number comes from [quantity] through `QuantityFormat`. The unit word
-/// is a user-facing string, so the app passes it already localized.
+/// is a user-facing string, so the app passes it already localized. Fraction
+/// glyphs are drawn a little larger than the digits, so "¼" reads as well
+/// as "1".
 class const AmountText({
   /// How much: `Quantity(3, 2)` shows as "1 ½".
   required final Quantity quantity,
@@ -49,12 +52,17 @@ class const AmountText({
   ) => '${textFor(quantity, unit)}–${textFor(quantityMax, unitMax)}';
 
   @override
-  Widget build(BuildContext context) => Text(
-    switch (quantityMax) {
-      null => textFor(quantity, unit),
-      final max => rangeTextFor(quantity, unit, max, unitMax),
-    },
-    semanticsLabel: semanticsLabel,
-    style: style ?? context.appText.amount,
-  );
+  Widget build(BuildContext context) {
+    final style = this.style ?? context.appText.amount;
+    return Text.rich(
+      TextSpan(
+        children: amountSpans(switch (quantityMax) {
+          null => textFor(quantity, unit),
+          final max => rangeTextFor(quantity, unit, max, unitMax),
+        }, style: DefaultTextStyle.of(context).style.merge(style)),
+      ),
+      semanticsLabel: semanticsLabel,
+      style: style,
+    );
+  }
 }
