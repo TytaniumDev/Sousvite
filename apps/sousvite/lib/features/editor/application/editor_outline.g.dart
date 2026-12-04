@@ -553,6 +553,98 @@ final class EditorScannedProductFamily extends $Family
   String toString() => r'editorScannedProductProvider';
 }
 
+/// What the user said a scanned line uses, in grams, or null to weigh the
+/// line's own amount.
+
+@ProviderFor(editorScannedGrams)
+final editorScannedGramsProvider = EditorScannedGramsFamily._();
+
+/// What the user said a scanned line uses, in grams, or null to weigh the
+/// line's own amount.
+
+final class EditorScannedGramsProvider
+    extends $FunctionalProvider<double?, double?, double?>
+    with $Provider<double?> {
+  /// What the user said a scanned line uses, in grams, or null to weigh the
+  /// line's own amount.
+  EditorScannedGramsProvider._({
+    required EditorScannedGramsFamily super.from,
+    required (RecipeId, IngredientLineId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'editorScannedGramsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$editorScannedGramsHash();
+
+  @override
+  String toString() {
+    return r'editorScannedGramsProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<double?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  double? create(Ref ref) {
+    final argument = this.argument as (RecipeId, IngredientLineId);
+    return editorScannedGrams(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(double? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<double?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is EditorScannedGramsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$editorScannedGramsHash() =>
+    r'f62175aa8a314260953a77116e332a0a3a20e777';
+
+/// What the user said a scanned line uses, in grams, or null to weigh the
+/// line's own amount.
+
+final class EditorScannedGramsFamily extends $Family
+    with $FunctionalFamilyOverride<double?, (RecipeId, IngredientLineId)> {
+  EditorScannedGramsFamily._()
+    : super(
+        retry: null,
+        name: r'editorScannedGramsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What the user said a scanned line uses, in grams, or null to weigh the
+  /// line's own amount.
+
+  EditorScannedGramsProvider call(RecipeId recipeId, IngredientLineId lineId) =>
+      EditorScannedGramsProvider._(argument: (recipeId, lineId), from: this);
+
+  @override
+  String toString() => r'editorScannedGramsProvider';
+}
+
 /// One draft line, or null once it is removed.
 
 @ProviderFor(editorLine)
@@ -743,4 +835,102 @@ final class EditorLineCanScanFamily extends $Family
 
   @override
   String toString() => r'editorLineCanScanProvider';
+}
+
+/// Whether a saved line has no nutrition and nothing scanned for it in
+/// this edit, so the editor offers to scan its package.
+
+@ProviderFor(editorLineMissingNutrition)
+final editorLineMissingNutritionProvider = EditorLineMissingNutritionFamily._();
+
+/// Whether a saved line has no nutrition and nothing scanned for it in
+/// this edit, so the editor offers to scan its package.
+
+final class EditorLineMissingNutritionProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether a saved line has no nutrition and nothing scanned for it in
+  /// this edit, so the editor offers to scan its package.
+  EditorLineMissingNutritionProvider._({
+    required EditorLineMissingNutritionFamily super.from,
+    required (RecipeId, IngredientLineId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'editorLineMissingNutritionProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$editorLineMissingNutritionHash();
+
+  @override
+  String toString() {
+    return r'editorLineMissingNutritionProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as (RecipeId, IngredientLineId);
+    return editorLineMissingNutrition(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is EditorLineMissingNutritionProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$editorLineMissingNutritionHash() =>
+    r'f61eff82687abde027344ef06ae489faa9c70afb';
+
+/// Whether a saved line has no nutrition and nothing scanned for it in
+/// this edit, so the editor offers to scan its package.
+
+final class EditorLineMissingNutritionFamily extends $Family
+    with $FunctionalFamilyOverride<bool, (RecipeId, IngredientLineId)> {
+  EditorLineMissingNutritionFamily._()
+    : super(
+        retry: null,
+        name: r'editorLineMissingNutritionProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether a saved line has no nutrition and nothing scanned for it in
+  /// this edit, so the editor offers to scan its package.
+
+  EditorLineMissingNutritionProvider call(
+    RecipeId recipeId,
+    IngredientLineId lineId,
+  ) => EditorLineMissingNutritionProvider._(
+    argument: (recipeId, lineId),
+    from: this,
+  );
+
+  @override
+  String toString() => r'editorLineMissingNutritionProvider';
 }

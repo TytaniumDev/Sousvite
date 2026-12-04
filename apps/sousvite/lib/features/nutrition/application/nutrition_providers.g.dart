@@ -1088,6 +1088,198 @@ final class UnmatchedLineIdsFamily extends $Family
   String toString() => r'unmatchedLineIdsProvider';
 }
 
+/// The names of the lines with no match, in order, when there are at most
+/// [maxNamed] of them, so the summary can name them. Null while loading or
+/// when there are more.
+
+@ProviderFor(unmatchedNames)
+final unmatchedNamesProvider = UnmatchedNamesFamily._();
+
+/// The names of the lines with no match, in order, when there are at most
+/// [maxNamed] of them, so the summary can name them. Null while loading or
+/// when there are more.
+
+final class UnmatchedNamesProvider
+    extends $FunctionalProvider<List<String>?, List<String>?, List<String>?>
+    with $Provider<List<String>?> {
+  /// The names of the lines with no match, in order, when there are at most
+  /// [maxNamed] of them, so the summary can name them. Null while loading or
+  /// when there are more.
+  UnmatchedNamesProvider._({
+    required UnmatchedNamesFamily super.from,
+    required RecipeId super.argument,
+  }) : super(
+         retry: null,
+         name: r'unmatchedNamesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$unmatchedNamesHash();
+
+  @override
+  String toString() {
+    return r'unmatchedNamesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<List<String>?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  List<String>? create(Ref ref) {
+    final argument = this.argument as RecipeId;
+    return unmatchedNames(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<String>? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<String>?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is UnmatchedNamesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$unmatchedNamesHash() => r'b9d113f167c41121fa8b8f3157ae66d46bd8e075';
+
+/// The names of the lines with no match, in order, when there are at most
+/// [maxNamed] of them, so the summary can name them. Null while loading or
+/// when there are more.
+
+final class UnmatchedNamesFamily extends $Family
+    with $FunctionalFamilyOverride<List<String>?, RecipeId> {
+  UnmatchedNamesFamily._()
+    : super(
+        retry: null,
+        name: r'unmatchedNamesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The names of the lines with no match, in order, when there are at most
+  /// [maxNamed] of them, so the summary can name them. Null while loading or
+  /// when there are more.
+
+  UnmatchedNamesProvider call(RecipeId recipeId) =>
+      UnmatchedNamesProvider._(argument: recipeId, from: this);
+
+  @override
+  String toString() => r'unmatchedNamesProvider';
+}
+
+/// Whether [lineId] has no match, so its nutrition is missing. False while
+/// loading, so nothing is flagged before it is known. Notifies only when
+/// this line's answer changes.
+
+@ProviderFor(isLineUnmatched)
+final isLineUnmatchedProvider = IsLineUnmatchedFamily._();
+
+/// Whether [lineId] has no match, so its nutrition is missing. False while
+/// loading, so nothing is flagged before it is known. Notifies only when
+/// this line's answer changes.
+
+final class IsLineUnmatchedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether [lineId] has no match, so its nutrition is missing. False while
+  /// loading, so nothing is flagged before it is known. Notifies only when
+  /// this line's answer changes.
+  IsLineUnmatchedProvider._({
+    required IsLineUnmatchedFamily super.from,
+    required (RecipeId, IngredientLineId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'isLineUnmatchedProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$isLineUnmatchedHash();
+
+  @override
+  String toString() {
+    return r'isLineUnmatchedProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as (RecipeId, IngredientLineId);
+    return isLineUnmatched(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is IsLineUnmatchedProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$isLineUnmatchedHash() => r'bf44df1d3fc5c038c231dedb2661d62050b0898c';
+
+/// Whether [lineId] has no match, so its nutrition is missing. False while
+/// loading, so nothing is flagged before it is known. Notifies only when
+/// this line's answer changes.
+
+final class IsLineUnmatchedFamily extends $Family
+    with $FunctionalFamilyOverride<bool, (RecipeId, IngredientLineId)> {
+  IsLineUnmatchedFamily._()
+    : super(
+        retry: null,
+        name: r'isLineUnmatchedProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether [lineId] has no match, so its nutrition is missing. False while
+  /// loading, so nothing is flagged before it is known. Notifies only when
+  /// this line's answer changes.
+
+  IsLineUnmatchedProvider call(RecipeId recipeId, IngredientLineId lineId) =>
+      IsLineUnmatchedProvider._(argument: (recipeId, lineId), from: this);
+
+  @override
+  String toString() => r'isLineUnmatchedProvider';
+}
+
 /// The packaged product with [barcode], from USDA branded foods or Open
 /// Food Facts, or null when neither knows it. A failed lookup isn't retried
 /// on its own: the scanner says so at once and offers "Try again".

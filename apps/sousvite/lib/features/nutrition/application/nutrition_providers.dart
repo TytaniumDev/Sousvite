@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sousvite/app/providers/repositories.dart';
 import 'package:sousvite/app/services/nutrition_api.dart';
@@ -152,6 +153,34 @@ AsyncValue<List<IngredientLineId>> unmatchedLineIds(
     _ => const AsyncLoading(),
   };
 }
+
+/// The names of the lines with no match, in order, when there are at most
+/// [maxNamed] of them, so the summary can name them. Null while loading or
+/// when there are more.
+@riverpod
+List<String>? unmatchedNames(Ref ref, RecipeId recipeId) {
+  final ids = ref.watch(unmatchedLineIdsProvider(recipeId)).value;
+  final lines = ref.watch(nutritionLinesProvider(recipeId)).value;
+  if (ids == null || lines == null || ids.length > maxNamed) return null;
+  final missing = ids.toSet();
+  return [
+    for (final line in lines)
+      if (missing.contains(line.id)) line.name ?? line.rawText,
+  ];
+}
+
+/// The most missing ingredients the nutrition summary names.
+const maxNamed = 3;
+
+/// Whether [lineId] has no match, so its nutrition is missing. False while
+/// loading, so nothing is flagged before it is known. Notifies only when
+/// this line's answer changes.
+@riverpod
+bool isLineUnmatched(Ref ref, RecipeId recipeId, IngredientLineId lineId) =>
+    ref.watch(
+      unmatchedLineIdsProvider(recipeId)
+          .select((ids) => ids.value?.contains(lineId) ?? false),
+    );
 
 /// The packaged product with [barcode], from USDA branded foods or Open
 /// Food Facts, or null when neither knows it. A failed lookup isn't retried

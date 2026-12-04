@@ -13,7 +13,7 @@ void main() {
   const barcode = '0051500255162';
   final butter = _F.packaged('Creamy Peanut Butter', servingGrams: 33);
   final photo = Uri.parse('https://images.example/jif.jpg');
-  final found = (food: butter, imageUrl: photo);
+  final found = (food: butter, imageUrl: photo, packageGrams: null);
   late FakeNutritionApi api;
   late List<ScannedProduct?> results;
 

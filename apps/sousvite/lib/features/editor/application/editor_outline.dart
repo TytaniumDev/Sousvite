@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sousvite/app/services/nutrition_api.dart';
 import 'package:sousvite/features/editor/application/editor_draft.dart';
+import 'package:sousvite/features/nutrition/nutrition.dart';
 
 part 'editor_outline.g.dart';
 
@@ -105,6 +106,18 @@ ScannedProduct? editorScannedProduct(
       .select((draft) => draft.value?.scannedProducts[lineId]),
 );
 
+/// What the user said a scanned line uses, in grams, or null to weigh the
+/// line's own amount.
+@riverpod
+double? editorScannedGrams(
+  Ref ref,
+  RecipeId recipeId,
+  IngredientLineId lineId,
+) => ref.watch(
+  editorDraftProvider(recipeId)
+      .select((draft) => draft.value?.scannedGrams[lineId]),
+);
+
 /// One draft line, or null once it is removed.
 @riverpod
 IngredientLine? editorLine(
@@ -129,3 +142,14 @@ bool editorLineCanScan(Ref ref, RecipeId recipeId, IngredientLineId lineId) =>
       editorLineProvider(recipeId, lineId).select((line) => line?.name != null),
     ) &&
     ref.watch(editorScannedProductProvider(recipeId, lineId)) == null;
+
+/// Whether a saved line has no nutrition and nothing scanned for it in
+/// this edit, so the editor offers to scan its package.
+@riverpod
+bool editorLineMissingNutrition(
+  Ref ref,
+  RecipeId recipeId,
+  IngredientLineId lineId,
+) =>
+    ref.watch(editorLineCanScanProvider(recipeId, lineId)) &&
+    ref.watch(isLineUnmatchedProvider(recipeId, lineId));

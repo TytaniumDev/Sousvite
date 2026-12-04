@@ -79,6 +79,19 @@ void main() {
       },
     );
 
+    test('weighs a scanned food as the user says', () async {
+      final tofu = _F.packaged('tofu', servingGrams: 91);
+
+      final matched = await actions.matchScannedFood(
+        _F.line('l1', quantity: Quantity(1)),
+        tofu,
+        grams: 397,
+      );
+
+      expect(matched, isTrue);
+      expect(foods.matches.values.single.gramWeight, 397);
+    });
+
     test('caches a scanned food it cannot weigh, leaving the line', () async {
       final butter = _F.packaged('peanut butter');
 

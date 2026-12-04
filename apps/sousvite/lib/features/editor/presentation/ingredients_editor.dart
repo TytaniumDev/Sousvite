@@ -132,8 +132,9 @@ class const _LineGroup({
   }
 }
 
-/// Scans a packaged food's barcode and adds it as a line at the end of
-/// [sectionId] (or of the loose lines), matched to the food on save.
+/// Scans a packaged food's barcode, asks how much was used, and adds it
+/// as a line at the end of [sectionId] (or of the loose lines), matched to
+/// the food on save.
 class const _ScanBarcodeButton({
   required final RecipeId recipeId,
   final IngredientSectionId? sectionId,
@@ -143,11 +144,16 @@ class const _ScanBarcodeButton({
     icon: const Icon(Symbols.barcode_scanner_rounded),
     label: Text(context.l10n.editor_scanBarcode),
     onPressed: () async {
+      final draft = ref.read(editorDraftProvider(recipeId).notifier);
       final product = await showScanFoodDialog(context);
       if (product == null || !context.mounted) return;
-      ref
-          .read(editorDraftProvider(recipeId).notifier)
-          .addScannedProduct(product, sectionId: sectionId);
+      final amount = await showScanAmountDialog(context, product: product);
+      if (amount == null) return;
+      draft.addScannedProduct(
+        product,
+        sectionId: sectionId,
+        lineText: amount.lineText,
+      );
     },
   );
 }
@@ -233,6 +239,7 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
                   keyboardType: TextInputType.multiline,
                   decoration: InputDecoration(
                     hintText: l10n.editor_ingredientHint,
+                    isDense: true,
                   ),
                   onChanged: _changed,
                 ),
@@ -246,9 +253,23 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
               ),
             ],
           ),
-          _SplitPreview(recipeId: widget.recipeId, lineId: widget.lineId),
+          CompactDensity(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _SplitPreview(
+                    recipeId: widget.recipeId,
+                    lineId: widget.lineId,
+                  ),
+                ),
+                _ScanLineButton(
+                  recipeId: widget.recipeId,
+                  lineId: widget.lineId,
+                ),
+              ],
+            ),
+          ),
           _ScannedDetails(recipeId: widget.recipeId, lineId: widget.lineId),
-          _ScanLineButton(recipeId: widget.recipeId, lineId: widget.lineId),
         ],
       ),
     );
@@ -270,36 +291,71 @@ class const _ScannedDetails({
     if (line == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.space2),
-      child: ScannedFoodDetails(product: product, line: line),
+      child: ScannedFoodDetails(
+        product: product,
+        line: line,
+        grams: ref.watch(editorScannedGramsProvider(recipeId, lineId)),
+      ),
     );
   }
 }
 
-/// "Scan for nutrition" under a line: scans the barcode of the package
-/// used for it, so saving matches the line to that product, replacing any
-/// food it was matched to.
+/// Scanning beside a line's split: scans the barcode of the package used
+/// for it and asks how much was used, so saving matches the line to that
+/// product, replacing any food it was matched to. An icon on every line
+/// with a name, and "No nutrition" with a Scan button on a line whose
+/// nutrition is missing.
 class const _ScanLineButton({
   required final RecipeId recipeId,
   required final IngredientLineId lineId,
 }) extends ConsumerWidget {
+  Future<void> _scan(BuildContext context, WidgetRef ref) async {
+    final draft = ref.read(editorDraftProvider(recipeId).notifier);
+    final product = await showScanFoodDialog(context);
+    if (product == null || !context.mounted) return;
+    final line = ref.read(editorLineProvider(recipeId, lineId));
+    if (line == null) return;
+    final amount = await showScanAmountDialog(
+      context,
+      product: product,
+      line: line,
+    );
+    if (amount == null) return;
+    draft.setScannedProduct(lineId, product, grams: amount.grams);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (!ref.watch(editorLineCanScanProvider(recipeId, lineId))) {
       return const SizedBox.shrink();
     }
-    return Align(
-      alignment: .centerLeft,
-      child: TextButton.icon(
+    final l10n = context.l10n;
+    if (!ref.watch(editorLineMissingNutritionProvider(recipeId, lineId))) {
+      return IconButton(
+        tooltip: l10n.editor_scanForNutrition,
         icon: const Icon(Symbols.barcode_scanner_rounded),
-        label: Text(context.l10n.editor_scanForNutrition),
-        onPressed: () async {
-          final product = await showScanFoodDialog(context);
-          if (product == null || !context.mounted) return;
-          ref
-              .read(editorDraftProvider(recipeId).notifier)
-              .setScannedProduct(lineId, product);
-        },
-      ),
+        onPressed: () => _scan(context, ref),
+      );
+    }
+    final warning = context.appColors.warning;
+    return Row(
+      mainAxisSize: .min,
+      spacing: AppSpacing.space1,
+      children: [
+        Text(
+          l10n.editor_noNutrition,
+          style: context.textStyles.labelLarge?.copyWith(color: warning),
+        ),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: warning,
+            side: BorderSide(color: warning),
+          ),
+          icon: const Icon(Symbols.barcode_scanner_rounded),
+          label: Text(l10n.editor_scan),
+          onPressed: () => _scan(context, ref),
+        ),
+      ],
     );
   }
 }

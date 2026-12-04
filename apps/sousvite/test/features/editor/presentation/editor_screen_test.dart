@@ -216,10 +216,20 @@ void main() {
       expect(find.byType(IngredientLineEditor), findsNWidgets(6));
     });
 
-    Future<void> scanBarcode(WidgetTester tester, {int section = 0}) async {
+    /// Scans a barcode under [section]'s lines, and adds it in the amount
+    /// the dialog starts with unless [add] is false.
+    Future<void> scanBarcode(
+      WidgetTester tester, {
+      int section = 0,
+      bool add = true,
+    }) async {
       await tester.tap(find.text('Scan barcode').at(section));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Camera'));
+      await tester.pumpAndSettle();
+      expect(find.text('How much did you use?'), findsOneWidget);
+      if (!add) return;
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
       await tester.pumpAndSettle();
     }
 
@@ -287,34 +297,48 @@ void main() {
       expect(find.byType(ScannedFoodDetails), findsNothing);
     });
 
-    testWidgets('a scanned line without a serving waits for its amount', (
+    testWidgets('a scanned product without a serving asks for its amount', (
       tester,
     ) async {
       scanned = 'milk';
       await pumpEditor(tester);
 
-      await scanBarcode(tester);
+      await scanBarcode(tester, add: false);
 
-      final field = tester.widget<TextField>(
-        find.widgetWithText(TextField, 'Oat Milk'),
-      );
-      expect(field.focusNode?.hasFocus ?? field.autofocus, isTrue);
-      expect(
-        field.controller!.selection,
-        const TextSelection.collapsed(offset: 0),
-      );
-      expect(
-        find.text('Type the amount in grams to see its nutrition'),
-        findsOneWidget,
-      );
-
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Oat Milk'),
-        '250 g Oat Milk',
-      );
+      final add = find.widgetWithText(FilledButton, 'Add');
+      expect(tester.widget<FilledButton>(add).onPressed, isNull);
+      await tester.enterText(find.widgetWithText(TextField, '200 g'), '250 g');
       await tester.pump();
+      expect(find.text('Adds 250 g Oat Milk to the recipe'), findsOneWidget);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TextField, '250 g Oat Milk'), findsOneWidget);
       expect(
         find.text('1500 kcal · 0 g protein · 0 g carbs · 0 g fat'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('names a scanned line and counts its servings', (tester) async {
+      await pumpEditor(tester);
+
+      await scanBarcode(tester, add: false);
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Creamy Peanut Butter'),
+        'Peanut butter',
+      );
+      await tester.tap(find.byTooltip('More servings'));
+      await tester.pump();
+      expect(
+        find.text('Adds 64 g Peanut butter to the recipe'),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Add'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.widgetWithText(TextField, '64 g Peanut butter'),
         findsOneWidget,
       );
     });
@@ -323,22 +347,26 @@ void main() {
       tester,
     ) async {
       await pumpEditor(tester);
-      Finder scanForNutrition(IngredientLineId id) => find.descendant(
+      Finder scanFor(IngredientLineId id) => find.descendant(
         of: find.byKey(ValueKey(id)),
-        matching: find.text('Scan for nutrition'),
+        matching: find.text('Scan'),
       );
-      expect(find.text('Scan for nutrition'), findsNWidgets(3));
+      // No line has nutrition yet, so each says so.
+      expect(find.text('No nutrition'), findsNWidgets(3));
 
       await tester.enterText(lineField(flour), '64 g flour');
-      await tester.tap(scanForNutrition(flour));
+      await tester.tap(scanFor(flour));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Camera'));
+      await tester.pumpAndSettle();
+      expect(find.text('Counts 64 g in nutrition'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Use'));
       await tester.pumpAndSettle();
 
       // The line keeps its text, and shows the product instead.
       expect(find.widgetWithText(TextField, '64 g flour'), findsOneWidget);
       expect(find.byType(IngredientLineEditor), findsNWidgets(3));
-      expect(scanForNutrition(flour), findsNothing);
+      expect(scanFor(flour), findsNothing);
       expect(
         find.descendant(
           of: find.byType(ScannedFoodDetails),
@@ -354,6 +382,55 @@ void main() {
       expect(match.ingredientLineId, flour);
       expect(match.foodId, butter.food.id);
       expect(match.gramWeight, 64);
+    });
+
+    testWidgets('weighs a scanned line as the user says', (tester) async {
+      await pumpEditor(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey(flour)),
+          matching: find.text('Scan'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Camera'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Servings').last);
+      await tester.tap(find.byTooltip('More servings'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Use'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('384 kcal · 16 g protein · 16 g carbs · 32 g fat'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(foods.matches.values.single.gramWeight, 64);
+    });
+
+    testWidgets('a matched line offers scanning from an icon', (tester) async {
+      await foods.saveMatch(
+        NutritionMatch(
+          id: const NutritionMatchId('m'),
+          ingredientLineId: flour,
+          foodId: butter.food.id,
+          source: NutritionSource.openFoodFacts,
+          gramWeight: 10,
+        ),
+      );
+      await pumpEditor(tester);
+
+      expect(find.text('No nutrition'), findsNWidgets(2));
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey(flour)),
+          matching: find.byTooltip('Scan for nutrition'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('closing the scanner adds nothing', (tester) async {

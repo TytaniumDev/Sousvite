@@ -532,6 +532,30 @@ abstract class AppLocalizations {
   /// **'Step {number}'**
   String recipe_stepLabel(int number);
 
+  /// Heading over the ingredients that need prep, such as chopping, before cooking starts.
+  ///
+  /// In en, this message translates to:
+  /// **'Prep'**
+  String get recipe_prepGroup;
+
+  /// Next to the Prep heading: how many ingredients need prep before cooking starts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 to get ready before you start} other{{count} to get ready before you start}}'**
+  String recipe_prepCount(int count);
+
+  /// At the end of an ingredient row under Prep: one kind of prep it needs. Several are joined with commas: "seed, slice".
+  ///
+  /// In en, this message translates to:
+  /// **'{action, select, chop{chop} dice{dice} mince{mince} slice{slice} cube{cube} julienne{julienne} halve{halve} quarter{quarter} cut{cut} tear{tear} shred{shred} grate{grate} shave{shave} spiralize{spiralize} zest{zest} juice{juice} peel{peel} core{core} seed{seed} pit{pit} stem{stem} trim{trim} devein{devein} crush{crush} smash{smash} mash{mash} press{press} grind{grind} rinse{rinse} drain{drain} strain{strain} patDry{pat dry} beat{beat} separate{separate} melt{melt} soften{soften} roomTemperature{bring to room temp} thaw{thaw} soak{soak} toast{toast} cook{cook} other{prep}}'**
+  String recipe_prepAction(String action);
+
+  /// Heading over the ingredients no step mentions, such as salt to taste or a side to serve with.
+  ///
+  /// In en, this message translates to:
+  /// **'Also needed'**
+  String get recipe_otherIngredients;
+
   /// Heading of the recipe's notes.
   ///
   /// In en, this message translates to:
@@ -622,11 +646,23 @@ abstract class AppLocalizations {
   /// **'Scan barcode'**
   String get editor_scanBarcode;
 
-  /// Button under an ingredient line with no nutrition match: scans the barcode of the package used for it, to take its nutrition from that product.
+  /// Tooltip of the scan button beside every named ingredient line: scans the barcode of the package used for it, to take its nutrition from that product.
   ///
   /// In en, this message translates to:
   /// **'Scan for nutrition'**
   String get editor_scanForNutrition;
+
+  /// Next to an ingredient line in the editor that has no nutrition match.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrition'**
+  String get editor_noNutrition;
+
+  /// Button next to an ingredient with no nutrition: scans the barcode of the package used for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get editor_scan;
 
   /// Tooltip of the button that removes an ingredient line.
   ///
@@ -1340,6 +1376,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type the amount in grams to see its nutrition'**
   String get nutrition_scannedNeedsAmount;
+
+  /// Under an ingredient on the recipe page that has no nutrition: opens a dialog to fix it.
+  ///
+  /// In en, this message translates to:
+  /// **'No nutrition · Fix'**
+  String get nutrition_missingMark;
+
+  /// What a screen reader says for the No nutrition mark under an ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix nutrition for {ingredient}'**
+  String nutrition_missingMarkLabel(String ingredient);
+
+  /// Next to nutrition totals: the ingredients with no nutrition, joined with commas, which the totals leave out.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing nutrition for {ingredients}, so these numbers are low'**
+  String nutrition_missingNamed(String ingredients);
+
+  /// Button in the fix dialog that scans the barcode of the package used for this ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the package'**
+  String get nutrition_scanPackage;
+
+  /// Button in the fix dialog that opens the food search to pick a match.
+  ///
+  /// In en, this message translates to:
+  /// **'Search all foods'**
+  String get nutrition_searchAllFoods;
+
+  /// Title of the dialog after scanning a package, asking how much of it the recipe uses.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did you use?'**
+  String get nutrition_howMuchTitle;
+
+  /// Label of the field for the ingredient name a scanned product is added as.
+  ///
+  /// In en, this message translates to:
+  /// **'Name in the recipe'**
+  String get nutrition_nameInRecipe;
+
+  /// Choice in the how much dialog: the amount the ingredient line already gives.
+  ///
+  /// In en, this message translates to:
+  /// **'As in the recipe'**
+  String get nutrition_amountAsInRecipe;
+
+  /// Under the As in the recipe choice: the line amount and what it weighs.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount}, about {grams} g'**
+  String nutrition_amountAsInRecipeDetail(String amount, String grams);
+
+  /// Choice in the how much dialog: the whole package.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole package'**
+  String get nutrition_wholePackage;
+
+  /// Under the Whole package choice: what the package weighs.
+  ///
+  /// In en, this message translates to:
+  /// **'1 package, {grams} g'**
+  String nutrition_wholePackageDetail(String grams);
+
+  /// Under the Servings choice: what one label serving weighs.
+  ///
+  /// In en, this message translates to:
+  /// **'1 serving is {grams} g'**
+  String nutrition_servingDetail(String grams);
+
+  /// Choice in the how much dialog: an amount typed in, such as 200 g or 1 cup.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight or volume'**
+  String get nutrition_weightOrVolume;
+
+  /// Example in the empty amount field of the how much dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'200 g'**
+  String get nutrition_weightOrVolumeHint;
+
+  /// Under the amount field when the typed amount can't be weighed for this product.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a weight, such as 200 g'**
+  String get nutrition_cannotWeigh;
+
+  /// Summary in the how much dialog for a new ingredient.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds {line} to the recipe'**
+  String nutrition_addsLine(String line);
+
+  /// Summary in the how much dialog for an ingredient already in the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts {grams} g in nutrition'**
+  String nutrition_countsGrams(String grams);
+
+  /// Button that adds the scanned product in the chosen amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get nutrition_addScanned;
+
+  /// Button that matches an ingredient already in the recipe to the scanned product.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get nutrition_useScanned;
 
   /// Title of cooking mode.
   ///

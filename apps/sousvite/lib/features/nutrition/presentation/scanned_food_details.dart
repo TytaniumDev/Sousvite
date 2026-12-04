@@ -12,18 +12,22 @@ import 'package:sousvite/l10n/l10n.dart';
 /// the line, so the user can check it (PRD 7.3): the package's photo, its
 /// name and brand, where its nutrition comes from, and the calories and
 /// macros in the amount the line gives, which follow the line as it
-/// changes.
+/// changes. Without a [line] the nutrition is left out.
 class const ScannedFoodDetails({
   /// The product the line was scanned from.
   required final ScannedProduct product,
 
   /// The line, for the amount its nutrition is worked out for.
-  required final IngredientLine line,
+  final IngredientLine? line,
+
+  /// What the amount used weighs, when the user said so after scanning.
+  /// Null weighs the amount [line] gives.
+  final double? grams,
   super.key,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final (:food, :imageUrl) = product;
+    final (:food, :imageUrl, packageGrams: _) = product;
     return MergeSemantics(
       child: Row(
         crossAxisAlignment: .start,
@@ -37,7 +41,8 @@ class const ScannedFoodDetails({
               children: [
                 Text(food.food.name, style: context.textStyles.titleSmall),
                 _Source(food: food.food),
-                _LineNutrition(food: food, line: line),
+                if (line case final line?)
+                  _LineNutrition(food: food, line: line, grams: grams),
               ],
             ),
           ),
@@ -113,16 +118,19 @@ class const _Source({required final Food food}) extends StatelessWidget {
   }
 }
 
-/// Calories and macros in the amount [line] gives, or what to type when
-/// it can't be weighed yet.
+/// Calories and macros in [grams], else in the amount [line] gives, or
+/// what to type when it can't be weighed yet.
 class const _LineNutrition({
   required final OnlineFood food,
   required final IngredientLine line,
+  required final double? grams,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final grams = estimateGrams(line, food.portions, foodName: food.food.name);
+    final grams =
+        this.grams ??
+        estimateGrams(line, food.portions, foodName: food.food.name);
     final text = switch (grams) {
       null => l10n.nutrition_scannedNeedsAmount,
       final grams => _nutrition(l10n, nutrientsIn(grams, food.nutrients)),

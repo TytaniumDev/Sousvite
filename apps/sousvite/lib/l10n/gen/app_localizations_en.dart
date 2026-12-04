@@ -331,6 +331,72 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recipe_prepGroup => 'Prep';
+
+  @override
+  String recipe_prepCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count to get ready before you start',
+      one: '1 to get ready before you start',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String recipe_prepAction(String action) {
+    String _temp0 = intl.Intl.selectLogic(action, {
+      'chop': 'chop',
+      'dice': 'dice',
+      'mince': 'mince',
+      'slice': 'slice',
+      'cube': 'cube',
+      'julienne': 'julienne',
+      'halve': 'halve',
+      'quarter': 'quarter',
+      'cut': 'cut',
+      'tear': 'tear',
+      'shred': 'shred',
+      'grate': 'grate',
+      'shave': 'shave',
+      'spiralize': 'spiralize',
+      'zest': 'zest',
+      'juice': 'juice',
+      'peel': 'peel',
+      'core': 'core',
+      'seed': 'seed',
+      'pit': 'pit',
+      'stem': 'stem',
+      'trim': 'trim',
+      'devein': 'devein',
+      'crush': 'crush',
+      'smash': 'smash',
+      'mash': 'mash',
+      'press': 'press',
+      'grind': 'grind',
+      'rinse': 'rinse',
+      'drain': 'drain',
+      'strain': 'strain',
+      'patDry': 'pat dry',
+      'beat': 'beat',
+      'separate': 'separate',
+      'melt': 'melt',
+      'soften': 'soften',
+      'roomTemperature': 'bring to room temp',
+      'thaw': 'thaw',
+      'soak': 'soak',
+      'toast': 'toast',
+      'cook': 'cook',
+      'other': 'prep',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get recipe_otherIngredients => 'Also needed';
+
+  @override
   String get recipe_notes => 'Notes';
 
   @override
@@ -379,6 +445,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editor_scanForNutrition => 'Scan for nutrition';
+
+  @override
+  String get editor_noNutrition => 'No nutrition';
+
+  @override
+  String get editor_scan => 'Scan';
 
   @override
   String get editor_removeIngredient => 'Remove ingredient';
@@ -821,6 +893,77 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get nutrition_scannedNeedsAmount =>
       'Type the amount in grams to see its nutrition';
+
+  @override
+  String get nutrition_missingMark => 'No nutrition · Fix';
+
+  @override
+  String nutrition_missingMarkLabel(String ingredient) {
+    return 'Fix nutrition for $ingredient';
+  }
+
+  @override
+  String nutrition_missingNamed(String ingredients) {
+    return 'Missing nutrition for $ingredients, so these numbers are low';
+  }
+
+  @override
+  String get nutrition_scanPackage => 'Scan the package';
+
+  @override
+  String get nutrition_searchAllFoods => 'Search all foods';
+
+  @override
+  String get nutrition_howMuchTitle => 'How much did you use?';
+
+  @override
+  String get nutrition_nameInRecipe => 'Name in the recipe';
+
+  @override
+  String get nutrition_amountAsInRecipe => 'As in the recipe';
+
+  @override
+  String nutrition_amountAsInRecipeDetail(String amount, String grams) {
+    return '$amount, about $grams g';
+  }
+
+  @override
+  String get nutrition_wholePackage => 'Whole package';
+
+  @override
+  String nutrition_wholePackageDetail(String grams) {
+    return '1 package, $grams g';
+  }
+
+  @override
+  String nutrition_servingDetail(String grams) {
+    return '1 serving is $grams g';
+  }
+
+  @override
+  String get nutrition_weightOrVolume => 'Weight or volume';
+
+  @override
+  String get nutrition_weightOrVolumeHint => '200 g';
+
+  @override
+  String get nutrition_cannotWeigh => 'Enter a weight, such as 200 g';
+
+  @override
+  String nutrition_addsLine(String line) {
+    return 'Adds $line to the recipe';
+  }
+
+  @override
+  String nutrition_countsGrams(String grams) {
+    return 'Counts $grams g in nutrition';
+  }
+
+  @override
+  String get nutrition_addScanned => 'Add';
+
+  @override
+  String get nutrition_useScanned => 'Use';
 
   @override
   String get cooking_title => 'Cooking';

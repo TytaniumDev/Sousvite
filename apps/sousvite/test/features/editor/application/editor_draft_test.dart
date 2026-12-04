@@ -277,7 +277,8 @@ void main() {
     );
     final milk = NutritionFixtures.packaged('Oat Milk');
 
-    ScannedProduct scanned(OnlineFood food) => (food: food, imageUrl: null);
+    ScannedProduct scanned(OnlineFood food) =>
+        (food: food, imageUrl: null, packageGrams: null);
 
     test('adds a line with one label serving, at the section end', () async {
       final editor = await load();
