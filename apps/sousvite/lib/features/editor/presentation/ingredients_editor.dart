@@ -248,6 +248,7 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
           ),
           _SplitPreview(recipeId: widget.recipeId, lineId: widget.lineId),
           _ScannedDetails(recipeId: widget.recipeId, lineId: widget.lineId),
+          _ScanLineButton(recipeId: widget.recipeId, lineId: widget.lineId),
         ],
       ),
     );
@@ -270,6 +271,35 @@ class const _ScannedDetails({
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.space2),
       child: ScannedFoodDetails(product: product, line: line),
+    );
+  }
+}
+
+/// "Scan for nutrition" under a line: scans the barcode of the package
+/// used for it, so saving matches the line to that product, replacing any
+/// food it was matched to.
+class const _ScanLineButton({
+  required final RecipeId recipeId,
+  required final IngredientLineId lineId,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref.watch(editorLineCanScanProvider(recipeId, lineId))) {
+      return const SizedBox.shrink();
+    }
+    return Align(
+      alignment: .centerLeft,
+      child: TextButton.icon(
+        icon: const Icon(Symbols.barcode_scanner_rounded),
+        label: Text(context.l10n.editor_scanForNutrition),
+        onPressed: () async {
+          final product = await showScanFoodDialog(context);
+          if (product == null || !context.mounted) return;
+          ref
+              .read(editorDraftProvider(recipeId).notifier)
+              .setScannedProduct(lineId, product);
+        },
+      ),
     );
   }
 }

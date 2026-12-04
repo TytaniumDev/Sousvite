@@ -118,3 +118,14 @@ IngredientLine? editorLine(
     ),
   ),
 );
+
+/// Whether [lineId] can have its package's barcode scanned for its
+/// nutrition: it names an ingredient, and no product was scanned for it in
+/// this edit. A matched line can be scanned too, to replace its food with
+/// the product used.
+@riverpod
+bool editorLineCanScan(Ref ref, RecipeId recipeId, IngredientLineId lineId) =>
+    ref.watch(
+      editorLineProvider(recipeId, lineId).select((line) => line?.name != null),
+    ) &&
+    ref.watch(editorScannedProductProvider(recipeId, lineId)) == null;

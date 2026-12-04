@@ -319,6 +319,43 @@ void main() {
       );
     });
 
+    testWidgets('scans the product used for a line, matched on save', (
+      tester,
+    ) async {
+      await pumpEditor(tester);
+      Finder scanForNutrition(IngredientLineId id) => find.descendant(
+        of: find.byKey(ValueKey(id)),
+        matching: find.text('Scan for nutrition'),
+      );
+      expect(find.text('Scan for nutrition'), findsNWidgets(3));
+
+      await tester.enterText(lineField(flour), '64 g flour');
+      await tester.tap(scanForNutrition(flour));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Camera'));
+      await tester.pumpAndSettle();
+
+      // The line keeps its text, and shows the product instead.
+      expect(find.widgetWithText(TextField, '64 g flour'), findsOneWidget);
+      expect(find.byType(IngredientLineEditor), findsNWidgets(3));
+      expect(scanForNutrition(flour), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ScannedFoodDetails),
+          matching: find.text('Creamy Peanut Butter'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final match = foods.matches.values.single;
+      expect(match.ingredientLineId, flour);
+      expect(match.foodId, butter.food.id);
+      expect(match.gramWeight, 64);
+    });
+
     testWidgets('closing the scanner adds nothing', (tester) async {
       await pumpEditor(tester);
 

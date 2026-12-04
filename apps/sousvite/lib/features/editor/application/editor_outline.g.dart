@@ -643,3 +643,104 @@ final class EditorLineFamily extends $Family
   @override
   String toString() => r'editorLineProvider';
 }
+
+/// Whether [lineId] can have its package's barcode scanned for its
+/// nutrition: it names an ingredient, and no product was scanned for it in
+/// this edit. A matched line can be scanned too, to replace its food with
+/// the product used.
+
+@ProviderFor(editorLineCanScan)
+final editorLineCanScanProvider = EditorLineCanScanFamily._();
+
+/// Whether [lineId] can have its package's barcode scanned for its
+/// nutrition: it names an ingredient, and no product was scanned for it in
+/// this edit. A matched line can be scanned too, to replace its food with
+/// the product used.
+
+final class EditorLineCanScanProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether [lineId] can have its package's barcode scanned for its
+  /// nutrition: it names an ingredient, and no product was scanned for it in
+  /// this edit. A matched line can be scanned too, to replace its food with
+  /// the product used.
+  EditorLineCanScanProvider._({
+    required EditorLineCanScanFamily super.from,
+    required (RecipeId, IngredientLineId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'editorLineCanScanProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$editorLineCanScanHash();
+
+  @override
+  String toString() {
+    return r'editorLineCanScanProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as (RecipeId, IngredientLineId);
+    return editorLineCanScan(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is EditorLineCanScanProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$editorLineCanScanHash() => r'a42c5b3cf8449289b364f0c36ee4e3100df1cd61';
+
+/// Whether [lineId] can have its package's barcode scanned for its
+/// nutrition: it names an ingredient, and no product was scanned for it in
+/// this edit. A matched line can be scanned too, to replace its food with
+/// the product used.
+
+final class EditorLineCanScanFamily extends $Family
+    with $FunctionalFamilyOverride<bool, (RecipeId, IngredientLineId)> {
+  EditorLineCanScanFamily._()
+    : super(
+        retry: null,
+        name: r'editorLineCanScanProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether [lineId] can have its package's barcode scanned for its
+  /// nutrition: it names an ingredient, and no product was scanned for it in
+  /// this edit. A matched line can be scanned too, to replace its food with
+  /// the product used.
+
+  EditorLineCanScanProvider call(RecipeId recipeId, IngredientLineId lineId) =>
+      EditorLineCanScanProvider._(argument: (recipeId, lineId), from: this);
+
+  @override
+  String toString() => r'editorLineCanScanProvider';
+}

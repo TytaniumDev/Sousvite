@@ -622,6 +622,12 @@ abstract class AppLocalizations {
   /// **'Scan barcode'**
   String get editor_scanBarcode;
 
+  /// Button under an ingredient line with no nutrition match: scans the barcode of the package used for it, to take its nutrition from that product.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for nutrition'**
+  String get editor_scanForNutrition;
+
   /// Tooltip of the button that removes an ingredient line.
   ///
   /// In en, this message translates to:

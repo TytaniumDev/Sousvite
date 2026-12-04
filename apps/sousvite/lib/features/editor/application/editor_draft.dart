@@ -216,13 +216,21 @@ class EditorDraft() extends _$EditorDraft {
     final [lineId] = addLines([
       scannedLineText(product.food),
     ], sectionId: sectionId);
-    final current = state.requireValue;
+    setScannedProduct(lineId, product);
+    return lineId;
+  }
+
+  /// Ties [product], scanned from its package's barcode, to the line
+  /// [lineId], keeping the line's text. Saving matches the line to the
+  /// product's food, weighing the amount the line gives.
+  void setScannedProduct(IngredientLineId lineId, ScannedProduct product) {
+    final current = state.value;
+    if (current == null) return;
     state = AsyncData((
       draft: current.draft,
       saved: current.saved,
       scannedProducts: {...current.scannedProducts, lineId: product},
     ));
-    return lineId;
   }
 
   static String _capitalized(String text) =>
@@ -448,14 +456,22 @@ class EditorDraft() extends _$EditorDraft {
   }
 
   /// Matches each scanned line still in [lines] to its food, weighing the
-  /// amount typed in front of it.
+  /// amount typed in front of it, in place of the food it was matched to.
   Future<void> _matchScannedFoods(List<IngredientLine> lines) async {
     final scanned = state.value?.scannedProducts ?? const {};
     if (scanned.isEmpty) return;
     final nutrition = ref.read(nutritionActionsProvider);
+    final current = {
+      for (final match
+          in await ref
+              .read(foodRepositoryProvider)
+              .watchMatches(recipeId)
+              .first)
+        match.ingredientLineId: match,
+    };
     for (final line in lines) {
       if (scanned[line.id] case (:final food, imageUrl: _)) {
-        await nutrition.matchScannedFood(line, food);
+        await nutrition.matchScannedFood(line, food, current: current[line.id]);
       }
     }
   }
@@ -473,8 +489,9 @@ class EditorDraft() extends _$EditorDraft {
   }
 }
 
-/// Whether the draft differs from what is saved. A new recipe counts as
-/// changed once it has a name.
+/// Whether the draft differs from what is saved, or has products scanned
+/// for its lines that saving would match. A new recipe counts as changed
+/// once it has a name.
 @riverpod
 bool editorHasChanges(Ref ref, RecipeId recipeId) => ref.watch(
   editorDraftProvider(recipeId).select((state) {
@@ -483,7 +500,7 @@ bool editorHasChanges(Ref ref, RecipeId recipeId) => ref.watch(
     final saved = value.saved;
     return saved == null
         ? value.draft.recipe.title.trim().isNotEmpty
-        : value.draft != saved;
+        : value.draft != saved || value.scannedProducts.isNotEmpty;
   }),
 );
 
