@@ -232,7 +232,7 @@ void main() {
       // Nothing is written until Save.
       expect(recipes.linesOf(recipeId), hasLength(3));
       expect(
-        find.widgetWithText(TextField, '32 g creamy peanut butter'),
+        find.widgetWithText(TextField, '32 g Creamy Peanut Butter'),
         findsOneWidget,
       );
 
@@ -241,7 +241,7 @@ void main() {
 
       final saved = recipes
           .linesOf(recipeId)
-          .firstWhere((l) => l.rawText == '32 g creamy peanut butter');
+          .firstWhere((l) => l.rawText == '32 g Creamy Peanut Butter');
       expect(saved.sectionId, const IngredientSectionId('sauce'));
       final match = foods.matches.values.single;
       expect(match.ingredientLineId, saved.id);
@@ -269,8 +269,8 @@ void main() {
 
       // The nutrition follows the amount, and only this line rebuilds.
       final builds = BuildCounter.start();
-      final line = find.widgetWithText(TextField, '32 g creamy peanut butter');
-      await tester.enterText(line, '64 g creamy peanut butter');
+      final line = find.widgetWithText(TextField, '32 g Creamy Peanut Butter');
+      await tester.enterText(line, '64 g Creamy Peanut Butter');
       await tester.pump();
       expect(
         inDetails(find.text('384 kcal · 16 g protein · 16 g carbs · 32 g fat')),
@@ -296,7 +296,7 @@ void main() {
       await scanBarcode(tester);
 
       final field = tester.widget<TextField>(
-        find.widgetWithText(TextField, 'oat milk'),
+        find.widgetWithText(TextField, 'Oat Milk'),
       );
       expect(field.focusNode?.hasFocus ?? field.autofocus, isTrue);
       expect(
@@ -309,8 +309,8 @@ void main() {
       );
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'oat milk'),
-        '250 g oat milk',
+        find.widgetWithText(TextField, 'Oat Milk'),
+        '250 g Oat Milk',
       );
       await tester.pump();
       expect(

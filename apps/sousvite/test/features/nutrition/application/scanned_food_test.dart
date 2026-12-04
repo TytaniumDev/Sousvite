@@ -10,19 +10,19 @@ void main() {
     test('starts with one label serving in grams', () {
       expect(
         scannedLineText(_F.packaged('Creamy Peanut Butter', servingGrams: 32)),
-        '32 g creamy peanut butter',
+        '32 g Creamy Peanut Butter',
       );
       expect(
         scannedLineText(_F.packaged('Granola', servingGrams: 12.5)),
-        '12.5 g granola',
+        '12.5 g Granola',
       );
     });
 
     test('is the name alone without a serving', () {
-      expect(scannedLineText(_F.packaged(' Oat Milk ')), 'oat milk');
+      expect(scannedLineText(_F.packaged(' Oat Milk ')), 'Oat Milk');
       expect(
         scannedLineText(_F.packaged('Oat Milk', servingGrams: 0)),
-        'oat milk',
+        'Oat Milk',
       );
     });
 
@@ -35,7 +35,7 @@ void main() {
             servingGrams: 91,
           ),
         ),
-        '91 g high protein tofu',
+        '91 g High Protein Tofu',
       );
     });
   });

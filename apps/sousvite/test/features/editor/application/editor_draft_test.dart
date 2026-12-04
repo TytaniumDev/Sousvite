@@ -289,10 +289,10 @@ void main() {
 
       final line = draft().ingredientLines.last;
       expect(line.id, id);
-      expect(line.rawText, '32 g creamy peanut butter');
+      expect(line.rawText, '32 g Creamy Peanut Butter');
       expect(line.quantity, Quantity(32));
       expect(line.unit, Unit.gram);
-      expect(line.name, 'creamy peanut butter');
+      expect(line.name, 'Creamy Peanut Butter');
       expect(line.sectionId, const IngredientSectionId('sauce'));
       expect(hasChanges(), isTrue);
     });
