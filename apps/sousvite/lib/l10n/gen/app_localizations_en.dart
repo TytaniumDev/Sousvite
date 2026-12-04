@@ -378,6 +378,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editor_scanBarcode => 'Scan barcode';
 
   @override
+  String get editor_scanForNutrition => 'Scan for nutrition';
+
+  @override
   String get editor_removeIngredient => 'Remove ingredient';
 
   @override

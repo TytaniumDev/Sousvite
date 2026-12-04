@@ -183,6 +183,8 @@
   "@editor_addIngredient": {"description": "Button that adds an ingredient line."},
   "editor_scanBarcode": "Scan barcode",
   "@editor_scanBarcode": {"description": "Button under the ingredients that scans a packaged food's barcode to add it as an ingredient."},
+  "editor_scanForNutrition": "Scan for nutrition",
+  "@editor_scanForNutrition": {"description": "Button under an ingredient line with no nutrition match: scans the barcode of the package used for it, to take its nutrition from that product."},
   "editor_removeIngredient": "Remove ingredient",
   "@editor_removeIngredient": {"description": "Tooltip of the button that removes an ingredient line."},
   "editor_addSection": "Add section",
