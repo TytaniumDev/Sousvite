@@ -43,4 +43,5 @@ export 'src/snapshots/recipe_snapshot_copy.dart';
 export 'src/text/plural.dart';
 export 'src/value_objects/ids.dart';
 export 'src/value_objects/nutrition_source.dart';
+export 'src/value_objects/prep_action.dart';
 export 'src/value_objects/sort_key.dart';

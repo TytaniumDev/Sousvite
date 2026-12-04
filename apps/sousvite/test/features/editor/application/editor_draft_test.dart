@@ -277,7 +277,8 @@ void main() {
     );
     final milk = NutritionFixtures.packaged('Oat Milk');
 
-    ScannedProduct scanned(OnlineFood food) => (food: food, imageUrl: null);
+    ScannedProduct scanned(OnlineFood food) =>
+        (food: food, imageUrl: null, packageGrams: null);
 
     test('adds a line with one label serving, at the section end', () async {
       final editor = await load();
@@ -329,9 +330,50 @@ void main() {
       expect(foods.matches, isEmpty);
     });
 
+    test('ties a product to a line, replacing its match on save', () async {
+      final editor = await load();
+      foods.matches[const NutritionMatchId('m-flour')] =
+          NutritionFixtures.match('flour', 'usda:1', 120);
+      expect(
+        container.read(editorLineCanScanProvider(recipeId, flour)),
+        isTrue,
+      );
+
+      editor
+        ..setLineText(flour, '64 g flour')
+        ..setScannedProduct(flour, scanned(butter));
+
+      expect(draft().ingredientLines.first.rawText, '64 g flour');
+      expect(
+        container.read(editorLineCanScanProvider(recipeId, flour)),
+        isFalse,
+      );
+      expect(await editor.save(), isTrue);
+      final match = foods.matches.values.single;
+      expect(match.id, const NutritionMatchId('m-flour'));
+      expect(match.foodId, butter.food.id);
+      expect(match.gramWeight, 64);
+    });
+
+    test('a scan alone is a change to save', () async {
+      final editor = await load();
+      editor.setScannedProduct(flour, scanned(butter));
+      expect(hasChanges(), isTrue);
+    });
+
+    test('a blank line has nothing to scan for', () async {
+      final editor = await load();
+      editor.setLineText(flour, '');
+      expect(
+        container.read(editorLineCanScanProvider(recipeId, flour)),
+        isFalse,
+      );
+    });
+
     test('adds nothing before the draft loads', () {
       final editor = container.read(editorDraftProvider(recipeId).notifier);
       expect(editor.addScannedProduct(scanned(butter)), isNull);
+      editor.setScannedProduct(flour, scanned(butter));
     });
   });
 

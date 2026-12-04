@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:nutrition/nutrition.dart';
 import 'package:test/test.dart';
 
@@ -89,6 +91,27 @@ void main() {
       expect(product!.food.food.id.value, startsWith('usda:'));
       expect(product.imageUrl, oatlyPhoto);
     });
+
+    test(
+      "takes Open Food Facts' package weight with USDA's nutrition",
+      () async {
+        final offWithWeight = OpenFoodFactsClient((_, _) async {
+          final product = fixture('off_product_oatly.json')! as Map;
+          (product['product'] as Map)
+            ..['product_quantity'] = 1030
+            ..['product_quantity_unit'] = 'g';
+          return jsonEncode(product);
+        });
+
+        final product = await OnlineFoods(
+          usda: usdaKnowing('7394376616228'),
+          openFoodFacts: offWithWeight,
+        ).lookupBarcode('7394376616228');
+
+        expect(product!.food.food.id.value, startsWith('usda:'));
+        expect(product.packageGrams, 1030);
+      },
+    );
 
     test('keeps USDA without a photo when Open Food Facts fails', () async {
       final product = await OnlineFoods(

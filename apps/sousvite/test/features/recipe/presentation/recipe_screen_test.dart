@@ -95,7 +95,7 @@ void main() {
     );
     expect(find.text('1 ½\u00a0cups'), findsOneWidget);
     expect(find.textContaining('sifted'), findsOneWidget);
-    expect(find.textContaining('2–3\u00a0Tbsp milk'), findsOneWidget);
+    expect(find.text('2–3\u00a0Tbsp'), findsOneWidget);
     expect(find.text('Topping'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('Prep'),
@@ -149,7 +149,8 @@ void main() {
     await pumpRecipe(tester);
 
     expect(find.text('1\u00a0clove'), findsOneWidget);
-    expect(find.textContaining('2–3\u00a0sprigs thyme'), findsOneWidget);
+    expect(find.text('2–3\u00a0sprigs'), findsOneWidget);
+    expect(find.text('thyme'), findsOneWidget);
   });
 
   testWidgets('tapping garlic cloves shows jarred garlic everywhere', (
@@ -182,21 +183,13 @@ void main() {
     expect(builds.ofKey(ValueKey(garlic.id)), 1);
     expect(builds.ofKey(ValueKey(flour.id)), 0);
     expect(settings.current.jarredGarlic, isTrue);
-    await tester.scrollUntilVisible(
-      find.textContaining('Fry', findRichText: true),
-      100,
-      scrollable: pageScrollable,
-    );
-    expect(
-      find.text('Fry 2\u00a0tsp garlic cloves.', findRichText: true),
-      findsOneWidget,
-    );
+    final step = find.text('Fry 2\u00a0tsp garlic cloves.', findRichText: true);
+    await tester.scrollUntilVisible(step, 100, scrollable: pageScrollable);
+    expect(step, findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      garlicAmount,
-      -100,
-      scrollable: pageScrollable,
-    );
+    // The ingredients are still built off screen, so scroll back to them.
+    await tester.drag(pageScrollable, const Offset(0, 2000));
+    await tester.pumpAndSettle();
     await tester.tap(garlicAmount);
     await tester.pumpAndSettle();
     expect(find.text('4'), findsOneWidget);
@@ -266,11 +259,82 @@ void main() {
     await recipes.saveIngredientLine(flour.copyWith(name: 'oat flour'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('oat flour'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ValueKey(flour.id)),
+        matching: find.textContaining('oat flour'),
+      ),
+      findsOneWidget,
+    );
     expect(builds.ofKey(ValueKey(flour.id)), 1);
     expect(builds.ofKey(ValueKey(eggs.id)), 0);
     expect(builds.of<RecipeIngredientRow>(), 1);
     expect(builds.of<RecipeStepTile>(), 0);
+  });
+
+  testWidgets('groups ingredients by step, with prep first', (tester) async {
+    final onion = RecipeFixtures.line(
+      'onion',
+      sortKey: 'a',
+      quantity: Quantity.one,
+      name: 'onion',
+      rawText: '1 onion, chopped',
+    ).copyWith(preparation: 'chopped');
+    final salt = RecipeFixtures.line('salt', sortKey: 'c', name: 'salt');
+    recipes = FakeRecipeRepository()
+      ..seed(
+        recipe: RecipeFixtures.recipe(),
+        lines: [
+          onion,
+          milk.copyWith(sortKey: const SortKey('b')),
+          salt,
+        ],
+        steps: [
+          RecipeFixtures.step(
+            'fry',
+            sortKey: 'a',
+            text: 'Fry the onion. Stir.',
+          ),
+          RecipeFixtures.step('pour', sortKey: 'b', text: 'Pour in the milk.'),
+        ],
+      );
+    tester.setWindowWidth(400, height: 2000);
+    await pumpRecipe(tester);
+
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    expect(find.text('Prep'), findsOneWidget);
+    expect(find.text('1 to get ready before you start'), findsOneWidget);
+    expect(find.text('chop'), findsOneWidget);
+    expect(find.text('Fry the onion.'), findsOneWidget);
+    expect(find.text('Pour in the milk.'), findsWidgets);
+    // The onion is listed under Prep without its preparation, and again
+    // under the step that uses it.
+    expect(find.byKey(ValueKey((#prep, onion.id))), findsOneWidget);
+    expect(find.text('onion'), findsOneWidget);
+    expect(find.text('onion, chopped', findRichText: true), findsOneWidget);
+    expect(top(find.text('Prep')), lessThan(top(find.text('Step 1'))));
+    expect(top(find.text('Step 1')), lessThan(top(find.text('Step 2'))));
+    expect(top(find.text('Step 2')), lessThan(top(find.text('Also needed'))));
+    expect(
+      top(find.byKey(ValueKey(salt.id))),
+      greaterThan(top(find.text('Also needed'))),
+    );
+  });
+
+  testWidgets('marks ingredients without nutrition', (tester) async {
+    await pumpRecipe(tester);
+
+    expect(
+      find.descendant(
+        of: find.byKey(ValueKey(flour.id)),
+        matching: find.text('No nutrition · Fix'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('No nutrition · Fix').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Scan the package'), findsOneWidget);
   });
 
   testWidgets('says when the recipe is gone', (tester) async {

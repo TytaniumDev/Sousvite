@@ -2,6 +2,7 @@ import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sousvite/features/nutrition/nutrition.dart';
 import 'package:sousvite/features/recipe/application/jarred_garlic.dart';
 import 'package:sousvite/features/recipe/application/recipe_data.dart';
 import 'package:sousvite/features/recipe/application/recipe_scale.dart';
@@ -33,6 +34,18 @@ class const RecipeIngredientRow({
 
   /// Shown under the name, such as a `MeasuringGuide`. Null shows nothing.
   final Widget? guide,
+
+  /// Shown at the end of the row, such as the prep the line needs.
+  final String? note,
+
+  /// Whether to show "No nutrition · Fix" under the line while its
+  /// nutrition is missing, as the recipe page does. A [guide] takes its
+  /// place.
+  final bool showMissingNutrition = false,
+
+  /// Whether to show how the line is prepared, "finely chopped". The Prep
+  /// group leaves it out, since its [note] says what to do.
+  final bool showPreparation = true,
   super.key,
 }) extends ConsumerWidget {
   @override
@@ -54,27 +67,40 @@ class const RecipeIngredientRow({
       ),
     );
     if (text == null) return const SizedBox.shrink();
+    final guide =
+        this.guide ??
+        (showMissingNutrition &&
+                ref.watch(isLineUnmatchedProvider(recipeId, lineId))
+            ? MissingNutritionMark(recipeId: recipeId, lineId: lineId)
+            : null);
     final shown = ref.watch(lineAmountProvider(recipeId, lineId));
     final l10n = context.l10n;
     final amount = shown?.amount;
     final upTo = shown?.upTo;
 
-    // IngredientRow has one amount, so a range ("2–3 cups") is written
-    // before the name instead.
+    final preparation = showPreparation ? text.preparation : null;
+    // A range shows in the amount column: "2–3 cups", or "2 tsp–1 Tbsp"
+    // once scaling or converting moves its ends into different units.
     if (amount != null && upTo != null) {
-      final from = AmountText.textFor(
-        amount.quantity,
-        amount.unit == upTo.unit
-            ? null
-            : l10n.unitWord(amount.unit, amount.quantity),
-      );
-      final to = AmountText.textFor(
-        upTo.quantity,
-        l10n.unitWord(upTo.unit, upTo.quantity, countWord: text.countWord),
-      );
+      final sameUnit = amount.unit == upTo.unit;
       return IngredientRow(
-        name: '$from–$to ${text.name}',
-        preparation: text.preparation,
+        name: text.name,
+        quantity: amount.quantity,
+        unit: sameUnit
+            ? null
+            : l10n.unitWord(
+                amount.unit,
+                amount.quantity,
+                countWord: text.countWord,
+              ),
+        quantityMax: upTo.quantity,
+        unitMax: l10n.unitWord(
+          upTo.unit,
+          upTo.quantity,
+          countWord: text.countWord,
+        ),
+        preparation: preparation,
+        note: note,
         checked: checked,
         onChanged: onChanged,
         guide: guide,
@@ -95,7 +121,8 @@ class const RecipeIngredientRow({
               amount.quantity,
               countWord: text.countWord,
             ),
-      preparation: text.preparation,
+      preparation: preparation,
+      note: note,
       checked: checked,
       onChanged: onChanged,
       guide: guide,

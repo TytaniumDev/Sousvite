@@ -181,6 +181,9 @@ class FakeNutritionApi(
   final List<OnlineFood> results, {
   final Map<String, OnlineFood> barcodes = const {},
   final Map<String, Uri> photos = const {},
+
+  /// What each barcode's whole package weighs, when its label says.
+  final Map<String, double> packageGrams = const {},
 }) implements NutritionApi {
   /// Thrown by the next barcode lookup, as when offline, then cleared.
   Exception? lookupError;
@@ -199,7 +202,11 @@ class FakeNutritionApi(
       throw error;
     }
     return switch (barcodes[barcode]) {
-      final food? => (food: food, imageUrl: photos[barcode]),
+      final food? => (
+        food: food,
+        imageUrl: photos[barcode],
+        packageGrams: packageGrams[barcode],
+      ),
       null => null,
     };
   }

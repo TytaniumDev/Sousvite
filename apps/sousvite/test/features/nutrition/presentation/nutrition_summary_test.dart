@@ -41,7 +41,10 @@ void main() {
       await harness.seed();
       await harness.pump(tester);
 
-      expect(find.text('Excludes 1 unmatched ingredient'), findsOneWidget);
+      expect(
+        find.text('Missing nutrition for milk, so these numbers are low'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Fix'));
       await tester.pumpAndSettle();
 
@@ -83,6 +86,19 @@ void main() {
       expect(match.gramWeight, 244);
     });
 
+    testWidgets('counts unmatched ingredients when there are many', (
+      tester,
+    ) async {
+      final harness = NutritionHarness();
+      await harness.seed();
+      for (final id in ['salt', 'honey', 'nuts']) {
+        await harness.recipes.saveIngredientLine(NutritionFixtures.line(id));
+      }
+      await harness.pump(tester);
+
+      expect(find.text('Excludes 4 unmatched ingredients'), findsOneWidget);
+    });
+
     testWidgets('says what it could not fix', (tester) async {
       final harness = NutritionHarness();
       await harness.seed();
@@ -95,7 +111,10 @@ void main() {
         find.text('No clear matches found. 1 still needs a match.'),
         findsOneWidget,
       );
-      expect(find.text('Excludes 1 unmatched ingredient'), findsOneWidget);
+      expect(
+        find.text('Missing nutrition for milk, so these numbers are low'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('says nothing when every ingredient is matched', (

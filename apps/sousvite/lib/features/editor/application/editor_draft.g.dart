@@ -65,7 +65,7 @@ final class EditorDraftProvider
   }
 }
 
-String _$editorDraftHash() => r'baec52fdda1169957021a62894f619f400f75f3e';
+String _$editorDraftHash() => r'ed8b2ba1a80fe4d4829ee947a13df5b5cb378c3a';
 
 /// The recipe being edited. Changes stay in this draft until [save]
 /// writes them in one transaction; leaving without saving drops them.
@@ -131,20 +131,23 @@ abstract class _$EditorDraft extends $AsyncNotifier<EditorState> {
   }
 }
 
-/// Whether the draft differs from what is saved. A new recipe counts as
-/// changed once it has a name.
+/// Whether the draft differs from what is saved, or has products scanned
+/// for its lines that saving would match. A new recipe counts as changed
+/// once it has a name.
 
 @ProviderFor(editorHasChanges)
 final editorHasChangesProvider = EditorHasChangesFamily._();
 
-/// Whether the draft differs from what is saved. A new recipe counts as
-/// changed once it has a name.
+/// Whether the draft differs from what is saved, or has products scanned
+/// for its lines that saving would match. A new recipe counts as changed
+/// once it has a name.
 
 final class EditorHasChangesProvider
     extends $FunctionalProvider<bool, bool, bool>
     with $Provider<bool> {
-  /// Whether the draft differs from what is saved. A new recipe counts as
-  /// changed once it has a name.
+  /// Whether the draft differs from what is saved, or has products scanned
+  /// for its lines that saving would match. A new recipe counts as changed
+  /// once it has a name.
   EditorHasChangesProvider._({
     required EditorHasChangesFamily super.from,
     required RecipeId super.argument,
@@ -196,10 +199,11 @@ final class EditorHasChangesProvider
   }
 }
 
-String _$editorHasChangesHash() => r'0fbb42e61d1fe4395b8bc8af4c2d964522248bc4';
+String _$editorHasChangesHash() => r'd68c5a6993966c45e689b352581d07692fdd6998';
 
-/// Whether the draft differs from what is saved. A new recipe counts as
-/// changed once it has a name.
+/// Whether the draft differs from what is saved, or has products scanned
+/// for its lines that saving would match. A new recipe counts as changed
+/// once it has a name.
 
 final class EditorHasChangesFamily extends $Family
     with $FunctionalFamilyOverride<bool, RecipeId> {
@@ -212,8 +216,9 @@ final class EditorHasChangesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Whether the draft differs from what is saved. A new recipe counts as
-  /// changed once it has a name.
+  /// Whether the draft differs from what is saved, or has products scanned
+  /// for its lines that saving would match. A new recipe counts as changed
+  /// once it has a name.
 
   EditorHasChangesProvider call(RecipeId recipeId) =>
       EditorHasChangesProvider._(argument: recipeId, from: this);

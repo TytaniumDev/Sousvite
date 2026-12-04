@@ -39,10 +39,10 @@ NutrientAmounts perServing(NutrientAmounts batch, Quantity servings) =>
     nutrition.perServing(batch, servings);
 
 /// How many grams [line] weighs as a food with these [portions] and
-/// [foodName], from [nutrition.gramWeight]. A volume the portions don't
-/// cover uses the density of the food, else of the line's ingredient. Null
-/// when it can't be worked out, so the user is asked for the weight
-/// instead of being shown a guess.
+/// [foodName], from [nutrition.gramWeight]. A range, "2–3 Tbsp", weighs
+/// its middle. A volume the portions don't cover uses the density of the
+/// food, else of the line's ingredient. Null when it can't be worked out,
+/// so the user is asked for the weight instead of being shown a guess.
 double? estimateGrams(
   IngredientLine line,
   List<FoodPortion> portions, {
@@ -50,11 +50,27 @@ double? estimateGrams(
 }) {
   final quantity = line.quantity;
   if (quantity == null) return null;
-  return nutrition.gramWeight(
-    Amount(quantity, line.unit),
-    portions: portions,
-    density:
-        (foodName == null ? null : nutrition.densityOf(foodName)) ??
-        nutrition.densityOf(line.name ?? line.rawText),
+  final max = line.quantityMax;
+  return amountGrams(
+    Amount(max == null ? quantity : (quantity + max) / Quantity(2), line.unit),
+    portions,
+    foodName: foodName,
+    ingredientName: line.name ?? line.rawText,
   );
 }
+
+/// How many grams [amount] of a food with these [portions] and [foodName]
+/// weighs. A volume the portions don't cover uses the density of the food,
+/// else of [ingredientName]. Null when it can't be worked out.
+double? amountGrams(
+  Amount amount,
+  List<FoodPortion> portions, {
+  String? foodName,
+  String? ingredientName,
+}) => nutrition.gramWeight(
+  amount,
+  portions: portions,
+  density:
+      (foodName == null ? null : nutrition.densityOf(foodName)) ??
+      (ingredientName == null ? null : nutrition.densityOf(ingredientName)),
+);

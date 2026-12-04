@@ -90,6 +90,13 @@ void main() {
       );
     });
 
+    test('weighs the middle of a range', () {
+      final range = _F
+          .line('l', quantity: Quantity(2), unit: .pound)
+          .copyWith(quantityMax: Quantity(3));
+      expect(estimateGrams(range, []), closeTo(1133.98, 0.01));
+    });
+
     test('uses a portion in the same unit', () {
       expect(
         estimateGrams(_F.line('l', quantity: Quantity(1), unit: .cup), [cup]),
@@ -130,6 +137,15 @@ void main() {
         isNull,
       );
     });
+  });
+
+  test('amountGrams weighs an amount without a line', () {
+    expect(amountGrams(Amount(Quantity(200), .gram), const []), 200);
+    expect(
+      amountGrams(Amount(Quantity(1), .cup), const [], ingredientName: 'flour'),
+      closeTo(125.4, 0.1),
+    );
+    expect(amountGrams(Amount(Quantity(1), .cup), const []), isNull);
   });
 
   test('Nutrient finds nutrients by USDA number', () {

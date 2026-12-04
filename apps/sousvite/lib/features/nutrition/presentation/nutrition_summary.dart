@@ -110,16 +110,17 @@ class const _UnmatchedNote({
     );
     if (count == null || count == 0) return const SizedBox.shrink();
     final l10n = context.l10n;
+    final names = ref.watch(unmatchedNamesProvider(recipeId));
     final warning = context.appColors.warning;
     return Row(
       spacing: AppSpacing.space2,
       children: [
         Icon(Symbols.warning_rounded, color: warning),
         Expanded(
-          child: Text(
-            l10n.nutrition_excludesUnmatched(count),
-            style: context.textStyles.bodyMedium?.copyWith(color: warning),
-          ),
+          child: Text(switch (names) {
+            [_, ...] => l10n.nutrition_missingNamed(names.join(', ')),
+            _ => l10n.nutrition_excludesUnmatched(count),
+          }, style: context.textStyles.bodyMedium?.copyWith(color: warning)),
         ),
         FixAllButton(recipeId: recipeId),
         if (showFixLink)

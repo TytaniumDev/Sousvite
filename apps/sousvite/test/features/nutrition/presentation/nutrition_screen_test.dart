@@ -208,7 +208,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(matchOf(harness, _H.oats), isNull);
-      expect(find.text('Excludes 2 unmatched ingredients'), findsOneWidget);
+      expect(
+        find.text('Missing nutrition for milk, oats, so these numbers are low'),
+        findsOneWidget,
+      );
     });
   });
 }

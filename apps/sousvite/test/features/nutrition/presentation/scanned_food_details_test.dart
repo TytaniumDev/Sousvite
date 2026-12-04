@@ -38,7 +38,7 @@ void main() {
   }) => tester.pumpApp(
     Scaffold(
       body: ScannedFoodDetails(
-        product: (food: butter, imageUrl: imageUrl),
+        product: (food: butter, imageUrl: imageUrl, packageGrams: null),
         line:
             forLine ??
             line(
@@ -116,7 +116,11 @@ void main() {
     await tester.pumpApp(
       Scaffold(
         body: ScannedFoodDetails(
-          product: (food: _F.packaged('Oat Milk'), imageUrl: null),
+          product: (
+            food: _F.packaged('Oat Milk'),
+            imageUrl: null,
+            packageGrams: null,
+          ),
           line: line('Oat Milk'),
         ),
       ),

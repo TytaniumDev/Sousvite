@@ -14,12 +14,15 @@ import 'package:uuid/uuid.dart';
 part 'editor_draft.g.dart';
 
 /// The recipe being edited, how it was saved (null for a new one), and
-/// the products scanned for lines added since, which the editor shows
-/// under those lines and saving matches them to.
+/// the products scanned for lines since, which the editor shows under
+/// those lines and saving matches them to. `scannedGrams` holds what the
+/// user said a scanned line uses, when that isn't the amount it gives
+/// ("1 block" of tofu as the whole 397 g package).
 typedef EditorState = ({
   RecipeSnapshot draft,
   RecipeSnapshot? saved,
   Map<IngredientLineId, ScannedProduct> scannedProducts,
+  Map<IngredientLineId, double> scannedGrams,
 });
 
 /// The recipe being edited. Changes stay in this draft until [save]
@@ -38,6 +41,7 @@ class EditorDraft() extends _$EditorDraft {
         draft: _blank(recipeId),
         saved: null,
         scannedProducts: const <IngredientLineId, ScannedProduct>{},
+        scannedGrams: const <IngredientLineId, double>{},
       );
     }
     final snapshot = RecipeSnapshot(
@@ -53,6 +57,7 @@ class EditorDraft() extends _$EditorDraft {
       draft: snapshot,
       saved: snapshot,
       scannedProducts: const <IngredientLineId, ScannedProduct>{},
+      scannedGrams: const <IngredientLineId, double>{},
     );
   }
 
@@ -86,6 +91,7 @@ class EditorDraft() extends _$EditorDraft {
       draft: change(current.draft),
       saved: current.saved,
       scannedProducts: current.scannedProducts,
+      scannedGrams: current.scannedGrams,
     ));
   }
 
@@ -112,8 +118,12 @@ class EditorDraft() extends _$EditorDraft {
   // Ingredients.
 
   /// Sets a line's text and splits it into parts with the parser.
+  ///
+  /// A new amount drops the weight the user gave a scanned line, so the
+  /// line's own amount is weighed again.
   void setLineText(IngredientLineId lineId, String text) {
     final parsed = ref.read(ingredientLineParserProvider)(text);
+    _forgetScannedGrams(lineId);
     _edit(
       (d) => d.copyWith(
         ingredientLines: [
@@ -205,24 +215,58 @@ class EditorDraft() extends _$EditorDraft {
   }
 
   /// Adds a line for [product], scanned from its package's barcode, at
-  /// the end of [sectionId]: one label serving of it (`scannedLineText`),
-  /// for the user to change. Saving matches the line to the product's
-  /// food. Returns the line's id.
+  /// the end of [sectionId]: [lineText] when the user said how much they
+  /// used, else one label serving of it (`scannedLineText`), for the user
+  /// to change. Saving matches the line to the product's food. Returns the
+  /// line's id.
   IngredientLineId? addScannedProduct(
     ScannedProduct product, {
     IngredientSectionId? sectionId,
+    String? lineText,
   }) {
     if (state.value == null) return null;
     final [lineId] = addLines([
-      scannedLineText(product.food),
+      lineText ?? scannedLineText(product.food),
     ], sectionId: sectionId);
-    final current = state.requireValue;
+    setScannedProduct(lineId, product);
+    return lineId;
+  }
+
+  /// Ties [product], scanned from its package's barcode, to the line
+  /// [lineId], keeping the line's text. Saving matches the line to the
+  /// product's food, weighing [grams] when given, else the amount the line
+  /// gives.
+  void setScannedProduct(
+    IngredientLineId lineId,
+    ScannedProduct product, {
+    double? grams,
+  }) {
+    final current = state.value;
+    if (current == null) return;
     state = AsyncData((
       draft: current.draft,
       saved: current.saved,
       scannedProducts: {...current.scannedProducts, lineId: product},
+      scannedGrams: {
+        for (final MapEntry(:key, :value) in current.scannedGrams.entries)
+          if (key != lineId) key: value,
+        lineId: ?grams,
+      },
     ));
-    return lineId;
+  }
+
+  void _forgetScannedGrams(IngredientLineId lineId) {
+    final current = state.value;
+    if (current == null || !current.scannedGrams.containsKey(lineId)) return;
+    state = AsyncData((
+      draft: current.draft,
+      saved: current.saved,
+      scannedProducts: current.scannedProducts,
+      scannedGrams: {
+        for (final MapEntry(:key, :value) in current.scannedGrams.entries)
+          if (key != lineId) key: value,
+      },
+    ));
   }
 
   static String _capitalized(String text) =>
@@ -443,19 +487,35 @@ class EditorDraft() extends _$EditorDraft {
       draft: cleaned,
       saved: cleaned,
       scannedProducts: const <IngredientLineId, ScannedProduct>{},
+      scannedGrams: const <IngredientLineId, double>{},
     ));
     return true;
   }
 
-  /// Matches each scanned line still in [lines] to its food, weighing the
-  /// amount typed in front of it.
+  /// Matches each scanned line still in [lines] to its food, weighing what
+  /// the user said it uses, else the amount typed in front of it, in place
+  /// of the food it was matched to.
   Future<void> _matchScannedFoods(List<IngredientLine> lines) async {
     final scanned = state.value?.scannedProducts ?? const {};
+    final grams = state.value?.scannedGrams ?? const {};
     if (scanned.isEmpty) return;
     final nutrition = ref.read(nutritionActionsProvider);
+    final current = {
+      for (final match
+          in await ref
+              .read(foodRepositoryProvider)
+              .watchMatches(recipeId)
+              .first)
+        match.ingredientLineId: match,
+    };
     for (final line in lines) {
-      if (scanned[line.id] case (:final food, imageUrl: _)) {
-        await nutrition.matchScannedFood(line, food);
+      if (scanned[line.id]?.food case final food?) {
+        await nutrition.matchScannedFood(
+          line,
+          food,
+          grams: grams[line.id],
+          current: current[line.id],
+        );
       }
     }
   }
@@ -473,8 +533,9 @@ class EditorDraft() extends _$EditorDraft {
   }
 }
 
-/// Whether the draft differs from what is saved. A new recipe counts as
-/// changed once it has a name.
+/// Whether the draft differs from what is saved, or has products scanned
+/// for its lines that saving would match. A new recipe counts as changed
+/// once it has a name.
 @riverpod
 bool editorHasChanges(Ref ref, RecipeId recipeId) => ref.watch(
   editorDraftProvider(recipeId).select((state) {
@@ -483,7 +544,7 @@ bool editorHasChanges(Ref ref, RecipeId recipeId) => ref.watch(
     final saved = value.saved;
     return saved == null
         ? value.draft.recipe.title.trim().isNotEmpty
-        : value.draft != saved;
+        : value.draft != saved || value.scannedProducts.isNotEmpty;
   }),
 );
 

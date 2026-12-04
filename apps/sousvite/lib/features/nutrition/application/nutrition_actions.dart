@@ -56,13 +56,20 @@ class NutritionActions({
   }
 
   /// Matches [line] to [food], which the user scanned from its package,
-  /// weighing the line's amount with the food's label serving. Without an
-  /// amount it can weigh, the line stays unmatched and only the food is
-  /// cached, so it can still be picked when fixing the match. Returns
-  /// whether the line was matched.
-  Future<bool> matchScannedFood(IngredientLine line, OnlineFood food) async {
+  /// weighing [grams] when the user said how much they used, else the
+  /// line's amount with the food's label serving. Without an amount it can
+  /// weigh, the line stays unmatched and only the food is
+  /// cached, so it can still be picked when fixing the match, and its
+  /// [current] match stays. Replaces [current] otherwise. Returns whether
+  /// the line was matched.
+  Future<bool> matchScannedFood(
+    IngredientLine line,
+    OnlineFood food, {
+    double? grams,
+    NutritionMatch? current,
+  }) async {
     final choice = OnlineFoodChoice(food);
-    final grams = await estimateWeight(line, choice);
+    grams ??= await estimateWeight(line, choice);
     if (grams == null || grams <= 0) {
       await foods.saveFood(
         food.food,
@@ -71,7 +78,7 @@ class NutritionActions({
       );
       return false;
     }
-    await chooseFood(line, choice, gramWeight: grams);
+    await chooseFood(line, choice, gramWeight: grams, current: current);
     return true;
   }
 

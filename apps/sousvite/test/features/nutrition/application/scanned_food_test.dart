@@ -25,6 +25,19 @@ void main() {
         'Oat Milk',
       );
     });
+
+    test('uses the generic name', () {
+      expect(
+        scannedLineText(
+          _F.packaged(
+            'Wildwood Organic High Protein Tofu, 14 oz',
+            brand: 'Wildwood Organic',
+            servingGrams: 91,
+          ),
+        ),
+        '91 g High Protein Tofu',
+      );
+    });
   });
 
   group('labelServingGrams', () {

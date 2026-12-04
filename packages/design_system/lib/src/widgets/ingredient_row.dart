@@ -31,6 +31,10 @@ enum IngredientCheckStyle() {
 /// (§8.2); with [IngredientCheckStyle.select] the checkbox alone shows the
 /// choice.
 ///
+/// A range shows in the amount column, "2–3 cups", with [quantityMax]. A
+/// [note] sits at the end of the row in the accent color, such as the prep
+/// a line needs: "seed, slice".
+///
 /// A [guide] sits under the name, such as the `MeasuringGuide` cooking
 /// mode shows for the amount.
 ///
@@ -50,12 +54,23 @@ class const IngredientRow({
   /// The unit word, already localized: "cups". Null for a bare count.
   final String? unit,
 
+  /// The top of a range, or null for one amount. A range in one unit
+  /// leaves [unit] null and names it once in [unitMax]: "2–3 cups".
+  final Quantity? quantityMax,
+
+  /// The unit word for [quantityMax], already localized.
+  final String? unitMax,
+
   /// What a screen reader says for the amount: "two and a quarter cups".
   /// Null reads it as shown.
   final String? amountSemanticsLabel,
 
   /// How it is prepared: "sifted", "finely chopped".
   final String? preparation,
+
+  /// A short note at the end of the row, in the accent color: "chop".
+  /// Null shows nothing.
+  final String? note,
 
   /// Whether the line is checked off. Shows a checkbox when [onChanged] is
   /// set.
@@ -103,6 +118,10 @@ class const IngredientRow({
 
   static final _fade = SpringCurve(AppMotion.effectsDefault);
 
+  // The most of the row a note takes, so large text still leaves room for
+  // the name.
+  static const double _noteMaxShare = 1 / 3;
+
   @override
   Widget build(BuildContext context) {
     assert(
@@ -129,39 +148,45 @@ class const IngredientRow({
       duration: duration,
       curve: _fade,
       style: body.copyWith(color: color, decoration: decoration),
-      child: Row(
-        children: [
-          if (onChanged != null)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.space2),
-              child: Checkbox(
-                value: checked,
-                onChanged: (value) => onChanged(value ?? false),
-                // The whole row takes the tap, so the box needs no hit area
-                // of its own around it.
-                materialTapTargetSize: .shrinkWrap,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          children: [
+            if (onChanged != null)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.space2),
+                child: Checkbox(
+                  value: checked,
+                  onChanged: (value) => onChanged(value ?? false),
+                  // The whole row takes the tap, so the box needs no hit area
+                  // of its own around it.
+                  materialTapTargetSize: .shrinkWrap,
+                ),
+              ),
+            _AmountColumn(
+              quantity: quantity,
+              unit: unit,
+              quantityMax: quantityMax,
+              unitMax: unitMax,
+              semanticsLabel: amountSemanticsLabel,
+              onTap: onAmountTap,
+              tapLabel: amountTapLabel,
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: AppSpacing.space2 - inkVertical,
+                ),
+                child: _NameAndGuide(
+                  name: name,
+                  preparation: preparation,
+                  guide: guide,
+                ),
               ),
             ),
-          _AmountColumn(
-            quantity: quantity,
-            unit: unit,
-            semanticsLabel: amountSemanticsLabel,
-            onTap: onAmountTap,
-            tapLabel: amountTapLabel,
-          ),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                vertical: AppSpacing.space2 - inkVertical,
-              ),
-              child: _NameAndGuide(
-                name: name,
-                preparation: preparation,
-                guide: guide,
-              ),
-            ),
-          ),
-        ],
+            if (note case final note?)
+              _Note(note, maxWidth: constraints.maxWidth * _noteMaxShare),
+          ],
+        ),
       ),
     );
 
@@ -194,6 +219,8 @@ class const IngredientRow({
 class const _AmountColumn({
   required final Quantity? quantity,
   required final String? unit,
+  required final Quantity? quantityMax,
+  required final String? unitMax,
   required final String? semanticsLabel,
   required final VoidCallback? onTap,
   required final String? tapLabel,
@@ -219,6 +246,8 @@ class const _AmountColumn({
             child: _Amount(
               quantity: quantity,
               unit: unit,
+              quantityMax: quantityMax,
+              unitMax: unitMax,
               semanticsLabel: semanticsLabel,
             ),
           ),
@@ -231,6 +260,8 @@ class const _AmountColumn({
 class const _Amount({
   required final Quantity? quantity,
   required final String? unit,
+  required final Quantity? quantityMax,
+  required final String? unitMax,
   required final String? semanticsLabel,
 }) extends StatelessWidget {
   @override
@@ -240,6 +271,8 @@ class const _Amount({
     return AmountText(
       quantity: quantity,
       unit: unit,
+      quantityMax: quantityMax,
+      unitMax: unitMax,
       semanticsLabel: semanticsLabel,
     );
   }
@@ -283,4 +316,24 @@ class const _NameAndPreparation({
       ),
     );
   }
+}
+
+/// The note at the end of a row, such as the prep it needs. It wraps
+/// within [maxWidth].
+class const _Note(final String text, {required final double maxWidth})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: maxWidth),
+    child: Padding(
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.space2),
+      child: Text(
+        text,
+        textAlign: .end,
+        style: context.textStyles.labelLarge?.copyWith(
+          color: context.colors.tertiary,
+        ),
+      ),
+    ),
+  );
 }

@@ -1,10 +1,12 @@
 import 'package:sousvite/app/services/nutrition_api.dart';
+import 'package:sousvite/features/nutrition/application/generic_food_name.dart';
 
 /// The ingredient line a [food] scanned from its package starts as: one
-/// label serving in grams before its name, as in "32 g Creamy Peanut
-/// Butter", or the name alone when the label gives no serving in grams.
+/// label serving in grams before its generic name (`genericFoodName`), as
+/// in "32 g Creamy Peanut Butter", or the name alone when the label gives
+/// no serving in grams.
 String scannedLineText(OnlineFood food) {
-  final name = food.food.name.trim();
+  final name = genericFoodName(food.food);
   return switch (labelServingGrams(food)) {
     final grams? => '${formatGrams(grams)} g $name',
     null => name,

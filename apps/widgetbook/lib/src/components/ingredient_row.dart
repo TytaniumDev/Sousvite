@@ -82,5 +82,20 @@ final ingredientRowComponent = WidgetbookComponent(
         ),
       ),
     ),
+    WidgetbookUseCase(
+      name: 'With range and note',
+      builder: (context) => Preview(
+        child: IngredientRow(
+          name: context.knobs.string(label: 'Name', initialValue: 'lime juice'),
+          quantity: Quantity(2),
+          quantityMax: Quantity(3),
+          unitMax: 'Tbsp',
+          note: context.knobs.stringOrNull(
+            label: 'Note',
+            initialValue: 'juice',
+          ),
+        ),
+      ),
+    ),
   ],
 );

@@ -55,12 +55,19 @@ final class OpenFoodFactsClient(
   Future<BarcodeProduct?> lookupBarcode(String barcode) async {
     final url = _base.replace(
       path: '/api/v2/product/${Uri.encodeComponent(barcode)}',
-      queryParameters: {'fields': '$_fields,image_front_url'},
+      queryParameters: {
+        'fields':
+            '$_fields,image_front_url,product_quantity,product_quantity_unit',
+      },
     );
     final response = jsonDecode(await _get(url, _headers));
     if (response case {'status': 1, 'product': final Map<String, Object?> p}) {
       if (_product(p) case final food?) {
-        return (food: food, imageUrl: _imageUrl(p['image_front_url']));
+        return (
+          food: food,
+          imageUrl: _imageUrl(p['image_front_url']),
+          packageGrams: _packageGrams(p),
+        );
       }
     }
     return null;
@@ -143,6 +150,21 @@ FetchedFood? _product(Map<String, Object?> json) {
         _serving(id, code, serving, json['serving_size'] as String?),
     ],
   );
+}
+
+/// What the whole package weighs, when the label gives it in grams.
+double? _packageGrams(Map<String, Object?> json) {
+  if (json['product_quantity_unit'] case final unit? when unit != 'g') {
+    return null;
+  }
+  return switch (json['product_quantity']) {
+    final num grams when grams > 0 => grams.toDouble(),
+    final String text => switch (double.tryParse(text)) {
+      final grams? when grams > 0 => grams,
+      _ => null,
+    },
+    _ => null,
+  };
 }
 
 /// The photo at [value], if it is a web address.
