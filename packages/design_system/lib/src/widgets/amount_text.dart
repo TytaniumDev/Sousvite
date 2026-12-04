@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:units/units.dart';
 
 /// An amount written the way recipes write it, with fraction glyphs:
-/// "1 ½ cups" (DESIGN_SYSTEM.md §5.4).
+/// "1 ½ cups" (DESIGN_SYSTEM.md §5.4), or a range: "2–3 Tbsp".
 ///
 /// The number comes from [quantity] through `QuantityFormat`. The unit word
 /// is a user-facing string, so the app passes it already localized.
@@ -14,6 +14,14 @@ class const AmountText({
   /// The unit word, already localized and pluralized: "cups", "Tbsp".
   /// Null for a bare count, such as "2" eggs.
   final String? unit,
+
+  /// The top of a range, or null for one amount. A range in one unit
+  /// leaves [unit] null and names it once in [unitMax]: "2–3 cups". A
+  /// range across units names both: "2 tsp–1 Tbsp".
+  final Quantity? quantityMax,
+
+  /// The unit word for [quantityMax].
+  final String? unitMax,
 
   /// What a screen reader says instead of the text: "one and a half cups".
   /// Null lets it read the text as shown.
@@ -31,9 +39,21 @@ class const AmountText({
     return unit == null ? number : '$number $unit';
   }
 
+  /// The text [AmountText] shows for a range from [quantity] and [unit] to
+  /// [quantityMax] and [unitMax], with an en dash between them.
+  static String rangeTextFor(
+    Quantity quantity,
+    String? unit,
+    Quantity quantityMax,
+    String? unitMax,
+  ) => '${textFor(quantity, unit)}–${textFor(quantityMax, unitMax)}';
+
   @override
   Widget build(BuildContext context) => Text(
-    textFor(quantity, unit),
+    switch (quantityMax) {
+      null => textFor(quantity, unit),
+      final max => rangeTextFor(quantity, unit, max, unitMax),
+    },
     semanticsLabel: semanticsLabel,
     style: style ?? context.appText.amount,
   );

@@ -36,6 +36,36 @@ void main() {
       expect(find.byType(AmountText), findsNothing);
     });
 
+    testWidgets('shows a range in the amount column', (tester) async {
+      await tester.pumpDesignSystem(
+        IngredientRow(
+          name: 'lime juice',
+          quantity: Quantity(2),
+          quantityMax: Quantity(3),
+          unitMax: 'Tbsp',
+        ),
+      );
+
+      expect(find.text('2–3\u00A0Tbsp'), findsOneWidget);
+      expect(find.text('lime juice'), findsOneWidget);
+    });
+
+    testWidgets('shows a note at the end of the row', (tester) async {
+      await tester.pumpDesignSystem(
+        IngredientRow(name: 'jalapeños', quantity: Quantity(2), note: 'slice'),
+      );
+
+      final note = find.text('slice');
+      expect(
+        tester.getTopLeft(note).dx,
+        greaterThan(tester.getTopRight(find.text('jalapeños')).dx),
+      );
+      expect(
+        tester.widget<Text>(note).style?.color,
+        AppColorSchemes.light.tertiary,
+      );
+    });
+
     testWidgets('is compact inside compact density', (tester) async {
       await tester.pumpDesignSystem(readOnly);
       final standard = tester.getSize(find.byType(IngredientRow)).height;
@@ -367,6 +397,13 @@ void main() {
             label: 'Use',
             tools: [(quantity: Quantity(1, 2), unit: 'Tbsp')],
           ),
+        ),
+        'range and note': IngredientRow(
+          name: 'jalapeños',
+          preparation: 'thinly sliced',
+          quantity: Quantity(1),
+          quantityMax: Quantity(2),
+          note: 'seed, slice',
         ),
         'compact': CompactDensity(
           child: IngredientRow(

@@ -27,6 +27,27 @@ void main() {
       expect(find.text('2'), findsOneWidget);
     });
 
+    testWidgets('shows a range in one unit or across two', (tester) async {
+      await tester.pumpDesignSystem(
+        AmountText(
+          quantity: Quantity(2),
+          quantityMax: Quantity(3),
+          unitMax: 'cups',
+        ),
+      );
+      expect(find.text('2–3\u00A0cups'), findsOneWidget);
+
+      await tester.pumpDesignSystem(
+        AmountText(
+          quantity: Quantity(2),
+          unit: 'tsp',
+          quantityMax: Quantity(1),
+          unitMax: 'Tbsp',
+        ),
+      );
+      expect(find.text('2\u00A0tsp–1\u00A0Tbsp'), findsOneWidget);
+    });
+
     testWidgets('reads the spoken label when given one', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpDesignSystem(widget);
