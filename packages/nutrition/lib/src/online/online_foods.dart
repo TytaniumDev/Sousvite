@@ -25,22 +25,26 @@ final class OnlineFoods({
   }
 
   /// The product with [barcode] from the first source that knows it. Its
-  /// photo comes from Open Food Facts even when USDA has the nutrition,
-  /// since USDA has no photos.
+  /// photo and package weight come from Open Food Facts even when USDA has
+  /// the nutrition, since USDA has no photos.
   Future<BarcodeProduct?> lookupBarcode(String barcode) async {
     final products = (await _all<BarcodeProduct?>([
       if (usda case final usda?)
         () async => switch (await usda.lookupBarcode(barcode)) {
-          final food? => (food: food, imageUrl: null),
+          final food? => (food: food, imageUrl: null, packageGrams: null),
           null => null,
         },
       if (openFoodFacts case final off?) () => off.lookupBarcode(barcode),
     ])).nonNulls;
-    if (products.firstOrNull case (:final food, imageUrl: _)) {
+    if (products.firstOrNull case (:final food, imageUrl: _, packageGrams: _)) {
       return (
         food: food,
         imageUrl: products
             .map((product) => product.imageUrl)
+            .nonNulls
+            .firstOrNull,
+        packageGrams: products
+            .map((product) => product.packageGrams)
             .nonNulls
             .firstOrNull,
       );

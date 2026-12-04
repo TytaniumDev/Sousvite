@@ -74,7 +74,7 @@ void main() {
       expect(requests.single.$1.path, '/api/v2/product/7394376616228');
       expect(
         requests.single.$1.queryParameters['fields'],
-        endsWith(',image_front_url'),
+        contains('image_front_url'),
       );
       expect(product!.food.food.externalId, '7394376616228');
       expect(
@@ -84,6 +84,32 @@ void main() {
           'front_en.197.400.jpg',
         ),
       );
+    });
+
+    test('reads the package weight when it is in grams', () async {
+      for (final (quantity, unit, grams) in [
+        (397, 'g', 397.0),
+        ('454.5', null, 454.5),
+        (1000, 'ml', null),
+        (0, 'g', null),
+        ('lots', 'g', null),
+        (null, 'g', null),
+      ]) {
+        body = jsonEncode({
+          'status': 1,
+          'product': {
+            'code': '1',
+            'product_name': 'Tofu',
+            'nutriments': {'energy-kcal_100g': 140},
+            'product_quantity': quantity,
+            'product_quantity_unit': unit,
+          },
+        });
+
+        final product = await client().lookupBarcode('1');
+
+        expect(product!.packageGrams, grams, reason: '$quantity $unit');
+      }
     });
 
     test('looks up a barcode without a usable photo', () async {
