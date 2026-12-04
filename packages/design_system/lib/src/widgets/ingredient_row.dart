@@ -25,11 +25,14 @@ enum IngredientCheckStyle() {
 ///
 /// Rows follow the theme's density, so wrapping a list in `CompactDensity`
 /// makes its rows compact (§6.2). Without [onChanged] the row is
-/// read-only. With [onChanged] the whole row toggles [checked] and is
-/// 56 dp tall, or 48 dp when compact. With [IngredientCheckStyle.checkOff]
-/// a checked line fades to `on-surface-variant` and is struck through
-/// (§8.2); with [IngredientCheckStyle.select] the checkbox alone shows the
-/// choice.
+/// read-only and 40 dp tall, or 32 dp when compact. With [onChanged] the
+/// whole row toggles [checked] and is 56 dp tall, or 48 dp when compact.
+/// The amount is a step larger than the name (`ingredientAmount`), so
+/// amounts stand out when scanning the list.
+///
+/// With [IngredientCheckStyle.checkOff] a checked line fades to
+/// `on-surface-variant` and is struck through (§8.2); with
+/// [IngredientCheckStyle.select] the checkbox alone shows the choice.
 ///
 /// A range shows in the amount column, "2–3 cups", with [quantityMax]. A
 /// [note] sits at the end of the row in the accent color, such as the prep
@@ -98,7 +101,7 @@ class const IngredientRow({
   super.key,
 }) extends StatelessWidget {
   /// The narrowest the amount column gets, so names line up in a list.
-  static const double amountColumnWidth = 96;
+  static const double amountColumnWidth = 112;
 
   /// The space between a tappable amount and the edge of its ink, on every
   /// side. Plain amounts keep it on the left and right too, so they line
@@ -109,9 +112,15 @@ class const IngredientRow({
   static const double amountGap = AppSpacing.space1;
 
   // The space between the row's edge and its content, which is the ink's
-  // padding when the row is tappable. The name keeps 8 dp above and below
-  // either way.
+  // padding when the row is tappable.
   static const double _rowPadding = AppSpacing.space4;
+
+  // The space above and below the name. A tappable row's ink adds 4 dp
+  // more.
+  static const double _namePadding = AppSpacing.space1;
+
+  /// The height of a read-only row at standard density (§6.2).
+  static const double readOnlyMinHeight = 40;
 
   /// The height of a row with a checkbox at standard density (§6.2).
   static const double interactiveMinHeight = 56;
@@ -139,11 +148,8 @@ class const IngredientRow({
     final onChanged = this.onChanged;
     final density = Theme.of(context).visualDensity;
     final minHeight =
-        (onChanged == null ? kMinInteractiveDimension : interactiveMinHeight) +
+        (onChanged == null ? readOnlyMinHeight : interactiveMinHeight) +
         density.baseSizeAdjustment.dy;
-
-    // A tappable row's ink keeps 4 dp above and below its content.
-    final inkVertical = onChanged == null ? 0.0 : PaddedInkWell.minPadding;
     final content = AnimatedDefaultTextStyle(
       duration: duration,
       curve: _fade,
@@ -173,9 +179,7 @@ class const IngredientRow({
             ),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: AppSpacing.space2 - inkVertical,
-                ),
+                padding: const EdgeInsets.symmetric(vertical: _namePadding),
                 child: _NameAndGuide(
                   name: name,
                   preparation: preparation,
@@ -274,6 +278,7 @@ class const _Amount({
       quantityMax: quantityMax,
       unitMax: unitMax,
       semanticsLabel: semanticsLabel,
+      style: context.appText.ingredientAmount,
     );
   }
 }

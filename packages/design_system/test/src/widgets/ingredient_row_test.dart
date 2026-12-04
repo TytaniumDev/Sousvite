@@ -78,8 +78,15 @@ void main() {
       );
       final compact = tester.getSize(find.byType(IngredientRow)).height;
 
-      expect(standard, 48);
-      expect(compact, 40);
+      expect(standard, 40);
+      expect(compact, 32);
+    });
+
+    testWidgets('shows the amount a step larger than the name', (tester) async {
+      await tester.pumpDesignSystem(readOnly);
+
+      final amount = tester.widget<Text>(find.byType(Text).first);
+      expect(amount.style, AppTypography.standard.ingredientAmount);
     });
 
     testWidgets('a row with a checkbox is 48 dp inside compact density', (

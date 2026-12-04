@@ -100,6 +100,10 @@ class const AppTypography({
   /// An amount inside running text. Inherits the surrounding size.
   required final TextStyle amount,
 
+  /// The amount column of an ingredient row, a step larger than the name
+  /// so amounts stand out when scanning the list.
+  required final TextStyle ingredientAmount,
+
   /// Step text in cooking mode on compact windows.
   required final TextStyle cookingStep,
 
@@ -130,6 +134,7 @@ class const AppTypography({
     numberLarge: _sans(600, 20, 28, tabular: true),
     number: _sans(500, 14, 20, tabular: true),
     amount: appTextStyle(family: AppFonts.sans, weight: 600, tabular: true),
+    ingredientAmount: _sans(600, 18, 24, tabular: true),
     cookingStep: _sans(400, 28, 40),
     cookingStepLarge: _sans(400, 34, 48),
     cookingAmount: _sans(700, 28, 40, tabular: true),
@@ -159,6 +164,7 @@ class const AppTypography({
     TextStyle? numberLarge,
     TextStyle? number,
     TextStyle? amount,
+    TextStyle? ingredientAmount,
     TextStyle? cookingStep,
     TextStyle? cookingStepLarge,
     TextStyle? cookingAmount,
@@ -172,6 +178,7 @@ class const AppTypography({
     numberLarge: numberLarge ?? this.numberLarge,
     number: number ?? this.number,
     amount: amount ?? this.amount,
+    ingredientAmount: ingredientAmount ?? this.ingredientAmount,
     cookingStep: cookingStep ?? this.cookingStep,
     cookingStepLarge: cookingStepLarge ?? this.cookingStepLarge,
     cookingAmount: cookingAmount ?? this.cookingAmount,
@@ -192,6 +199,7 @@ class const AppTypography({
       numberLarge: mix(numberLarge, other.numberLarge),
       number: mix(number, other.number),
       amount: mix(amount, other.amount),
+      ingredientAmount: mix(ingredientAmount, other.ingredientAmount),
       cookingStep: mix(cookingStep, other.cookingStep),
       cookingStepLarge: mix(cookingStepLarge, other.cookingStepLarge),
       cookingAmount: mix(cookingAmount, other.cookingAmount),

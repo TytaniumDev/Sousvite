@@ -1,4 +1,5 @@
 import 'package:design_system/src/theme/context_ext.dart';
+import 'package:design_system/src/widgets/amount_spans.dart';
 import 'package:design_system/src/widgets/amount_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:units/units.dart';
@@ -77,6 +78,10 @@ class const StepText({
       color: colors.primary,
       backgroundColor: highlightAmounts ? colors.primaryContainer : null,
     );
+    final words = style ?? context.textStyles.bodyLarge;
+    final amounts = DefaultTextStyle.of(context).style
+        .merge(words)
+        .merge(placed);
     return Text.rich(
       TextSpan(
         children: [
@@ -89,14 +94,17 @@ class const StepText({
                 :final semanticsLabel,
               ) =>
                 TextSpan(
-                  text: AmountText.textFor(quantity, unit),
-                  semanticsLabel: semanticsLabel,
                   style: placed,
+                  children: amountSpans(
+                    AmountText.textFor(quantity, unit),
+                    style: amounts,
+                    semanticsLabel: semanticsLabel,
+                  ),
                 ),
             },
         ],
       ),
-      style: style ?? context.textStyles.bodyLarge,
+      style: words,
     );
   }
 }
