@@ -10,19 +10,32 @@ void main() {
     test('starts with one label serving in grams', () {
       expect(
         scannedLineText(_F.packaged('Creamy Peanut Butter', servingGrams: 32)),
-        '32 g Creamy Peanut Butter',
+        '32 g creamy peanut butter',
       );
       expect(
         scannedLineText(_F.packaged('Granola', servingGrams: 12.5)),
-        '12.5 g Granola',
+        '12.5 g granola',
       );
     });
 
     test('is the name alone without a serving', () {
-      expect(scannedLineText(_F.packaged(' Oat Milk ')), 'Oat Milk');
+      expect(scannedLineText(_F.packaged(' Oat Milk ')), 'oat milk');
       expect(
         scannedLineText(_F.packaged('Oat Milk', servingGrams: 0)),
-        'Oat Milk',
+        'oat milk',
+      );
+    });
+
+    test('uses the generic name', () {
+      expect(
+        scannedLineText(
+          _F.packaged(
+            'Wildwood Organic High Protein Tofu, 14 oz',
+            brand: 'Wildwood Organic',
+            servingGrams: 91,
+          ),
+        ),
+        '91 g high protein tofu',
       );
     });
   });
