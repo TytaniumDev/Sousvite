@@ -138,6 +138,27 @@ void main() {
       expect(changes.last, isFalse);
     });
 
+    testWidgets('opens something when a row without a checkbox is tapped', (
+      tester,
+    ) async {
+      var taps = 0;
+      await tester.pumpDesignSystem(
+        IngredientRow(name: 'eggs', quantity: Quantity(2), onTap: () => taps++),
+      );
+
+      expect(tester.getSize(find.byType(IngredientRow)).height, 56);
+      expect(find.byType(Checkbox), findsNothing);
+      await tester.tap(find.text('eggs'));
+      expect(taps, 1);
+
+      await tester.pumpDesignSystem(
+        CompactDensity(
+          child: IngredientRow(name: 'eggs', onTap: () => taps++),
+        ),
+      );
+      expect(tester.getSize(find.byType(IngredientRow)).height, 48);
+    });
+
     group('with a tappable amount', () {
       IngredientRow tappable({
         required VoidCallback onAmountTap,
@@ -328,6 +349,14 @@ void main() {
           unit: 'Tbsp',
           onAmountTap: () {},
           amountTapLabel: 'Show as jarred garlic',
+        ),
+      );
+      await tester.expectMeetsGuidelines(
+        IngredientRow(
+          name: 'black beans',
+          quantity: Quantity(1),
+          unit: 'can',
+          onTap: () {},
         ),
       );
     });
