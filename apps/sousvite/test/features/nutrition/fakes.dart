@@ -163,6 +163,9 @@ class FakeRecipeRepository() extends Fake implements RecipeRepository {
       );
 
   @override
+  Future<Recipe?> getRecipe(RecipeId id) async => recipes[id];
+
+  @override
   Future<void> saveRecipe(Recipe recipe) async {
     recipes[recipe.id] = recipe;
     _changes.add(null);

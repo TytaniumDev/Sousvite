@@ -24,9 +24,11 @@ enum IngredientCheckStyle() {
 /// optional checkbox (DESIGN_SYSTEM.md §9.2).
 ///
 /// Rows follow the theme's density, so wrapping a list in `CompactDensity`
-/// makes its rows compact (§6.2). Without [onChanged] the row is
-/// read-only and 40 dp tall, or 32 dp when compact. With [onChanged] the
-/// whole row toggles [checked] and is 56 dp tall, or 48 dp when compact.
+/// makes its rows compact (§6.2). Without [onChanged] or [onTap] the row
+/// is read-only and 40 dp tall, or 32 dp when compact. With [onChanged]
+/// the whole row toggles [checked] and is 56 dp tall, or 48 dp when
+/// compact. With [onTap] instead, the whole row is a button of that
+/// height with no checkbox, such as one that opens the line's details.
 /// The amount is a step larger than the name (`ingredientAmount`), so
 /// amounts stand out when scanning the list.
 ///
@@ -83,6 +85,10 @@ class const IngredientRow({
   /// read-only row with no checkbox.
   final ValueChanged<bool>? onChanged,
 
+  /// Called when the row is tapped, for a row with no checkbox: opens the
+  /// line's details. Not with [onChanged].
+  final VoidCallback? onTap,
+
   /// What [checked] means, and so whether a checked line is struck
   /// through.
   final IngredientCheckStyle checkStyle = .checkOff,
@@ -137,6 +143,10 @@ class const IngredientRow({
       (onAmountTap == null) == (amountTapLabel == null),
       'A tappable amount needs its screen reader label.',
     );
+    assert(
+      this.onChanged == null || this.onTap == null,
+      'A row either toggles its checkbox or opens something, not both.',
+    );
     final colors = context.colors;
     final body = context.textStyles.bodyLarge!;
     final checkedOff = checked && checkStyle == .checkOff;
@@ -146,9 +156,13 @@ class const IngredientRow({
         ? Duration.zero
         : _fade.duration;
     final onChanged = this.onChanged;
+    final onTap = switch (onChanged) {
+      final onChanged? => () => onChanged(!checked),
+      null => this.onTap,
+    };
     final density = Theme.of(context).visualDensity;
     final minHeight =
-        (onChanged == null ? readOnlyMinHeight : interactiveMinHeight) +
+        (onTap == null ? readOnlyMinHeight : interactiveMinHeight) +
         density.baseSizeAdjustment.dy;
     final content = AnimatedDefaultTextStyle(
       duration: duration,
@@ -157,7 +171,7 @@ class const IngredientRow({
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
           children: [
-            if (onChanged != null)
+            if (onChanged case final onChanged?)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.space2),
                 child: Checkbox(
@@ -195,7 +209,7 @@ class const IngredientRow({
     );
 
     final constraints = BoxConstraints(minHeight: minHeight);
-    if (onChanged == null) {
+    if (onTap == null) {
       return ConstrainedBox(
         constraints: constraints,
         child: Padding(
@@ -208,7 +222,7 @@ class const IngredientRow({
       child: ConstrainedBox(
         constraints: constraints,
         child: PaddedInkWell(
-          onTap: () => onChanged(!checked),
+          onTap: onTap,
           horizontal: _rowPadding,
           child: content,
         ),

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'fix_nutrition_dialog.dart';
+part of 'missing_nutrition_mark.dart';
 
 // **************************************************************************
 // RiverpodGenerator

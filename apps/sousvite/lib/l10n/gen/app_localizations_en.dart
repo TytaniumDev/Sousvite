@@ -447,10 +447,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editor_scanForNutrition => 'Scan for nutrition';
 
   @override
-  String get editor_noNutrition => 'No nutrition';
-
-  @override
-  String get editor_scan => 'Scan';
+  String get editor_noNutritionScan => 'No nutrition. Scan the package';
 
   @override
   String get editor_removeIngredient => 'Remove ingredient';
@@ -468,15 +465,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String editor_reorderSection(String section) {
     return 'Reorder $section';
   }
-
-  @override
-  String get editor_amount => 'Amount';
-
-  @override
-  String get editor_ingredient => 'Ingredient';
-
-  @override
-  String get editor_preparation => 'Preparation';
 
   @override
   String get editor_steps => 'Steps';
@@ -914,6 +902,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nutrition_searchAllFoods => 'Search all foods';
 
   @override
+  String get nutrition_sheetAmount => 'Amount';
+
+  @override
+  String get nutrition_sheetAmountHint => '1 ½';
+
+  @override
+  String get nutrition_sheetAmountInvalid => 'Enter a number, such as 1 ½';
+
+  @override
+  String get nutrition_sheetUnit => 'Unit';
+
+  @override
+  String get nutrition_sheetNoUnit => 'No unit';
+
+  @override
+  String get nutrition_sheetName => 'Ingredient';
+
+  @override
+  String get nutrition_sheetNameRequired => 'Give the ingredient a name';
+
+  @override
+  String get nutrition_sheetPreparation => 'Preparation';
+
+  @override
+  String get nutrition_sheetPreparationHint => 'drained, rinsed';
+
+  @override
+  String get nutrition_sheetNutrition => 'Nutrition';
+
+  @override
+  String nutrition_sheetCounts(String grams, String nutrition) {
+    return '$grams g · $nutrition';
+  }
+
+  @override
+  String get nutrition_sheetChangeFood => 'Change food';
+
+  @override
+  String nutrition_sheetWeighs(String amount) {
+    return 'How much does $amount weigh?';
+  }
+
+  @override
+  String get nutrition_sheetWeighsHelp => 'The net weight on the label';
+
+  @override
+  String get nutrition_sheetSave => 'Save';
+
+  @override
   String get nutrition_howMuchTitle => 'How much did you use?';
 
   @override
@@ -933,6 +970,23 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String nutrition_wholePackageDetail(String grams) {
     return '1 package, $grams g';
+  }
+
+  @override
+  String get nutrition_wholePackageUnknown => 'Enter the weight on the label';
+
+  @override
+  String get nutrition_packageWeight => 'Package weight';
+
+  @override
+  String get nutrition_packageWeightHint => '15 oz';
+
+  @override
+  String get nutrition_containerLabel => 'What the package is';
+
+  @override
+  String nutrition_changesLine(String line, String grams) {
+    return 'Changes the ingredient to $line, $grams g';
   }
 
   @override

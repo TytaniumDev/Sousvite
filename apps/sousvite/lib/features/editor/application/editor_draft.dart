@@ -482,7 +482,7 @@ class EditorDraft() extends _$EditorDraft {
     }
     await repository.saveSnapshot(cleaned);
     await folders?.addRecipeToFolder(folderId!, cleaned.recipe.id);
-    await _matchScannedFoods(cleaned.ingredientLines);
+    await _updateMatches(saved?.ingredientLines ?? const [], cleaned);
     state = AsyncData((
       draft: cleaned,
       saved: cleaned,
@@ -492,13 +492,24 @@ class EditorDraft() extends _$EditorDraft {
     return true;
   }
 
-  /// Matches each scanned line still in [lines] to its food, weighing what
-  /// the user said it uses, else the amount typed in front of it, in place
-  /// of the food it was matched to.
-  Future<void> _matchScannedFoods(List<IngredientLine> lines) async {
+  /// Matches each scanned line in [saved] to its food, weighing what the
+  /// user said it uses, else the amount typed in front of it, in place of
+  /// the food it was matched to. A matched line whose amount changed from
+  /// [before] is weighed again, so its nutrition follows the new amount.
+  Future<void> _updateMatches(
+    List<IngredientLine> before,
+    RecipeSnapshot saved,
+  ) async {
     final scanned = state.value?.scannedProducts ?? const {};
     final grams = state.value?.scannedGrams ?? const {};
-    if (scanned.isEmpty) return;
+    final linesBefore = {for (final line in before) line.id: line};
+    final changed = [
+      for (final line in saved.ingredientLines)
+        if (!scanned.containsKey(line.id))
+          if (linesBefore[line.id] case final old?)
+            if (amountChanged(old, line)) line,
+    ];
+    if (scanned.isEmpty && changed.isEmpty) return;
     final nutrition = ref.read(nutritionActionsProvider);
     final current = {
       for (final match
@@ -508,12 +519,18 @@ class EditorDraft() extends _$EditorDraft {
               .first)
         match.ingredientLineId: match,
     };
-    for (final line in lines) {
-      if (scanned[line.id]?.food case final food?) {
+    for (final line in changed) {
+      if (current[line.id] case final match?) {
+        await nutrition.reweigh(line, match);
+      }
+    }
+    for (final line in saved.ingredientLines) {
+      if (scanned[line.id] case final product?) {
         await nutrition.matchScannedFood(
           line,
-          food,
+          product.food,
           grams: grams[line.id],
+          packageGrams: product.packageGrams,
           current: current[line.id],
         );
       }

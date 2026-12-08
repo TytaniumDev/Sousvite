@@ -62,24 +62,88 @@ class NutritionActions({
   /// cached, so it can still be picked when fixing the match, and its
   /// [current] match stays. Replaces [current] otherwise. Returns whether
   /// the line was matched.
+  ///
+  /// [packageGrams], what the whole package weighs, is remembered with the
+  /// food as one of the line's container ("1 can"), else "1 package", so
+  /// lines counting packages can be weighed.
   Future<bool> matchScannedFood(
     IngredientLine line,
     OnlineFood food, {
     double? grams,
+    double? packageGrams,
     NutritionMatch? current,
   }) async {
-    final choice = OnlineFoodChoice(food);
+    final scanned = switch (packageGrams) {
+      final packageGrams? when packageGrams > 0 => (
+        food: food.food,
+        nutrients: food.nutrients,
+        portions: withPortion(
+          food.portions,
+          packagePortion(
+            food.food.id,
+            word: containerWord(line.countWord) ?? defaultContainerWord,
+            grams: packageGrams,
+          ),
+        ),
+      ),
+      _ => food,
+    };
+    final choice = OnlineFoodChoice(scanned);
     grams ??= await estimateWeight(line, choice);
     if (grams == null || grams <= 0) {
       await foods.saveFood(
-        food.food,
-        nutrients: food.nutrients,
-        portions: food.portions,
+        scanned.food,
+        nutrients: scanned.nutrients,
+        portions: scanned.portions,
       );
       return false;
     }
     await chooseFood(line, choice, gramWeight: grams, current: current);
     return true;
+  }
+
+  /// Weighs [line] again for its [match], after its amount changed, so
+  /// "1 can" no longer counts the 130 g it said before. When the new
+  /// amount can't be weighed the match is removed, so the line is flagged
+  /// instead of counted at the old weight. Returns whether the line is
+  /// still matched.
+  Future<bool> reweigh(IngredientLine line, NutritionMatch match) async {
+    final (food, portions) = await (
+      foods.getFood(match.foodId),
+      foods.getPortions(match.foodId),
+    ).wait;
+    final grams = estimateGrams(line, portions, foodName: food?.name);
+    if (grams == null || grams <= 0) {
+      await removeMatch(match);
+      return false;
+    }
+    if (grams != match.gramWeight) {
+      await foods.saveMatch(match.copyWith(gramWeight: grams));
+    }
+    return true;
+  }
+
+  /// Remembers that one [word] ("can") of the saved food [foodId] weighs
+  /// [grams], so lines counting that container can be weighed.
+  Future<void> rememberContainer(
+    FoodId foodId, {
+    required String word,
+    required double grams,
+  }) async {
+    final (food, nutrients, portions) = await (
+      foods.getFood(foodId),
+      foods.getNutrients(foodId),
+      foods.getPortions(foodId),
+    ).wait;
+    if (food == null) return;
+    await foods.saveFood(
+      food,
+      nutrients: nutrients,
+      portions: withPortion(
+        portions,
+        packagePortion(foodId, word: word, grams: grams),
+      ),
+    );
   }
 
   /// Corrects how much a matched line weighs.

@@ -80,6 +80,7 @@ class const _PlannedList({
               recipeId: recipeId,
               lineId: prep.lineId,
               showPreparation: false,
+              opensSheet: true,
               note: [
                 for (final action in prep.actions)
                   l10n.recipe_prepAction(action.name),
@@ -99,6 +100,7 @@ class const _PlannedList({
               recipeId: recipeId,
               lineId: lineId,
               showMissingNutrition: true,
+              opensSheet: true,
             ),
         ],
         if (plan.otherLineIds.isNotEmpty) ...[
@@ -112,6 +114,7 @@ class const _PlannedList({
               recipeId: recipeId,
               lineId: lineId,
               showMissingNutrition: true,
+              opensSheet: true,
             ),
         ],
       ],
@@ -142,6 +145,7 @@ class const _SectionList({required final RecipeId recipeId})
               recipeId: recipeId,
               lineId: lineId,
               showMissingNutrition: true,
+              opensSheet: true,
             ),
         ],
       ],

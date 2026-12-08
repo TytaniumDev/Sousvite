@@ -337,6 +337,22 @@ void main() {
     expect(find.text('Scan the package'), findsOneWidget);
   });
 
+  testWidgets('tapping an ingredient opens it to edit', (tester) async {
+    await pumpRecipe(tester);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(ValueKey(milk.id)),
+        matching: find.text(milk.name!),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(TextField, 'Amount'), findsOneWidget);
+    expect(find.widgetWithText(TextField, milk.name!), findsOneWidget);
+    expect(find.text('Scan the package'), findsOneWidget);
+  });
+
   testWidgets('says when the recipe is gone', (tester) async {
     await pumpRecipe(
       tester,

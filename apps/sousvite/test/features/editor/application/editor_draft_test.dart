@@ -270,6 +270,32 @@ void main() {
     expect(folders.recipeIdsIn(soups), [id]);
   });
 
+  test('weighs a matched line again when its amount changes', () async {
+    final editor = await load();
+    foods.addFood(NutritionFixtures.food('flour'));
+    for (final (line, grams) in [
+      ('flour', 120.0),
+      ('milk', 240.0),
+      ('salt', 6.0),
+    ]) {
+      await foods.saveMatch(NutritionFixtures.match(line, line, grams));
+    }
+
+    editor
+      ..setLineText(flour, '200 g flour')
+      ..setLineText(const IngredientLineId('milk'), '1 can milk')
+      ..setLineText(const IngredientLineId('salt'), 'sea salt');
+    expect(await editor.save(), isTrue);
+
+    final grams = {
+      for (final match in foods.matches.values)
+        match.ingredientLineId.value: match.gramWeight,
+    };
+    // Milk's can can't be weighed, so it is flagged instead of counted
+    // at the old weight; salt kept its amount, so its weight stays.
+    expect(grams, {'flour': 200, 'salt': 6});
+  });
+
   group('scanned products', () {
     final butter = NutritionFixtures.packaged(
       'Creamy Peanut Butter',

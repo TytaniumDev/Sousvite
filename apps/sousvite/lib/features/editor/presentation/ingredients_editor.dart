@@ -8,10 +8,9 @@ import 'package:sousvite/features/editor/application/editor_outline.dart';
 import 'package:sousvite/features/editor/presentation/draft_text_field.dart';
 import 'package:sousvite/features/nutrition/nutrition.dart';
 import 'package:sousvite/l10n/l10n.dart';
-import 'package:sousvite/shared/units/unit_words.dart';
 
-/// Ingredients as plain lines, typed or pasted, each with its parsed
-/// split underneath (DESIGN_SYSTEM.md §10.2), grouped into named
+/// Ingredients as plain lines, typed or pasted, one row each with its
+/// scan and remove buttons (DESIGN_SYSTEM.md §10.2), grouped into named
 /// sections.
 class const IngredientsEditor({
   /// The recipe being edited.
@@ -150,7 +149,7 @@ class const _ScanBarcodeButton({
       final amount = await showScanAmountDialog(context, product: product);
       if (amount == null) return;
       draft.addScannedProduct(
-        product,
+        product.withPackageGrams(amount.packageGrams),
         sectionId: sectionId,
         lineText: amount.lineText,
       );
@@ -199,6 +198,22 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    // A scan can rewrite the line ("1 can black beans"), so the field
+    // follows the draft when its text changes from elsewhere.
+    ref.listenManual(
+      editorLineProvider(
+        widget.recipeId,
+        widget.lineId,
+      ).select((line) => line?.rawText),
+      (_, text) {
+        if (text != null && text != _controller.text) _controller.text = text;
+      },
+    );
+  }
+
+  @override
   void dispose() {
     _controller.dispose();
     super.dispose();
@@ -244,6 +259,7 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
                   onChanged: _changed,
                 ),
               ),
+              _ScanLineButton(recipeId: widget.recipeId, lineId: widget.lineId),
               IconButton(
                 tooltip: l10n.editor_removeIngredient,
                 icon: const Icon(Symbols.close_rounded),
@@ -252,22 +268,6 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
                     .removeLine(widget.lineId),
               ),
             ],
-          ),
-          CompactDensity(
-            child: Row(
-              children: [
-                Expanded(
-                  child: _SplitPreview(
-                    recipeId: widget.recipeId,
-                    lineId: widget.lineId,
-                  ),
-                ),
-                _ScanLineButton(
-                  recipeId: widget.recipeId,
-                  lineId: widget.lineId,
-                ),
-              ],
-            ),
           ),
           _ScannedDetails(recipeId: widget.recipeId, lineId: widget.lineId),
         ],
@@ -300,11 +300,10 @@ class const _ScannedDetails({
   }
 }
 
-/// Scanning beside a line's split: scans the barcode of the package used
-/// for it and asks how much was used, so saving matches the line to that
-/// product, replacing any food it was matched to. An icon on every line
-/// with a name, and "No nutrition" with a Scan button on a line whose
-/// nutrition is missing.
+/// Scanning beside a line: scans the barcode of the package used for it
+/// and asks how much was used, so saving matches the line to that product,
+/// replacing any food it was matched to. An icon on every line with a
+/// name, in the warning color on a line whose nutrition is missing.
 class const _ScanLineButton({
   required final RecipeId recipeId,
   required final IngredientLineId lineId,
@@ -321,7 +320,12 @@ class const _ScanLineButton({
       line: line,
     );
     if (amount == null) return;
-    draft.setScannedProduct(lineId, product, grams: amount.grams);
+    if (amount.lineText case final text?) draft.setLineText(lineId, text);
+    draft.setScannedProduct(
+      lineId,
+      product.withPackageGrams(amount.packageGrams),
+      grams: amount.grams,
+    );
   }
 
   @override
@@ -330,73 +334,16 @@ class const _ScanLineButton({
       return const SizedBox.shrink();
     }
     final l10n = context.l10n;
-    if (!ref.watch(editorLineMissingNutritionProvider(recipeId, lineId))) {
-      return IconButton(
-        tooltip: l10n.editor_scanForNutrition,
-        icon: const Icon(Symbols.barcode_scanner_rounded),
-        onPressed: () => _scan(context, ref),
-      );
-    }
-    final warning = context.appColors.warning;
-    return Row(
-      mainAxisSize: .min,
-      spacing: AppSpacing.space1,
-      children: [
-        Text(
-          l10n.editor_noNutrition,
-          style: context.textStyles.labelLarge?.copyWith(color: warning),
-        ),
-        OutlinedButton.icon(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: warning,
-            side: BorderSide(color: warning),
-          ),
-          icon: const Icon(Symbols.barcode_scanner_rounded),
-          label: Text(l10n.editor_scan),
-          onPressed: () => _scan(context, ref),
-        ),
-      ],
+    final missing = ref.watch(
+      editorLineMissingNutritionProvider(recipeId, lineId),
     );
-  }
-}
-
-/// How the parser split the line, so it can be checked and fixed.
-class const _SplitPreview({
-  required final RecipeId recipeId,
-  required final IngredientLineId lineId,
-}) extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final split = ref.watch(
-      editorLineProvider(recipeId, lineId).select(
-        (line) => line == null
-            ? null
-            : (
-                quantity: line.quantity,
-                unit: line.unit,
-                countWord: line.countWord,
-                name: line.name,
-                preparation: line.preparation,
-              ),
-      ),
-    );
-    final name = split?.name;
-    if (split == null || name == null) return const SizedBox.shrink();
-    final quantity = split.quantity;
-    final l10n = context.l10n;
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.space1),
-      child: IngredientSplitPreview(
-        name: name,
-        quantity: quantity,
-        unit: quantity == null
-            ? null
-            : l10n.unitWord(split.unit, quantity, countWord: split.countWord),
-        preparation: split.preparation,
-        amountLabel: l10n.editor_amount,
-        nameLabel: l10n.editor_ingredient,
-        preparationLabel: l10n.editor_preparation,
-      ),
+    return IconButton(
+      tooltip: missing
+          ? l10n.editor_noNutritionScan
+          : l10n.editor_scanForNutrition,
+      color: missing ? context.appColors.warning : null,
+      icon: const Icon(Symbols.barcode_scanner_rounded),
+      onPressed: () => _scan(context, ref),
     );
   }
 }
