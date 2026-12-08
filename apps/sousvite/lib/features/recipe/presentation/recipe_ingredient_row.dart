@@ -17,7 +17,8 @@ import 'package:sousvite/shared/units/unit_words.dart';
 /// the measuring tools for the amount.
 ///
 /// A garlic clove amount can be tapped to show it as jarred garlic, and
-/// back, in every recipe.
+/// back, in every recipe. With [opensSheet], tapping the rest of the row
+/// opens the ingredient's sheet.
 class const RecipeIngredientRow({
   /// The recipe the line belongs to.
   required final RecipeId recipeId,
@@ -46,6 +47,10 @@ class const RecipeIngredientRow({
   /// Whether to show how the line is prepared, "finely chopped". The Prep
   /// group leaves it out, since its [note] says what to do.
   final bool showPreparation = true,
+
+  /// Whether tapping the row opens the ingredient's sheet, to edit it and
+  /// see its nutrition, as on the recipe page. Not with [onChanged].
+  final bool opensSheet = false,
   super.key,
 }) extends ConsumerWidget {
   @override
@@ -103,6 +108,7 @@ class const RecipeIngredientRow({
         note: note,
         checked: checked,
         onChanged: onChanged,
+        onTap: _onTap(context),
         guide: guide,
       );
     }
@@ -125,6 +131,7 @@ class const RecipeIngredientRow({
       note: note,
       checked: checked,
       onChanged: onChanged,
+      onTap: _onTap(context),
       guide: guide,
       onAmountTap: jarred == null
           ? null
@@ -136,4 +143,8 @@ class const RecipeIngredientRow({
       },
     );
   }
+
+  VoidCallback? _onTap(BuildContext context) => opensSheet
+      ? () => showIngredientSheet(context, recipeId: recipeId, lineId: lineId)
+      : null;
 }

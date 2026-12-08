@@ -59,17 +59,72 @@ void main() {
     expect(find.text('Adds 91 g High Protein Tofu to the recipe'), findsOne);
     await press(tester, 'Add');
 
-    expect(results.single, (lineText: '91 g High Protein Tofu', grams: 91.0));
+    expect(results.single, (
+      lineText: '91 g High Protein Tofu',
+      grams: 91.0,
+      packageGrams: 397.0,
+    ));
   });
 
-  testWidgets('adds the whole package', (tester) async {
+  testWidgets('adds the whole package, as the container picked', (
+    tester,
+  ) async {
     await open(tester);
 
     await tester.tap(find.text('Whole package'));
     await tester.pump();
+    expect(find.text('1 package, 397 g'), findsOneWidget);
+    expect(
+      find.text('Adds 1 package High Protein Tofu to the recipe'),
+      findsOne,
+    );
+    await tester.tap(find.widgetWithText(ChoiceChip, 'block'));
+    await tester.pump();
     await press(tester, 'Add');
 
-    expect(results.single?.lineText, '397 g High Protein Tofu');
+    expect(results.single, (
+      lineText: '1 block High Protein Tofu',
+      grams: 397.0,
+      packageGrams: 397.0,
+    ));
+  });
+
+  testWidgets('asks for the weight on the label when it is not known', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      scanned: (
+        food: _F.packaged('Black Beans'),
+        imageUrl: null,
+        packageGrams: null,
+      ),
+      line: _F
+          .line('beans', quantity: Quantity(130), unit: Unit.gram)
+          .copyWith(preparation: 'drained'),
+    );
+
+    await tester.tap(find.text('Whole package'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter the weight on the label'), findsOneWidget);
+    expect(tester.widget<FilledButton>(button('Use')).onPressed, isNull);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Package weight'),
+      '15 oz',
+    );
+    await tester.tap(find.widgetWithText(ChoiceChip, 'can'));
+    await tester.pump();
+    expect(
+      find.text('Changes the ingredient to 1 can beans, drained, 425.2 g'),
+      findsOneWidget,
+    );
+    await press(tester, 'Use');
+
+    final result = results.single!;
+    expect(result.lineText, '1 can beans, drained');
+    expect(result.grams, closeTo(425.2, 0.1));
+    expect(result.packageGrams, result.grams);
   });
 
   testWidgets('adds an amount as typed, once it can be weighed', (
@@ -115,10 +170,10 @@ void main() {
     expect(find.text('Name in the recipe'), findsNothing);
     await press(tester, 'Use');
 
-    expect(results.single, (lineText: null, grams: 182.0));
+    expect(results.single, (lineText: null, grams: 182.0, packageGrams: 397.0));
   });
 
-  testWidgets('offers only typing when the label gives no weights', (
+  testWidgets('offers typing and the whole package with no label weights', (
     tester,
   ) async {
     await open(
@@ -132,7 +187,7 @@ void main() {
     );
 
     expect(find.text('As in the recipe'), findsNothing);
-    expect(find.text('Whole package'), findsNothing);
+    expect(find.text('Whole package'), findsOneWidget);
     expect(find.text('1 serving is 91 g'), findsNothing);
     expect(find.widgetWithText(TextField, '200 g'), findsOneWidget);
   });

@@ -349,10 +349,13 @@ void main() {
       await pumpEditor(tester);
       Finder scanFor(IngredientLineId id) => find.descendant(
         of: find.byKey(ValueKey(id)),
-        matching: find.text('Scan'),
+        matching: find.byTooltip('No nutrition. Scan the package'),
       );
       // No line has nutrition yet, so each says so.
-      expect(find.text('No nutrition'), findsNWidgets(3));
+      expect(
+        find.byTooltip('No nutrition. Scan the package'),
+        findsNWidgets(3),
+      );
 
       await tester.enterText(lineField(flour), '64 g flour');
       await tester.tap(scanFor(flour));
@@ -384,19 +387,52 @@ void main() {
       expect(match.gramWeight, 64);
     });
 
+    testWidgets('the whole package rewrites the line as one container', (
+      tester,
+    ) async {
+      await pumpEditor(tester);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey(flour)),
+          matching: find.byTooltip('No nutrition. Scan the package'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Camera'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Whole package'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Package weight'),
+        '16 oz',
+      );
+      await tester.tap(find.widgetWithText(ChoiceChip, 'jar'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Use'));
+      await tester.pumpAndSettle();
+
+      expect(find.widgetWithText(TextField, '1 jar flour'), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(foods.matches.values.single.gramWeight, closeTo(453.6, 0.1));
+      expect(foods.portions[butter.food.id]!.first.description, '1 jar');
+    });
+
     testWidgets('weighs a scanned line as the user says', (tester) async {
       await pumpEditor(tester);
 
       await tester.tap(
         find.descendant(
           of: find.byKey(const ValueKey(flour)),
-          matching: find.text('Scan'),
+          matching: find.byTooltip('No nutrition. Scan the package'),
         ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Camera'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Servings').last);
+      await tester.pump();
       await tester.tap(find.byTooltip('More servings'));
       await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Use'));
@@ -423,7 +459,10 @@ void main() {
       );
       await pumpEditor(tester);
 
-      expect(find.text('No nutrition'), findsNWidgets(2));
+      expect(
+        find.byTooltip('No nutrition. Scan the package'),
+        findsNWidgets(2),
+      );
       expect(
         find.descendant(
           of: find.byKey(const ValueKey(flour)),

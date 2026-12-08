@@ -26,3 +26,14 @@ double? labelServingGrams(OnlineFood food) => switch (food.portions) {
 /// "12.5".
 String formatGrams(double grams) =>
     grams.toStringAsFixed(1).replaceFirst(RegExp(r'\.0$'), '');
+
+/// A scanned product with what its whole package weighs.
+extension ScannedPackage on ScannedProduct {
+  /// This product, weighing [packageGrams] as a whole package when given,
+  /// as when the user typed the weight from the label.
+  ScannedProduct withPackageGrams(double? packageGrams) => (
+    food: food,
+    imageUrl: imageUrl,
+    packageGrams: packageGrams ?? this.packageGrams,
+  );
+}

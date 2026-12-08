@@ -103,6 +103,95 @@ void main() {
       expect(foods.matches, isEmpty);
     });
 
+    test(
+      "remembers a scanned package as one of the line's container",
+      () async {
+        final beans = _F.packaged('beans', servingGrams: 130);
+        final oneCan = _F
+            .line('l1', quantity: Quantity.one)
+            .copyWith(rawText: '1 can beans', countWord: 'can');
+
+        final matched = await actions.matchScannedFood(
+          oneCan,
+          beans,
+          packageGrams: 425,
+        );
+
+        expect(matched, isTrue);
+        expect(foods.matches.values.single.gramWeight, 425);
+        expect(foods.portions[beans.food.id]!.map((p) => p.description), [
+          '1 can',
+          '',
+        ]);
+
+        await actions.matchScannedFood(
+          line,
+          beans,
+          grams: 10,
+          packageGrams: 400,
+        );
+        expect(foods.portions[beans.food.id]!.first.description, '1 package');
+      },
+    );
+
+    group('reweigh', () {
+      final oats = _F.food('oats');
+      final match = _F.match('l1', 'oats', 80);
+
+      setUp(() async {
+        foods.addFood(oats);
+        await foods.saveMatch(match);
+      });
+
+      test('weighs the new amount', () async {
+        final kept = await actions.reweigh(
+          _F.line('l1', quantity: Quantity(100), unit: .gram),
+          match,
+        );
+
+        expect(kept, isTrue);
+        expect(foods.matches[match.id]!.gramWeight, 100);
+      });
+
+      test('leaves an unchanged weight alone', () async {
+        await actions.reweigh(
+          _F.line('l1', quantity: Quantity(80), unit: .gram),
+          match,
+        );
+
+        expect(foods.matches[match.id], match);
+      });
+
+      test('removes a match it cannot weigh', () async {
+        final kept = await actions.reweigh(
+          _F.line('l1', quantity: Quantity.one).copyWith(countWord: 'can'),
+          match,
+        );
+
+        expect(kept, isFalse);
+        expect(foods.matches, isEmpty);
+      });
+    });
+
+    test('remembers what a container of a saved food weighs', () async {
+      final oats = _F.food('oats');
+      foods.addFood(oats, per100g: {'208': 380});
+
+      await actions.rememberContainer(oats.id, word: 'bag', grams: 900);
+      await actions.rememberContainer(oats.id, word: 'bag', grams: 1000);
+      await actions.rememberContainer(
+        const FoodId('gone'),
+        word: 'bag',
+        grams: 1,
+      );
+
+      final portion = foods.portions[oats.id]!.single;
+      expect(portion.description, '1 bag');
+      expect(portion.gramWeight, 1000);
+      expect(foods.nutrients[oats.id], hasLength(1));
+      expect(foods.foods.keys, [oats.id]);
+    });
+
     test('corrects the weight and removes a match', () async {
       final match = _F.match('l1', 'oats', 80);
       await foods.saveMatch(match);

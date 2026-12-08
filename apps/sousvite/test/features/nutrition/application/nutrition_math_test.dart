@@ -139,6 +139,55 @@ void main() {
     });
   });
 
+  group('containers', () {
+    const beans = FoodId('beans');
+    final can = packagePortion(beans, word: 'can', grams: 425);
+    const serving = FoodPortion(
+      id: FoodPortionId('serving'),
+      foodId: beans,
+      amount: Quantity.one,
+      gramWeight: 130,
+    );
+    IngredientLine cans(String text, int count) => _F
+        .line('beans', quantity: Quantity(count))
+        .copyWith(rawText: text, countWord: 'can');
+
+    test('a count of cans weighs the can before any other portion', () {
+      expect(estimateGrams(cans('2 cans beans', 2), [serving, can]), 850);
+      expect(estimateGrams(cans('1 can beans', 1), [serving]), 130);
+    });
+
+    test("a can's size in the line comes first", () {
+      expect(
+        estimateGrams(cans('2 (15 oz) cans beans', 2), [can]),
+        closeTo(850.5, 0.1),
+      );
+    });
+
+    test('packagePortion is one container, replacing the old one', () {
+      expect(can.description, '1 can');
+      expect(can.amount, Quantity.one);
+      expect(can.unit, isNull);
+      final heavier = packagePortion(beans, word: 'can', grams: 800);
+      expect(withPortion([serving, can], heavier), [heavier, serving]);
+    });
+
+    test('containerWord keeps only containers', () {
+      expect(containerWord('can'), 'can');
+      expect(containerWord('clove'), isNull);
+      expect(containerWord(null), isNull);
+    });
+  });
+
+  test('amountChanged looks at the amount, not the name', () {
+    final line = _F.line('beans', quantity: Quantity(130), unit: .gram);
+    expect(amountChanged(line, line.copyWith(name: 'Black beans')), isFalse);
+    expect(amountChanged(line, line.copyWith(quantity: Quantity(1))), isTrue);
+    expect(amountChanged(line, line.copyWith(unit: .ounce)), isTrue);
+    final can = line.copyWith(unit: null, countWord: 'can');
+    expect(amountChanged(can, can.copyWith(rawText: '1 (15 oz) can')), isTrue);
+  });
+
   test('amountGrams weighs an amount without a line', () {
     expect(amountGrams(Amount(Quantity(200), .gram), const []), 200);
     expect(

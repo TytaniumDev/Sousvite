@@ -652,17 +652,11 @@ abstract class AppLocalizations {
   /// **'Scan for nutrition'**
   String get editor_scanForNutrition;
 
-  /// Next to an ingredient line in the editor that has no nutrition match.
+  /// Tooltip of the scan button on an ingredient line whose nutrition is missing.
   ///
   /// In en, this message translates to:
-  /// **'No nutrition'**
-  String get editor_noNutrition;
-
-  /// Button next to an ingredient with no nutrition: scans the barcode of the package used for it.
-  ///
-  /// In en, this message translates to:
-  /// **'Scan'**
-  String get editor_scan;
+  /// **'No nutrition. Scan the package'**
+  String get editor_noNutritionScan;
 
   /// Tooltip of the button that removes an ingredient line.
   ///
@@ -693,24 +687,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reorder {section}'**
   String editor_reorderSection(String section);
-
-  /// What a screen reader says before a parsed amount.
-  ///
-  /// In en, this message translates to:
-  /// **'Amount'**
-  String get editor_amount;
-
-  /// What a screen reader says before a parsed ingredient name.
-  ///
-  /// In en, this message translates to:
-  /// **'Ingredient'**
-  String get editor_ingredient;
-
-  /// What a screen reader says before a parsed preparation.
-  ///
-  /// In en, this message translates to:
-  /// **'Preparation'**
-  String get editor_preparation;
 
   /// Heading of the steps part of the editor.
   ///
@@ -1407,6 +1383,96 @@ abstract class AppLocalizations {
   /// **'Search all foods'**
   String get nutrition_searchAllFoods;
 
+  /// Label of the amount field in the ingredient sheet, opened by tapping an ingredient on the recipe page.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get nutrition_sheetAmount;
+
+  /// Example in the empty amount field of the ingredient sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'1 ½'**
+  String get nutrition_sheetAmountHint;
+
+  /// Under the amount field when what was typed isn't a number.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a number, such as 1 ½'**
+  String get nutrition_sheetAmountInvalid;
+
+  /// Label of the unit picker in the ingredient sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get nutrition_sheetUnit;
+
+  /// Unit picker choice for a bare count, such as 2 eggs.
+  ///
+  /// In en, this message translates to:
+  /// **'No unit'**
+  String get nutrition_sheetNoUnit;
+
+  /// Label of the ingredient name field in the ingredient sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Ingredient'**
+  String get nutrition_sheetName;
+
+  /// Under the ingredient name field when it is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the ingredient a name'**
+  String get nutrition_sheetNameRequired;
+
+  /// Label of the field for how the ingredient is prepared.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparation'**
+  String get nutrition_sheetPreparation;
+
+  /// Example in the empty preparation field.
+  ///
+  /// In en, this message translates to:
+  /// **'drained, rinsed'**
+  String get nutrition_sheetPreparationHint;
+
+  /// Heading over the food an ingredient is matched to, in the ingredient sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition'**
+  String get nutrition_sheetNutrition;
+
+  /// Under the matched food in the ingredient sheet: what the amount weighs, then its nutrition.
+  ///
+  /// In en, this message translates to:
+  /// **'{grams} g · {nutrition}'**
+  String nutrition_sheetCounts(String grams, String nutrition);
+
+  /// Button in the ingredient sheet that opens the food search to pick a different match.
+  ///
+  /// In en, this message translates to:
+  /// **'Change food'**
+  String get nutrition_sheetChangeFood;
+
+  /// Label of the weight field when the new amount can't be weighed for this food.
+  ///
+  /// In en, this message translates to:
+  /// **'How much does {amount} weigh?'**
+  String nutrition_sheetWeighs(String amount);
+
+  /// Help under the weight field in the ingredient sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'The net weight on the label'**
+  String get nutrition_sheetWeighsHelp;
+
+  /// Button that saves the ingredient sheet's changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get nutrition_sheetSave;
+
   /// Title of the dialog after scanning a package, asking how much of it the recipe uses.
   ///
   /// In en, this message translates to:
@@ -1442,6 +1508,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 package, {grams} g'**
   String nutrition_wholePackageDetail(String grams);
+
+  /// Under the Whole package choice when the package weight isn't known yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the weight on the label'**
+  String get nutrition_wholePackageUnknown;
+
+  /// Label of the field for the net weight printed on a package.
+  ///
+  /// In en, this message translates to:
+  /// **'Package weight'**
+  String get nutrition_packageWeight;
+
+  /// Example in the empty package weight field.
+  ///
+  /// In en, this message translates to:
+  /// **'15 oz'**
+  String get nutrition_packageWeightHint;
+
+  /// What a screen reader says for the row of container words (can, jar, bag...) under Whole package.
+  ///
+  /// In en, this message translates to:
+  /// **'What the package is'**
+  String get nutrition_containerLabel;
+
+  /// Summary in the how much dialog when the whole package replaces an ingredient's amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes the ingredient to {line}, {grams} g'**
+  String nutrition_changesLine(String line, String grams);
 
   /// Under the Servings choice: what one label serving weighs.
   ///
