@@ -362,3 +362,104 @@ final class LineAmountFamily extends $Family
   @override
   String toString() => r'lineAmountProvider';
 }
+
+/// One line's ginger root as minced ginger, at the current scale and in
+/// this recipe's unit system: "1 knob ginger" is about 1 Tbsp. Null while
+/// loading, once the line is gone, or for any line that isn't ginger root
+/// counted in knobs, inches, or inch-long pieces.
+
+@ProviderFor(mincedGinger)
+final mincedGingerProvider = MincedGingerFamily._();
+
+/// One line's ginger root as minced ginger, at the current scale and in
+/// this recipe's unit system: "1 knob ginger" is about 1 Tbsp. Null while
+/// loading, once the line is gone, or for any line that isn't ginger root
+/// counted in knobs, inches, or inch-long pieces.
+
+final class MincedGingerProvider
+    extends $FunctionalProvider<LineAmount?, LineAmount?, LineAmount?>
+    with $Provider<LineAmount?> {
+  /// One line's ginger root as minced ginger, at the current scale and in
+  /// this recipe's unit system: "1 knob ginger" is about 1 Tbsp. Null while
+  /// loading, once the line is gone, or for any line that isn't ginger root
+  /// counted in knobs, inches, or inch-long pieces.
+  MincedGingerProvider._({
+    required MincedGingerFamily super.from,
+    required (RecipeId, IngredientLineId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'mincedGingerProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$mincedGingerHash();
+
+  @override
+  String toString() {
+    return r'mincedGingerProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<LineAmount?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LineAmount? create(Ref ref) {
+    final argument = this.argument as (RecipeId, IngredientLineId);
+    return mincedGinger(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LineAmount? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LineAmount?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MincedGingerProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$mincedGingerHash() => r'1cbcb58068418a4a08c314f3f0a959cb0bbbd70e';
+
+/// One line's ginger root as minced ginger, at the current scale and in
+/// this recipe's unit system: "1 knob ginger" is about 1 Tbsp. Null while
+/// loading, once the line is gone, or for any line that isn't ginger root
+/// counted in knobs, inches, or inch-long pieces.
+
+final class MincedGingerFamily extends $Family
+    with $FunctionalFamilyOverride<LineAmount?, (RecipeId, IngredientLineId)> {
+  MincedGingerFamily._()
+    : super(
+        retry: null,
+        name: r'mincedGingerProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// One line's ginger root as minced ginger, at the current scale and in
+  /// this recipe's unit system: "1 knob ginger" is about 1 Tbsp. Null while
+  /// loading, once the line is gone, or for any line that isn't ginger root
+  /// counted in knobs, inches, or inch-long pieces.
+
+  MincedGingerProvider call(RecipeId recipeId, IngredientLineId lineId) =>
+      MincedGingerProvider._(argument: (recipeId, lineId), from: this);
+
+  @override
+  String toString() => r'mincedGingerProvider';
+}

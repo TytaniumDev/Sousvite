@@ -312,6 +312,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipe_showGarlicCloves => 'Show as garlic cloves';
 
   @override
+  String recipe_mincedGinger(String amount) {
+    return 'About $amount minced';
+  }
+
+  @override
   String get recipe_steps => 'Steps';
 
   @override

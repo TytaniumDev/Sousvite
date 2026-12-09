@@ -35,6 +35,13 @@ void main() {
             countWord: 'clove',
             name: 'garlic',
           ),
+          RecipeFixtures.line(
+            'ginger',
+            quantity: Quantity(1),
+            quantityMax: Quantity(2),
+            countWord: 'knob',
+            name: 'ginger',
+          ),
         ],
       );
     container =
@@ -168,6 +175,39 @@ void main() {
       await container.pump();
 
       expect(shown()?.amount.unit, Unit.milliliter);
+    });
+  });
+
+  group('minced ginger', () {
+    LineAmount? minced(String id) =>
+        container.read(mincedGingerProvider(recipeId, IngredientLineId(id)));
+
+    test('shows knobs of ginger as tablespoons of minced ginger', () {
+      expect(minced('ginger'), (
+        amount: const Amount(Quantity.one, Unit.tablespoon),
+        upTo: Amount(Quantity(2), Unit.tablespoon),
+      ));
+    });
+
+    test('follows the scale and the unit system', () async {
+      scale().scaleBy(Quantity(1, 2));
+      expect(minced('ginger')?.amount, Amount(Quantity(3, 2), Unit.teaspoon));
+
+      scale().reset();
+      container.listen(recipePrefsProvider(recipeId), (_, _) {});
+      await container
+          .read(recipeUnitSystemProvider(recipeId).notifier)
+          .select(UnitSystem.metric);
+      await container.pump();
+      await container.pump();
+      expect(minced('ginger')?.amount.unit, Unit.milliliter);
+    });
+
+    test('is null for any other line', () {
+      expect(minced('l1'), isNull);
+      expect(minced('l2'), isNull);
+      expect(minced('garlic'), isNull);
+      expect(minced('gone'), isNull);
     });
   });
 
