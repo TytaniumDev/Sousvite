@@ -24,7 +24,7 @@ import 'package:sousvite_widgetbook/src/components/serving_stepper.dart';
 import 'package:sousvite_widgetbook/src/components/share_badge.dart';
 import 'package:sousvite_widgetbook/src/components/step_text.dart';
 import 'package:sousvite_widgetbook/src/components/sync_status_icon.dart';
-import 'package:sousvite_widgetbook/src/components/timer_chip.dart';
+import 'package:sousvite_widgetbook/src/components/timer_button.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 /// Every design_system component (DESIGN_SYSTEM.md §9.2), grouped the way
@@ -37,7 +37,7 @@ final List<WidgetbookNode> directories = [
       amountTextComponent,
       measuringGuideComponent,
       stepTextComponent,
-      timerChipComponent,
+      timerButtonComponent,
     ],
   ),
   WidgetbookFolder(

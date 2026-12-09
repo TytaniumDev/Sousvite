@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:design_system/design_system.dart';
-import 'package:design_system/src/widgets/timer_chip.dart' show formatCountdown;
+import 'package:design_system/src/widgets/timer_button.dart'
+    show formatCountdown;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,12 +10,14 @@ import '../../helpers/helpers.dart';
 void main() {
   const fiveMinutes = Duration(minutes: 5);
 
-  TimerChip chip({
+  TimerButton timer({
     DateTime? startedAt,
     VoidCallback? onStart,
     VoidCallback? onStop,
-  }) => TimerChip(
-    label: '5 min',
+    String? caption = 'Step 2 · Simmer for 5 min.',
+  }) => TimerButton(
+    label: 'Start a timer for 5 min',
+    caption: caption,
     duration: fiveMinutes,
     doneLabel: 'Done',
     startedAt: startedAt,
@@ -22,13 +25,13 @@ void main() {
     onStop: onStop,
   );
 
-  group(TimerChip, () {
-    testWidgets('starts when the idle chip is tapped', (tester) async {
+  group(TimerButton, () {
+    testWidgets('starts when the idle button is tapped', (tester) async {
       var started = 0;
-      await tester.pumpDesignSystem(chip(onStart: () => started++));
+      await tester.pumpDesignSystem(timer(onStart: () => started++));
 
-      expect(find.text('5 min'), findsOneWidget);
-      await tester.tap(find.byType(TimerChip));
+      expect(find.text('Start a timer for 5 min'), findsOneWidget);
+      await tester.tap(find.byType(TimerButton));
       expect(started, 1);
     });
 
@@ -36,7 +39,7 @@ void main() {
       final startedAt = clock.now();
       var stopped = 0;
       await tester.pumpDesignSystem(
-        chip(startedAt: startedAt, onStop: () => stopped++),
+        timer(startedAt: startedAt, onStop: () => stopped++),
       );
       expect(find.text('5:00'), findsOneWidget);
 
@@ -50,30 +53,30 @@ void main() {
       expect(find.text('Done'), findsOneWidget);
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(TimerChip));
+      await tester.tap(find.byType(TimerButton));
       expect(stopped, 1);
     });
 
     testWidgets('picks up a timer that started earlier', (tester) async {
       await tester.pumpDesignSystem(
-        chip(startedAt: clock.now().subtract(const Duration(minutes: 2))),
+        timer(startedAt: clock.now().subtract(const Duration(minutes: 2))),
       );
       expect(find.text('3:00'), findsOneWidget);
 
       await tester.pumpDesignSystem(
-        chip(startedAt: clock.now().subtract(const Duration(hours: 1))),
+        timer(startedAt: clock.now().subtract(const Duration(hours: 1))),
       );
       expect(find.text('Done'), findsOneWidget);
     });
 
     testWidgets('goes back to idle when the timer is cleared', (tester) async {
-      await tester.pumpDesignSystem(chip(startedAt: clock.now()));
+      await tester.pumpDesignSystem(timer(startedAt: clock.now()));
       expect(find.text('5:00'), findsOneWidget);
 
-      await tester.pumpDesignSystem(chip());
-      expect(find.text('5 min'), findsOneWidget);
+      await tester.pumpDesignSystem(timer());
+      expect(find.text('Start a timer for 5 min'), findsOneWidget);
       await tester.pump(const Duration(seconds: 10));
-      expect(find.text('5 min'), findsOneWidget);
+      expect(find.text('Start a timer for 5 min'), findsOneWidget);
     });
 
     testWidgets('ticking never rebuilds the parent', (tester) async {
@@ -83,7 +86,7 @@ void main() {
         Builder(
           builder: (context) {
             parentBuilds++;
-            return chip(startedAt: startedAt);
+            return timer(startedAt: startedAt);
           },
         ),
       );
@@ -97,16 +100,38 @@ void main() {
       await tester.pumpDesignSystem(
         MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
-          child: chip(startedAt: clock.now()),
+          child: timer(startedAt: clock.now()),
         ),
       );
       expect(
         find.descendant(
-          of: find.byType(TimerChip),
+          of: find.byType(TimerButton),
           matching: find.byType(ScaleTransition),
         ),
         findsNothing,
       );
+    });
+
+    testWidgets('fills the width it is given, at least 64 dp tall', (
+      tester,
+    ) async {
+      await tester.pumpDesignSystem(
+        Center(child: SizedBox(width: 300, child: timer())),
+      );
+      final size = tester.getSize(find.byType(FilledButton));
+      expect(size.width, 300);
+      expect(size.height, greaterThanOrEqualTo(TimerButton.minHeight));
+    });
+
+    testWidgets('shows its caption in every state', (tester) async {
+      await tester.pumpDesignSystem(timer());
+      expect(find.text('Step 2 · Simmer for 5 min.'), findsOneWidget);
+
+      await tester.pumpDesignSystem(timer(startedAt: clock.now()));
+      expect(find.text('Step 2 · Simmer for 5 min.'), findsOneWidget);
+
+      await tester.pumpDesignSystem(timer(startedAt: DateTime(2000)));
+      expect(find.text('Step 2 · Simmer for 5 min.'), findsOneWidget);
     });
 
     test('formats countdowns, rounding up to the second', () {
@@ -119,31 +144,37 @@ void main() {
     });
 
     testWidgets('meets the accessibility guidelines', (tester) async {
-      await tester.expectMeetsGuidelines(chip());
+      await tester.expectMeetsGuidelines(timer());
       await tester.expectMeetsGuidelines(
-        chip(startedAt: clock.now(), onStop: () {}),
+        timer(startedAt: clock.now(), onStop: () {}),
       );
     });
 
     designSystemGoldenTest(
       'renders in every variant',
-      fileName: 'timer_chip',
-      width: 200,
+      fileName: 'timer_button',
+      width: 360,
       pumpBeforeTest: (tester) => tester.pump(),
       scenarios: {
-        'idle': chip(),
+        'idle': timer(),
+        'no caption': timer(caption: null),
+        'long caption': timer(
+          caption:
+              'Step 12 · Cook, stirring occasionally, until the onion is '
+              'golden on the edges and soft all the way through, 5 min.',
+        ),
         // Scenarios are built when the test is declared, so read the clock
         // in a builder, inside the test's fake time. Starting half a second
         // into a second keeps the countdown at 4:30 however the frame lands.
         'running': Builder(
-          builder: (context) => chip(
+          builder: (context) => timer(
             startedAt: clock.now().subtract(
               const Duration(seconds: 30, milliseconds: 500),
             ),
             onStop: () {},
           ),
         ),
-        'done': chip(startedAt: DateTime(2000), onStop: () {}),
+        'done': timer(startedAt: DateTime(2000), onStop: () {}),
       },
     );
   });

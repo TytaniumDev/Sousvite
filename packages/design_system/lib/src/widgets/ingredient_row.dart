@@ -30,7 +30,9 @@ enum IngredientCheckStyle() {
 /// compact. With [onTap] instead, the whole row is a button of that
 /// height with no checkbox, such as one that opens the line's details.
 /// The amount is a step larger than the name (`ingredientAmount`), so
-/// amounts stand out when scanning the list.
+/// amounts stand out when scanning the list. Cooking mode passes smaller
+/// [style] and [amountStyle] so the step's checklist leaves room for the
+/// step.
 ///
 /// With [IngredientCheckStyle.checkOff] a checked line fades to
 /// `on-surface-variant` and is struck through (§8.2); with
@@ -104,6 +106,15 @@ class const IngredientRow({
   /// What tapping the amount does, as a screen reader action: "Show as
   /// jarred garlic". Set with [onAmountTap].
   final String? amountTapLabel,
+
+  /// The style of the name and preparation. Defaults to `bodyLarge`;
+  /// cooking mode passes `context.appText.cookingIngredient`. The color
+  /// always comes from the row.
+  final TextStyle? style,
+
+  /// The style of the amount. Defaults to `context.appText
+  /// .ingredientAmount`; cooking mode passes `cookingIngredientAmount`.
+  final TextStyle? amountStyle,
   super.key,
 }) extends StatelessWidget {
   /// The narrowest the amount column gets, so names line up in a list.
@@ -148,7 +159,7 @@ class const IngredientRow({
       'A row either toggles its checkbox or opens something, not both.',
     );
     final colors = context.colors;
-    final body = context.textStyles.bodyLarge!;
+    final body = style ?? context.textStyles.bodyLarge!;
     final checkedOff = checked && checkStyle == .checkOff;
     final color = checkedOff ? colors.onSurfaceVariant : colors.onSurface;
     final decoration = checkedOff ? TextDecoration.lineThrough : null;
@@ -190,6 +201,7 @@ class const IngredientRow({
               semanticsLabel: amountSemanticsLabel,
               onTap: onAmountTap,
               tapLabel: amountTapLabel,
+              style: amountStyle ?? context.appText.ingredientAmount,
             ),
             Expanded(
               child: Padding(
@@ -242,6 +254,7 @@ class const _AmountColumn({
   required final String? semanticsLabel,
   required final VoidCallback? onTap,
   required final String? tapLabel,
+  required final TextStyle style,
 }) extends StatelessWidget {
   static const _maxShare = 0.4;
 
@@ -267,6 +280,7 @@ class const _AmountColumn({
               quantityMax: quantityMax,
               unitMax: unitMax,
               semanticsLabel: semanticsLabel,
+              style: style,
             ),
           ),
         ),
@@ -281,6 +295,7 @@ class const _Amount({
   required final Quantity? quantityMax,
   required final String? unitMax,
   required final String? semanticsLabel,
+  required final TextStyle style,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -292,7 +307,7 @@ class const _Amount({
       quantityMax: quantityMax,
       unitMax: unitMax,
       semanticsLabel: semanticsLabel,
-      style: context.appText.ingredientAmount,
+      style: style,
     );
   }
 }

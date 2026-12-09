@@ -39,4 +39,4 @@ export 'src/widgets/serving_stepper.dart';
 export 'src/widgets/share_badge.dart';
 export 'src/widgets/step_text.dart';
 export 'src/widgets/sync_status_icon.dart';
-export 'src/widgets/timer_chip.dart' show TimerChip;
+export 'src/widgets/timer_button.dart' show TimerButton;
