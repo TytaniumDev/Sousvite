@@ -116,17 +116,21 @@ class const AppTypography({
   /// Amounts inside cooking steps on medium and expanded windows.
   required final TextStyle cookingAmountLarge,
 
-  /// The ingredients-for-this-step panel on compact windows.
+  /// Names in the ingredients-for-this-step checklist, smaller than body
+  /// text so the list leaves room for the step.
   required final TextStyle cookingIngredient,
 
-  /// The ingredients-for-this-step panel on medium and expanded windows.
-  required final TextStyle cookingIngredientLarge,
+  /// Amounts in the ingredients-for-this-step checklist.
+  required final TextStyle cookingIngredientAmount,
 
   /// Section name and step count ("Prep · Step 2 of 5").
   required final TextStyle cookingSection,
 
   /// Timer countdowns.
   required final TextStyle cookingTimer,
+
+  /// The words on a timer button: "Start a timer for 8 minutes".
+  required final TextStyle cookingTimerLabel,
 }) extends ThemeExtension<AppTypography> {
   /// The same styles for every scheme. Colors come from the widget.
   static final standard = AppTypography(
@@ -139,10 +143,11 @@ class const AppTypography({
     cookingStepLarge: _sans(400, 34, 48),
     cookingAmount: _sans(700, 28, 40, tabular: true),
     cookingAmountLarge: _sans(700, 34, 48, tabular: true),
-    cookingIngredient: _sans(400, 20, 28, tabular: true),
-    cookingIngredientLarge: _sans(400, 22, 32, tabular: true),
+    cookingIngredient: _sans(400, 14, 20),
+    cookingIngredientAmount: _sans(600, 15, 20, tabular: true),
     cookingSection: _sans(600, 18, 24),
     cookingTimer: _sans(600, 40, 48, tabular: true),
+    cookingTimerLabel: _sans(600, 20, 28),
   );
 
   static TextStyle _sans(
@@ -170,9 +175,10 @@ class const AppTypography({
     TextStyle? cookingAmount,
     TextStyle? cookingAmountLarge,
     TextStyle? cookingIngredient,
-    TextStyle? cookingIngredientLarge,
+    TextStyle? cookingIngredientAmount,
     TextStyle? cookingSection,
     TextStyle? cookingTimer,
+    TextStyle? cookingTimerLabel,
   }) => AppTypography(
     numberHero: numberHero ?? this.numberHero,
     numberLarge: numberLarge ?? this.numberLarge,
@@ -184,10 +190,11 @@ class const AppTypography({
     cookingAmount: cookingAmount ?? this.cookingAmount,
     cookingAmountLarge: cookingAmountLarge ?? this.cookingAmountLarge,
     cookingIngredient: cookingIngredient ?? this.cookingIngredient,
-    cookingIngredientLarge:
-        cookingIngredientLarge ?? this.cookingIngredientLarge,
+    cookingIngredientAmount:
+        cookingIngredientAmount ?? this.cookingIngredientAmount,
     cookingSection: cookingSection ?? this.cookingSection,
     cookingTimer: cookingTimer ?? this.cookingTimer,
+    cookingTimerLabel: cookingTimerLabel ?? this.cookingTimerLabel,
   );
 
   @override
@@ -205,12 +212,13 @@ class const AppTypography({
       cookingAmount: mix(cookingAmount, other.cookingAmount),
       cookingAmountLarge: mix(cookingAmountLarge, other.cookingAmountLarge),
       cookingIngredient: mix(cookingIngredient, other.cookingIngredient),
-      cookingIngredientLarge: mix(
-        cookingIngredientLarge,
-        other.cookingIngredientLarge,
+      cookingIngredientAmount: mix(
+        cookingIngredientAmount,
+        other.cookingIngredientAmount,
       ),
       cookingSection: mix(cookingSection, other.cookingSection),
       cookingTimer: mix(cookingTimer, other.cookingTimer),
+      cookingTimerLabel: mix(cookingTimerLabel, other.cookingTimerLabel),
     );
   }
 }

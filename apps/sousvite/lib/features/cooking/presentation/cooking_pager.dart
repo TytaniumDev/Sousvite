@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sousvite/features/cooking/application/checked_ingredients.dart';
 import 'package:sousvite/features/cooking/application/cooking_steps.dart';
-import 'package:sousvite/features/cooking/presentation/cooking_header.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_step_page.dart';
+import 'package:sousvite/features/cooking/presentation/step_pills.dart';
 import 'package:sousvite/features/cooking/presentation/timer_tray.dart';
 import 'package:sousvite/features/recipe/recipe.dart';
 import 'package:sousvite/l10n/l10n.dart';
@@ -60,7 +60,7 @@ class _CookingPagerState() extends ConsumerState<CookingPager> {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      CookingProgressBar(recipeId: widget.recipeId),
+      StepPills(pages: _pages, stepCount: widget.stepIds.length),
       Expanded(
         child: PageView.builder(
           controller: _pages,

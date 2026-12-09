@@ -1659,7 +1659,7 @@ abstract class AppLocalizations {
   /// **'Done'**
   String get cooking_done;
 
-  /// Heading of the checklist of the ingredients a step uses.
+  /// Heading of the checklist of the ingredients a step uses, which starts collapsed; tap it to open the list.
   ///
   /// In en, this message translates to:
   /// **'Ingredients for this step'**
@@ -1671,11 +1671,35 @@ abstract class AppLocalizations {
   /// **'Use'**
   String get cooking_measureWith;
 
-  /// Shown on a timer chip when its time has run out.
+  /// Shown on a timer button when its time has run out.
   ///
   /// In en, this message translates to:
   /// **'Time\'s up'**
   String get cooking_timerDone;
+
+  /// A step's timer button before it is started. The time is as written in the step.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a timer for {time}'**
+  String cooking_startTimer(String time);
+
+  /// Under a running timer pinned above Back and Next: which step it is from and the sentence of the step that set it.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number} · {sentence}'**
+  String cooking_timerCaption(int number, String sentence);
+
+  /// Under a running timer pinned above Back and Next, when the step's sentence would only repeat the time.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {number}'**
+  String cooking_timerStep(int number);
+
+  /// Under the collapsed 'Ingredients for this step' heading in cooking mode: how many ingredients the step uses.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 ingredient} other{{count} ingredients}}'**
+  String cooking_stepIngredientCount(int count);
 
   /// Title in cooking mode when the recipe has no steps.
   ///

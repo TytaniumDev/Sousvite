@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:measuring/measuring.dart';
 import 'package:sousvite/features/cooking/application/checked_ingredients.dart';
@@ -77,7 +78,9 @@ class const CookingStepText({
   }
 }
 
-/// A timer chip for each time the step mentions ("bake 20 minutes").
+/// A full-width timer button for each time the step mentions ("bake 20
+/// minutes"). When there are two or more, each shows the sentence it
+/// comes from, so they can be told apart.
 class const StepTimers({
   /// The recipe being cooked.
   required final RecipeId recipeId,
@@ -88,22 +91,25 @@ class const StepTimers({
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final timers = findTimers(
-      ref.watch(
-        recipeStepProvider(recipeId, stepId).select((step) => step?.text ?? ''),
-      ),
+    final text = ref.watch(
+      recipeStepProvider(recipeId, stepId).select((step) => step?.text ?? ''),
     );
+    final timers = findTimers(text);
     if (timers.isEmpty) return const SizedBox.shrink();
-    return Wrap(
+    final captioned = timers.length > 1;
+    return Column(
+      crossAxisAlignment: .stretch,
       spacing: AppSpacing.space2,
-      runSpacing: AppSpacing.space2,
       children: [
         for (final (index, timer) in timers.indexed)
-          _StepTimerChip(
+          _StepTimerButton(
             key: ValueKey(timerKey(stepId, index)),
             recipeId: recipeId,
+            stepId: stepId,
             timerKey: timerKey(stepId, index),
             timer: timer,
+            sentence: timerSentence(text, timer),
+            captioned: captioned,
           ),
       ],
     );
@@ -111,30 +117,41 @@ class const StepTimers({
 }
 
 /// One timer. A range counts down its shorter end, so you check early.
-class const _StepTimerChip({
+class const _StepTimerButton({
   required final RecipeId recipeId,
+  required final RecipeStepId stepId,
   required final String timerKey,
   required final StepTimer timer,
+  required final String? sentence,
+  required final bool captioned,
   super.key,
 }) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final timers = ref.read(cookingTimersProvider(recipeId).notifier);
-    return TimerChip(
-      label: timer.text,
+    final l10n = context.l10n;
+    return TimerButton(
+      label: l10n.cooking_startTimer(timer.text),
+      caption: captioned ? sentence : null,
       duration: timer.minimum,
-      doneLabel: context.l10n.cooking_timerDone,
+      doneLabel: l10n.cooking_timerDone,
       startedAt: ref.watch(timerStartedAtProvider(recipeId, timerKey)),
-      onStart: () =>
-          timers.start(timerKey, label: timer.text, duration: timer.minimum),
+      onStart: () => timers.start(
+        timerKey,
+        stepId: stepId,
+        sentence: sentence,
+        duration: timer.minimum,
+      ),
       onStop: () => timers.stop(timerKey),
     );
   }
 }
 
 /// A compact checklist of just this step's ingredients, each with the
-/// measuring tools for its amount. Hidden when the step uses none. Leaves
-/// space under itself for the step text when it shows.
+/// measuring tools for its amount, in small type. It starts collapsed to
+/// its heading and count, so the step gets the screen; tap to open it.
+/// Hidden when the step uses none. Leaves space under itself for the step
+/// text when it shows.
 class const StepIngredients({
   /// The recipe being cooked.
   required final RecipeId recipeId,
@@ -150,17 +167,9 @@ class const StepIngredients({
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.space6),
       child: CompactDensity(
-        child: Column(
-          crossAxisAlignment: .stretch,
+        child: _CollapsedIngredients(
+          count: lineIds.length,
           children: [
-            Semantics(
-              header: true,
-              child: Text(
-                context.l10n.cooking_stepIngredients,
-                style: context.appText.cookingSection,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.space1),
             for (final lineId in lineIds)
               _CheckableIngredient(
                 key: ValueKey(lineId),
@@ -174,6 +183,47 @@ class const StepIngredients({
   }
 }
 
+/// The heading and count, which opens to show [children]. Starts closed.
+class const _CollapsedIngredients({
+  required final int count,
+  required final List<Widget> children,
+}) extends StatefulWidget {
+  @override
+  State<_CollapsedIngredients> createState() => _CollapsedIngredientsState();
+}
+
+class _CollapsedIngredientsState() extends State<_CollapsedIngredients> {
+  static final _turn = SpringCurve(AppMotion.spatialFast);
+
+  var _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    return ExpansionTile(
+      title: Text(
+        l10n.cooking_stepIngredients,
+        style: context.appText.cookingSection,
+      ),
+      subtitle: Text(l10n.cooking_stepIngredientCount(widget.count)),
+      trailing: AnimatedRotation(
+        turns: _open ? 0.5 : 0,
+        duration: reduceMotion ? Duration.zero : _turn.duration,
+        curve: _turn,
+        child: const Icon(Symbols.expand_more_rounded),
+      ),
+      onExpansionChanged: (open) => setState(() => _open = open),
+      // The step page already pads the content.
+      tilePadding: .zero,
+      childrenPadding: .zero,
+      shape: const Border(),
+      collapsedShape: const Border(),
+      children: widget.children,
+    );
+  }
+}
+
 class const _CheckableIngredient({
   required final RecipeId recipeId,
   required final IngredientLineId lineId,
@@ -182,9 +232,12 @@ class const _CheckableIngredient({
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final plan = ref.watch(lineMeasuringPlanProvider(recipeId, lineId));
+    final text = context.appText;
     return RecipeIngredientRow(
       recipeId: recipeId,
       lineId: lineId,
+      style: text.cookingIngredient,
+      amountStyle: text.cookingIngredientAmount,
       checked: ref.watch(isIngredientCheckedProvider(recipeId, lineId)),
       onChanged: (checked) => ref
           .read(checkedIngredientsProvider(recipeId).notifier)

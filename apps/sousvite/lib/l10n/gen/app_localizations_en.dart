@@ -1077,6 +1077,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cooking_timerDone => 'Time\'s up';
 
   @override
+  String cooking_startTimer(String time) {
+    return 'Start a timer for $time';
+  }
+
+  @override
+  String cooking_timerCaption(int number, String sentence) {
+    return 'Step $number · $sentence';
+  }
+
+  @override
+  String cooking_timerStep(int number) {
+    return 'Step $number';
+  }
+
+  @override
+  String cooking_stepIngredientCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ingredients',
+      one: '1 ingredient',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get cooking_noStepsTitle => 'No steps yet';
 
   @override

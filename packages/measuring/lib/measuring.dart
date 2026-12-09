@@ -9,3 +9,4 @@ export 'src/step_text/step_part.dart';
 export 'src/step_text/step_prep.dart';
 export 'src/timers/find_timers.dart';
 export 'src/timers/step_timer.dart';
+export 'src/timers/timer_sentence.dart';

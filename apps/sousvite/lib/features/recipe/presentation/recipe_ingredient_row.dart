@@ -55,6 +55,13 @@ class const RecipeIngredientRow({
   /// Whether tapping the row opens the ingredient's sheet, to edit it and
   /// see its nutrition, as on the recipe page. Not with [onChanged].
   final bool opensSheet = false,
+
+  /// The style of the name, or null for `IngredientRow`'s default. Cooking
+  /// mode passes a smaller one.
+  final TextStyle? style,
+
+  /// The style of the amount, or null for `IngredientRow`'s default.
+  final TextStyle? amountStyle,
   super.key,
 }) extends ConsumerWidget {
   @override
@@ -135,6 +142,8 @@ class const RecipeIngredientRow({
         onChanged: onChanged,
         onTap: _onTap(context),
         guide: guide,
+        style: style,
+        amountStyle: amountStyle,
       );
     }
     // Only a garlic clove amount watches the jarred garlic setting, and
@@ -158,6 +167,8 @@ class const RecipeIngredientRow({
       onChanged: onChanged,
       onTap: _onTap(context),
       guide: guide,
+      style: style,
+      amountStyle: amountStyle,
       onAmountTap: jarred == null
           ? null
           : () => ref.read(jarredGarlicControllerProvider.notifier).toggle(),

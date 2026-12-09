@@ -61,12 +61,16 @@ void main() {
       showSelectedIcon: false,
       onSelectionChanged: (_) {},
     ),
-    'TimerChip': TimerChip(
-      label: '5 min',
-      duration: const Duration(minutes: 5),
-      doneLabel: 'Done',
-      onStart: () {},
-      onStop: () {},
+    'TimerButton': SizedBox(
+      width: 320,
+      child: TimerButton(
+        label: 'Start a timer for 5 min',
+        caption: 'Step 2 · Simmer for 5 min.',
+        duration: const Duration(minutes: 5),
+        doneLabel: 'Done',
+        onStart: () {},
+        onStop: () {},
+      ),
     ),
   };
 

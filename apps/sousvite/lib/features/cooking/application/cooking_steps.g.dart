@@ -308,3 +308,94 @@ final class CookingProgressFamily extends $Family
   @override
   String toString() => r'cookingProgressProvider';
 }
+
+/// The number of [stepId] in cooking order, from 1, or null when it is
+/// not one of the recipe's steps (any more).
+
+@ProviderFor(cookingStepNumber)
+final cookingStepNumberProvider = CookingStepNumberFamily._();
+
+/// The number of [stepId] in cooking order, from 1, or null when it is
+/// not one of the recipe's steps (any more).
+
+final class CookingStepNumberProvider
+    extends $FunctionalProvider<int?, int?, int?>
+    with $Provider<int?> {
+  /// The number of [stepId] in cooking order, from 1, or null when it is
+  /// not one of the recipe's steps (any more).
+  CookingStepNumberProvider._({
+    required CookingStepNumberFamily super.from,
+    required (RecipeId, RecipeStepId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'cookingStepNumberProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$cookingStepNumberHash();
+
+  @override
+  String toString() {
+    return r'cookingStepNumberProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<int?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  int? create(Ref ref) {
+    final argument = this.argument as (RecipeId, RecipeStepId);
+    return cookingStepNumber(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is CookingStepNumberProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$cookingStepNumberHash() => r'be63b4e77431fb07285178997aaf027396d38084';
+
+/// The number of [stepId] in cooking order, from 1, or null when it is
+/// not one of the recipe's steps (any more).
+
+final class CookingStepNumberFamily extends $Family
+    with $FunctionalFamilyOverride<int?, (RecipeId, RecipeStepId)> {
+  CookingStepNumberFamily._()
+    : super(
+        retry: null,
+        name: r'cookingStepNumberProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The number of [stepId] in cooking order, from 1, or null when it is
+  /// not one of the recipe's steps (any more).
+
+  CookingStepNumberProvider call(RecipeId recipeId, RecipeStepId stepId) =>
+      CookingStepNumberProvider._(argument: (recipeId, stepId), from: this);
+
+  @override
+  String toString() => r'cookingStepNumberProvider';
+}

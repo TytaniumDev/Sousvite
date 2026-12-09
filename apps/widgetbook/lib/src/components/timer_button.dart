@@ -4,24 +4,30 @@ import 'package:sousvite_widgetbook/src/helpers/interactive.dart';
 import 'package:sousvite_widgetbook/src/helpers/preview.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-final timerChipComponent = WidgetbookComponent(
-  name: 'TimerChip',
+final timerButtonComponent = WidgetbookComponent(
+  name: 'TimerButton',
   useCases: [
     WidgetbookUseCase(
       name: 'Tap to start',
       builder: (context) => Preview(
-        maxWidth: null,
         child: Interactive<DateTime?>(
           initialValue: null,
-          builder: (context, startedAt, onChanged) => TimerChip(
-            label: context.knobs.string(label: 'Label', initialValue: '10 s'),
+          builder: (context, startedAt, onChanged) => TimerButton(
+            label: context.knobs.string(
+              label: 'Label',
+              initialValue: 'Start a timer for 10 s',
+            ),
+            caption: context.knobs.stringOrNull(
+              label: 'Caption',
+              initialValue: 'Step 2 · Cook until fragrant, about 10 s.',
+            ),
             duration: context.knobs.duration(
               label: 'Duration',
               initialValue: const Duration(seconds: 10),
             ),
             doneLabel: context.knobs.string(
               label: 'Done label',
-              initialValue: 'Done',
+              initialValue: "Time's up",
             ),
             startedAt: startedAt,
             onStart: () => onChanged(clock.now()),
@@ -33,11 +39,11 @@ final timerChipComponent = WidgetbookComponent(
     WidgetbookUseCase(
       name: 'Done',
       builder: (context) => Preview(
-        maxWidth: null,
-        child: TimerChip(
-          label: '20 min',
+        child: TimerButton(
+          label: 'Start a timer for 20 min',
+          caption: 'Step 3 · Bake for 20 min.',
           duration: const Duration(minutes: 20),
-          doneLabel: 'Done',
+          doneLabel: "Time's up",
           startedAt: DateTime(2000),
           onStart: () {},
           onStop: () {},

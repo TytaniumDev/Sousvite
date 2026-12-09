@@ -67,7 +67,7 @@ final class CookingTimersProvider
   }
 }
 
-String _$cookingTimersHash() => r'b4573c9db8ac3e37f97b6bd6321dbae62142cd9d';
+String _$cookingTimersHash() => r'b469f80529805a6484a5091d4416680c89014cc1';
 
 /// The timers running while cooking [recipeId], by [timerKey]. Kept while
 /// the app runs, so timers keep going on every step and after leaving
