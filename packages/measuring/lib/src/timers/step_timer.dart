@@ -1,7 +1,7 @@
 import 'package:meta/meta.dart';
 
 /// A time mentioned in a step's text, such as "20 to 25 minutes", that
-/// cooking mode can turn into a `TimerChip`.
+/// cooking mode can turn into a `TimerButton`.
 ///
 /// A single time has the same [minimum] and [maximum]. A range such as
 /// "20 to 25 minutes" has both ends, and the app chooses which one the timer
