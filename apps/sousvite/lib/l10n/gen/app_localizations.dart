@@ -514,6 +514,12 @@ abstract class AppLocalizations {
   /// **'Show as garlic cloves'**
   String get recipe_showGarlicCloves;
 
+  /// Under an ingredient line of ginger root counted in knobs or inches, such as "1 knob ginger". Says how much minced ginger it makes; a knob or an inch makes about 1 tablespoon.
+  ///
+  /// In en, this message translates to:
+  /// **'About {amount} minced'**
+  String recipe_mincedGinger(String amount);
+
   /// Heading of the steps section.
   ///
   /// In en, this message translates to:

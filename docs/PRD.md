@@ -166,6 +166,7 @@ The app launches as one complete release. Every feature in 7.1 to 7.11 is part o
 - Scale any recipe by servings or by a multiplier.
 - Choose between US customary and metric units, with sensible rounding to amounts people can actually measure.
 - **Jarred garlic:** tapping a garlic clove amount shows it as teaspoons or tablespoons of jarred minced garlic (½ tsp per clove, as jar labels say), in the ingredient list and the steps. Tapping again shows cloves. The choice applies to every recipe and syncs like the unit choice.
+- **Minced ginger:** ginger root counted in knobs, inches, or inch-long pieces ("1 knob ginger", "1 (2-inch) piece ginger") says under the name how much minced ginger it makes, about 1 Tbsp per inch (a knob is about an inch), scaled and converted like the amount: "About 1 Tbsp minced". It shows on the recipe page and in cooking mode.
 
 ### 7.7 Grocery lists
 - Every recipe has an **Add to grocery list** button.

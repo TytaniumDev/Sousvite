@@ -146,6 +146,8 @@
   "@recipe_showJarredGarlic": {"description": "Screen reader action on a garlic clove amount. Shows it as teaspoons of jarred minced garlic instead, in every recipe."},
   "recipe_showGarlicCloves": "Show as garlic cloves",
   "@recipe_showGarlicCloves": {"description": "Screen reader action on a garlic amount shown as jarred garlic. Shows it as cloves again, in every recipe."},
+  "recipe_mincedGinger": "About {amount} minced",
+  "@recipe_mincedGinger": {"description": "Under an ingredient line of ginger root counted in knobs or inches, such as \"1 knob ginger\". Says how much minced ginger it makes; a knob or an inch makes about 1 tablespoon.", "placeholders": {"amount": {"type": "String", "example": "1 Tbsp"}}},
   "recipe_steps": "Steps",
   "@recipe_steps": {"description": "Heading of the steps section."},
   "recipe_stepCount": "{count, plural, =1{1 step} other{{count} steps}}",

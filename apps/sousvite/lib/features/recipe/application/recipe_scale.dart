@@ -2,6 +2,7 @@ import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sousvite/features/recipe/application/jarred_garlic.dart';
+import 'package:sousvite/features/recipe/application/minced_ginger.dart';
 import 'package:sousvite/features/recipe/application/recipe_data.dart';
 import 'package:sousvite/features/recipe/application/recipe_units.dart';
 import 'package:sousvite/features/settings/settings.dart';
@@ -92,6 +93,43 @@ LineAmount? lineAmount(Ref ref, RecipeId recipeId, IngredientLineId lineId) {
     system: system,
     asJarredGarlic: jarred,
   );
+  final upTo = written.upTo;
+  return (
+    amount: shown(written.amount),
+    upTo: upTo == null ? null : shown(upTo),
+  );
+}
+
+/// One line's ginger root as minced ginger, at the current scale and in
+/// this recipe's unit system: "1 knob ginger" is about 1 Tbsp. Null while
+/// loading, once the line is gone, or for any line that isn't ginger root
+/// counted in knobs, inches, or inch-long pieces.
+@riverpod
+LineAmount? mincedGinger(Ref ref, RecipeId recipeId, IngredientLineId lineId) {
+  final written = ref.watch(
+    ingredientLineProvider(recipeId, lineId).select((line) {
+      final quantity = line?.quantity;
+      if (line == null || quantity == null) return null;
+      final inches = gingerRootInches(
+        name: line.name ?? line.rawText,
+        unit: line.unit,
+        countWord: line.countWord,
+      );
+      if (inches == null) return null;
+      final quantityMax = line.quantityMax;
+      return (
+        amount: Amount(quantity, line.unit).asMincedGinger(inches),
+        upTo: quantityMax == null
+            ? null
+            : Amount(quantityMax, line.unit).asMincedGinger(inches),
+      );
+    }),
+  );
+  if (written == null) return null;
+  final factor = ref.watch(recipeScaleProvider(recipeId));
+  final system = ref.watch(recipeUnitSystemProvider(recipeId));
+  Amount shown(Amount amount) =>
+      shownAmount(amount, factor: factor, system: system);
   final upTo = written.upTo;
   return (
     amount: shown(written.amount),
