@@ -85,7 +85,7 @@ Values are hex. Use the role, never the hex, in code. Names are written in kebab
 | `on-secondary-container` | `#3f4a38` | `#dae7ce` | `#ffffff` | `#050e03` | Text and icons on secondary-container. |
 | `tertiary` | `#964828` | `#ffb59a` | `#541800` | `#ffece6` | Terracotta, the warm accent. Use sparingly: experiments, timers, and the one highlight per screen that is not an action. |
 | `on-tertiary` | `#ffffff` | `#5a1b00` | `#ffffff` | `#000000` | Text and icons on a tertiary fill. |
-| `tertiary-container` | `#ffdbcf` | `#783113` | `#7b3315` | `#ffb092` | Soft terracotta fill: experiment badges, running timer chips. |
+| `tertiary-container` | `#ffdbcf` | `#783113` | `#7b3315` | `#ffb092` | Soft terracotta fill: experiment badges, running timer buttons. |
 | `on-tertiary-container` | `#783113` | `#ffdbcf` | `#ffffff` | `#1c0400` | Text and icons on tertiary-container. |
 | `error` | `#ba1a1a` | `#ffb4ab` | `#600004` | `#ffece9` | Errors and destructive actions only. Never for "not matched" (use warning). |
 | `on-error` | `#ffffff` | `#690005` | `#ffffff` | `#000000` | Text and icons on an error fill. |
@@ -189,9 +189,11 @@ Defined in an `AppTypography` theme extension. All of them use Plus Jakarta Sans
 | `ingredientAmount` | 18 / 24 | 600 | tabular | The amount column of an ingredient row, a step larger than the 16 dp name so amounts stand out *(Tyler, 2026-12-04)* |
 | `cookingStep` | 28 / 40 (compact), 34 / 48 (medium and up) | 400 | | Step text in cooking mode |
 | `cookingAmount` | same as `cookingStep` | 700 | tabular | Amounts inside cooking steps |
-| `cookingIngredient` | 20 / 28 (compact), 22 / 32 (medium and up) | 400 | tabular | Ingredients-for-this-step panel |
+| `cookingIngredient` | 14 / 20 | 400 | | Names in the ingredients-for-this-step checklist, small so it leaves room for the step *(Tyler, 2026-12-09)* |
+| `cookingIngredientAmount` | 15 / 20 | 600 | tabular | Amounts in that checklist |
 | `cookingSection` | 18 / 24 | 600 | | Section name and step count ("Prep · Step 2 of 5") |
 | `cookingTimer` | 40 / 48 | 600 | tabular | Timer countdowns |
+| `cookingTimerLabel` | 20 / 28 | 600 | | The words on a timer button ("Start a timer for 8 minutes", "Time's up") |
 
 ### 5.4 Rules
 
@@ -344,7 +346,7 @@ All springs have mass 1. In Flutter these are `SpringDescription.withDampingRati
 - **Reordering sections and steps:** the dragged item lifts (scale 1.02, shadow), neighbors make room, and it settles with `spatialDefault`.
 - **Add to grocery list:** the grocery nav badge bumps its count with a small overshoot.
 - **Cooking step change:** the step follows the finger while swiping, then settles with `spatialDefault`. Buttons trigger the same motion.
-- **Timer finished:** the timer chip pulses (scale, three times) and the device plays a sound and vibrates.
+- **Timer finished:** the timer button pulses (scale, three times) and the device plays a sound and vibrates.
 
 ### 8.3 Reduced motion
 
@@ -357,7 +359,7 @@ Shared widgets live in `packages/design_system`. They follow Engineering §5 str
 - **Plain inputs.** A widget takes plain values (strings, numbers, enums, callbacks), never domain entities, repositories, or providers. Feature folders read providers and pass values down. This keeps each widget testable in isolation and lets it rebuild only when its inputs change.
 - **`const` constructors** and no widget-returning helper methods.
 - **Words come from the caller.** `design_system` has no strings of its own. Every label, unit word, and screen-reader text is a parameter, already localized by the app, so all user-facing strings stay in `app_en.arb`. Amounts are the exception that proves the rule: widgets take the `Quantity` itself (from `packages/units`) and format the number, while the unit word is still passed in.
-- **One concern each.** A widget that needs a timer or animation owns it locally (for example `TimerChip`), so ticking never rebuilds its parent.
+- **One concern each.** A widget that needs a timer or animation owns it locally (for example `TimerButton`), so ticking never rebuilds its parent.
 - **Every widget has golden tests** in all four schemes (§12).
 
 ### 9.1 Material components we use as-is
@@ -384,7 +386,7 @@ Button hierarchy: one `FilledButton` for the main action, `FilledButton.tonal` f
 | `ServingStepper` | − 4 servings + | `servings` (`Quantity`), `unit`, `onChanged`, `decreaseLabel`, `increaseLabel`, `min`, `max` |
 | `BasisToggle` | Per serving / Per batch | `basis`, `onChanged`, `perServingLabel`, `batchLabel` |
 | `SectionHeader` | A step section name ("Prep") with step count; drag handle in the editor | `title`, `countLabel` ("3 steps"), `reorderIndex` and `reorderLabel` (show the drag handle) |
-| `TimerChip` | A time found in a step; tap to start; shows the countdown while running | `label`, `duration`, `startedAt` (null while idle), `doneLabel`, `onStart`, `onStop` |
+| `TimerButton` | A time found in a step, as a full-width button at least 64 dp tall; tap to start; shows a large countdown while running | `label`, `caption` (which timer: "Step 2 · Add the garlic and cook 30 seconds."), `duration`, `startedAt` (null while idle), `doneLabel`, `onStart`, `onStop` |
 | `GroceryItemRow` | Checkbox, combined quantity, item name, and which recipes it came from | `name`, `quantity`, `unit`, `sourcesLabel` ("Chili, Cornbread"), `checked`, `onChanged`, `onAmountTap` + `amountTapLabel` |
 | `ShareBadge` | "Shared" (joint share) or "Copy" so people know which they're editing | `kind` (`ShareBadgeKind`), `label` |
 | `ExperimentBadge` | Marks an experiment, in terracotta | `label` |
@@ -404,7 +406,7 @@ Details that matter:
 - **Amounts in steps** (`StepText`, `cookingAmount`): bold, in `primary`, with a `primary-container` highlight behind them in the editor so replacements are visible and easy to correct (PRD risk table). In cooking mode, the highlight is dropped and the amount is just bold `primary`, which is enough at that size.
 - **MacroBar** segments are always labeled nearby (by `MacroSummary` or a legend). Segments are separated by 2 dp gaps in the surface color so they read without relying on hue alone.
 - **MatchStatusChip** pairs color with an icon and a word: USDA and Open Food Facts are neutral (`surface-container-high` with an icon), Edited uses `secondary-container`, Not matched uses `warning-container` with a warning icon.
-- **TimerChip** is idle in `secondary-container`, running in `tertiary-container` with a live countdown, and done with a pulse (§8.2). The feature owns whether a timer runs and passes `startedAt`, so running timers survive step changes and collect in the tray; the chip only ticks its own countdown. Sound and vibration are the feature's job.
+- **TimerButton** fills the width its parent gives it and is at least 64 dp tall, so a timer to set is impossible to miss *(Tyler, 2026-12-09)*. Idle it is filled in `tertiary` with "Start a timer for 8 minutes" in `cookingTimerLabel`; running it is `tertiary-container` with the countdown in `cookingTimer`; done it is `tertiary` again with "Time's up" and a small pulse (§8.2; small, since a full-width bump would reach past the page). An optional caption under the main line, up to two lines, says which timer it is. The icon and words are centered together, so the ink pads them evenly (§6.5). The feature owns whether a timer runs and passes `startedAt`, so running timers survive step changes and collect in the tray; the button only ticks its own countdown. Sound and vibration are the feature's job.
 - **IngredientRow** keeps its amount column at least 112 dp wide so names line up down a list, but never more than 40% of the row, so 200% text still leaves room for the name. The amount is in `ingredientAmount`, a step larger than the name. Rows follow the theme's density: read-only rows are 40 dp (32 dp inside `CompactDensity`, with 4 dp above and below the name, so the recipe page's list stays tight; Tyler, 2026-12-04); rows with a checkbox are 56 dp (48 dp inside `CompactDensity`) and toggle when tapped anywhere. A checkbox that means "done" (cooking) uses `checkOff`, which strikes the line through; one that means "include" (choosing lines for the grocery list) uses `select`, which leaves the text alone. With `onAmountTap`, the amount is its own button with a 48 dp hit area, apart from the row's checkbox (tapping garlic cloves shows them as jarred garlic); screen readers get it as a custom action named `amountTapLabel`, since a row with a checkbox merges its semantics. Its ink sits 8 dp around the amount on every side (§6.5), and every amount keeps that 8 dp at its start, so tappable and plain amounts line up. A range sits in the amount column ("2–3 Tbsp"). A `note` sits at the end of the row in `tertiary` `labelLarge`, taking at most a third of the row, such as the prep a line needs ("seed, slice").
 - **MeasuringGuide** shows each tool as a `surface-container-high` pill joined by `+`, wrapping onto more lines when space runs out.
 - **Nutrition numbers** are whole for calories and milligrams, and keep one decimal below 10 g (`2.5 g`, `31 g`), dropping a trailing `.0`. `NutrientPrecision` holds this rule so every nutrition widget rounds the same way.
@@ -443,11 +445,11 @@ Cooking mode is the signature feature, so it gets its own rules.
 - **Theme:** the current light or dark theme, switched to its high-contrast scheme (`cooking-light` or `cooking-dark`). Every text pair is at least 7:1. *(Decided)*
 - **Screen stays awake** while cooking mode is open (`wakelock_plus`), and is released when it closes.
 - **One step at a time,** in `cookingStep` style with amounts in `cookingAmount`.
-- **Where you are:** a header shows the section and progress ("Prep · Step 2 of 5") in `cookingSection`, with a thin progress bar across the whole recipe.
-- **Ingredients for this step:** a compact checklist (`CompactDensity`) of just this step's ingredients, with checkboxes, so you know what to get ready. With one pane it sits above the step; with room for two panes (§6.3), it's the side pane: step on the left, ingredients on the right.
+- **Where you are:** a header shows the section and progress ("Prep · Step 2 of 5") in `cookingSection`, and under it a row of pills, one per step *(Tyler, 2026-12-09)*. Done steps are filled `primary`, the current step's pill is filled and three times as wide and a little taller, and the rest wait in `surface-container-highest`. The pills follow the pager as you swipe: the step you're heading to fills in from its start and grows with your finger while the one you're leaving shrinks, and they settle with the pager's spring. The step count pops in with a `spatialDefault` spring when the step changes (no motion when motion is reduced).
+- **Ingredients for this step:** a compact checklist (`CompactDensity`) of just this step's ingredients, with checkboxes, so you know what to get ready. It starts collapsed to its heading and a count ("3 ingredients") with a chevron, and opens when tapped, so the step gets the screen; its rows use the small `cookingIngredient` and `cookingIngredientAmount` styles *(Tyler, 2026-12-09)*. With one pane it sits above the step; with room for two panes (§6.3), it's the side pane: step on the left, ingredients on the right.
 - **Measuring guides:** an ingredient row whose amount takes a different tool, or more than one, shows a `MeasuringGuide` under its name: "Use ½ Tbsp" for 1 ½ tsp. An amount that is exactly one of your tools, a range, or a mass gets none.
 - **Navigation for messy hands:** swipe left or right anywhere, plus large **Back** and **Next** buttons at the bottom, at least 64 dp tall and spanning the width, inside the thumb zone. No small targets, and no invisible tap zones that can be hit by accident. The last step's Next becomes **Done**.
-- **Timers:** each time in a step is a `TimerChip`. Running timers collect in a tray pinned above the Back and Next buttons, so they stay visible on every step. A finished timer alerts with sound, vibration, and a pulse.
+- **Timers:** each time in a step is a full-width `TimerButton` under the step. When a step has two or more, each shows the sentence it comes from, so they can be told apart. Running timers collect in a tray pinned above the Back and Next buttons, so they stay visible on every step, each captioned with its step and sentence ("Step 2 · Add the garlic and cook 30 seconds.") *(Tyler, 2026-12-09)*. A finished timer alerts with sound, vibration, and a pulse.
 - **Leaving:** a close button in the top corner; leaving keeps your place, and reopening the recipe offers "Resume cooking".
 - **Screen readers:** a step change announces the section, step number, and step text.
 
@@ -580,7 +582,7 @@ packages/design_system/
 ### 13.3 Rules
 
 - No hex colors, raw font sizes, or raw spacing numbers outside `packages/design_system`. A `grep` check in CI flags `Color(0x`, `fontSize:`, and `EdgeInsets.all(<number>)` in `apps/`, and also `MediaQuery.sizeOf`, `widthOf`, and `orientationOf`, since layouts use size classes, panes, and columns (§6.3).
-- `design_system` depends only on Flutter, `material_ui`, `material_symbols_icons`, `units` (pure Dart: `Quantity` and its formatting), `clock` (so `TimerChip`'s countdown follows the test clock), and its own fonts. Never on `domain`, Riverpod, or any feature.
+- `design_system` depends only on Flutter, `material_ui`, `material_symbols_icons`, `units` (pure Dart: `Quantity` and its formatting), `clock` (so `TimerButton`'s countdown follows the test clock), and its own fonts. Never on `domain`, Riverpod, or any feature.
 - New shared widgets go into `design_system` only once two features need them. Until then they live in the feature folder.
 - Every public component gets use cases in `apps/widgetbook/lib/src/components/`, listed in `directories.dart`. A test there counts the components, so it fails until the new one is added.
 
