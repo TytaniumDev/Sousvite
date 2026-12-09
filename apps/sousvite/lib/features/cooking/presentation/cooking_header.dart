@@ -8,12 +8,16 @@ import 'package:sousvite/features/cooking/application/cooking_steps.dart';
 import 'package:sousvite/features/recipe/recipe.dart';
 import 'package:sousvite/l10n/l10n.dart';
 
-/// Where you are: "Prep · Step 2 of 5" (DESIGN_SYSTEM.md §10.3).
+/// Where you are: "Prep · Step 2 of 5" (DESIGN_SYSTEM.md §10.3). A new
+/// step's count pops in with a spring.
 class const CookingHeader({
   /// The recipe being cooked.
   required final RecipeId recipeId,
   super.key,
 }) extends ConsumerWidget {
+  static final _pop = SpringCurve(AppMotion.spatialDefault);
+  static final _fade = SpringCurve(AppMotion.effectsFast);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final progress = ref.watch(cookingProgressProvider(recipeId));
@@ -23,34 +27,28 @@ class const CookingHeader({
         ? null
         : ref.watch(stepSectionNameProvider(recipeId, sectionId));
     final l10n = context.l10n;
-    return Text(
-      section == null
-          ? l10n.cooking_progress(progress.stepNumber, progress.stepCount)
-          : l10n.cooking_sectionProgress(
-              section,
-              progress.stepNumber,
-              progress.stepCount,
-            ),
-      style: context.appText.cookingSection,
-    );
-  }
-}
-
-/// A thin bar showing progress through the whole recipe.
-class const CookingProgressBar({
-  /// The recipe being cooked.
-  required final RecipeId recipeId,
-  super.key,
-}) extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final progress = ref.watch(
-      cookingProgressProvider(recipeId).select(
-        (progress) =>
-            progress == null ? 0.0 : progress.stepNumber / progress.stepCount,
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    // The new step pops in with a little bounce, in time with the pills.
+    return AnimatedSwitcher(
+      duration: reduceMotion ? Duration.zero : _pop.duration,
+      switchInCurve: _pop,
+      switchOutCurve: _fade,
+      transitionBuilder: (child, animation) => FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(scale: animation, child: child),
+      ),
+      child: Text(
+        section == null
+            ? l10n.cooking_progress(progress.stepNumber, progress.stepCount)
+            : l10n.cooking_sectionProgress(
+                section,
+                progress.stepNumber,
+                progress.stepCount,
+              ),
+        key: ValueKey(progress.stepNumber),
+        style: context.appText.cookingSection,
       ),
     );
-    return ExcludeSemantics(child: LinearProgressIndicator(value: progress));
   }
 }
 

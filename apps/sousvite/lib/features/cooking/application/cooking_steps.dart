@@ -49,3 +49,12 @@ CookingProgress? cookingProgress(Ref ref, RecipeId recipeId) {
     stepCount: steps.length,
   );
 }
+
+/// The number of [stepId] in cooking order, from 1, or null when it is
+/// not one of the recipe's steps (any more).
+@riverpod
+int? cookingStepNumber(Ref ref, RecipeId recipeId, RecipeStepId stepId) {
+  final steps = ref.watch(cookingStepsProvider(recipeId)).value;
+  final index = steps?.indexWhere((step) => step.stepId == stepId) ?? -1;
+  return index < 0 ? null : index + 1;
+}

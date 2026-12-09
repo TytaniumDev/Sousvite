@@ -12,6 +12,7 @@ import 'package:sousvite/features/cooking/application/screen_awake.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_header.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_screen.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_step_page.dart';
+import 'package:sousvite/features/cooking/presentation/step_pills.dart';
 import 'package:sousvite/features/cooking/presentation/timer_tray.dart';
 import 'package:sousvite/features/recipe/recipe.dart';
 
@@ -88,6 +89,12 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Opens the step's ingredients, which start collapsed.
+  Future<void> openIngredients(WidgetTester tester) async {
+    await tester.tap(find.text('Ingredients for this step'));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('shows one step in the cooking theme, screen on', (tester) async {
     await pumpCooking(tester);
 
@@ -106,6 +113,7 @@ void main() {
     tester,
   ) async {
     await pumpCooking(tester);
+    await openIngredients(tester);
 
     expect(
       find.text(
@@ -184,6 +192,7 @@ void main() {
         steps: [RecipeFixtures.step('fry', text: 'Add the garlic.')],
       );
     await pumpCooking(tester);
+    await openIngredients(tester);
 
     await tester.tap(find.byType(AmountText));
     await tester.pumpAndSettle();
@@ -229,7 +238,11 @@ void main() {
     final builds = BuildCounter.start();
     await pumpCooking(tester);
 
+    // The list starts collapsed, so the step gets the screen.
     expect(find.text('Ingredients for this step'), findsOneWidget);
+    expect(find.text('3 ingredients'), findsOneWidget);
+    expect(find.text('¾ cup'), findsNothing);
+    await openIngredients(tester);
     expect(find.text('¾ cup'), findsOneWidget);
     builds.reset();
 
@@ -255,12 +268,18 @@ void main() {
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('20 minutes'));
+    await tester.tap(find.text('Start a timer for 20 minutes'));
     await tester.pump(const Duration(seconds: 1));
+    final tray = find.descendant(
+      of: find.byType(TimerTray),
+      matching: find.byType(TimerButton),
+    );
+    expect(tray, findsOneWidget);
+    // The tray says which step and sentence the timer is for.
     expect(
       find.descendant(
-        of: find.byType(TimerTray),
-        matching: find.byType(TimerChip),
+        of: tray,
+        matching: find.text('Step 2 · Bake for 20 minutes.'),
       ),
       findsOneWidget,
     );
@@ -268,11 +287,55 @@ void main() {
     await tester.tap(find.text('Back'));
     await tester.pump(const Duration(seconds: 1));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(TimerChip), findsOneWidget);
+    expect(find.byType(TimerButton), findsOneWidget);
 
-    await tester.tap(find.byType(TimerChip));
+    await tester.tap(find.byType(TimerButton));
     await tester.pump(const Duration(seconds: 1));
-    expect(find.byType(TimerChip), findsNothing);
+    expect(find.byType(TimerButton), findsNothing);
+  });
+
+  testWidgets('a timer button fills the step and tells timers apart', (
+    tester,
+  ) async {
+    recipes = FakeRecipeRepository()
+      ..seed(
+        recipe: RecipeFixtures.recipe(),
+        steps: [
+          RecipeFixtures.step(
+            'simmer',
+            text: 'Simmer for 2 minutes. Add the garlic and cook 30 seconds.',
+          ),
+        ],
+      );
+    await pumpCooking(tester);
+
+    expect(find.text('Simmer for 2 minutes.'), findsOneWidget);
+    expect(find.text('Add the garlic and cook 30 seconds.'), findsOneWidget);
+    final button = find.ancestor(
+      of: find.text('Start a timer for 2 minutes'),
+      matching: find.byType(TimerButton),
+    );
+    final page = tester.getSize(find.byType(CookingStepPage));
+    final size = tester.getSize(button);
+    expect(size.width, greaterThan(page.width / 2));
+    expect(size.height, greaterThanOrEqualTo(48));
+  });
+
+  testWidgets('the step pills follow a swipe', (tester) async {
+    await pumpCooking(tester);
+    expect(find.byType(StepPills), findsOneWidget);
+
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(PageView)),
+    );
+    await gesture.moveBy(const Offset(-100, 0));
+    await tester.pump();
+    await gesture.moveBy(const Offset(-500, 0));
+    await tester.pump();
+    expect(find.byType(StepPills), findsOneWidget);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Bake · Step 2 of 2'), findsOneWidget);
   });
 
   testWidgets('says when there are no steps', (tester) async {
@@ -403,6 +466,7 @@ void main() {
       final router = await pumpWithRouter(tester);
       unawaited(router.push('/recipes/r1/cook'));
       await tester.pumpAndSettle();
+      await openIngredients(tester);
       await tester.tap(find.text('milk'));
       await tester.tap(find.text('Next'));
       await tester.pumpAndSettle();

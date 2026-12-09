@@ -146,12 +146,17 @@ void main() {
     withClock(Clock.fixed(startedAt), () {
       container
           .read(cookingTimersProvider(recipeId).notifier)
-          .start(key, label: '20 min', duration: const Duration(minutes: 20));
+          .start(
+            key,
+            stepId: const RecipeStepId('rest'),
+            sentence: 'Rest 20 min.',
+            duration: const Duration(minutes: 20),
+          );
     });
     expect(container.read(timerStartedAtProvider(recipeId, key)), startedAt);
     expect(
-      container.read(cookingTimersProvider(recipeId))[key]?.label,
-      '20 min',
+      container.read(cookingTimersProvider(recipeId))[key]?.sentence,
+      'Rest 20 min.',
     );
 
     container.read(cookingTimersProvider(recipeId).notifier).stop(key);
