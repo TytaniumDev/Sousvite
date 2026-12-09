@@ -196,6 +196,38 @@ void main() {
     expect(settings.current.jarredGarlic, isFalse);
   });
 
+  testWidgets('shows how much minced ginger a knob makes', (tester) async {
+    final ginger = RecipeFixtures.line(
+      'ginger',
+      sortKey: 'c',
+      quantity: Quantity.one,
+      countWord: 'knob',
+      name: 'ginger',
+    ).copyWith(preparation: 'minced');
+    recipes = FakeRecipeRepository()
+      ..seed(recipe: RecipeFixtures.recipe(), lines: [flour, ginger]);
+    await pumpRecipe(tester);
+
+    expect(find.text('1\u00a0knob'), findsOneWidget);
+    expect(find.text('About 1\u00a0Tbsp minced'), findsOneWidget);
+    // The ginger has no nutrition, so the hint sits above "No nutrition".
+    final guides = find.descendant(
+      of: find.byKey(ValueKey(ginger.id)),
+      matching: find.byType(Column),
+    );
+    expect(
+      find.descendant(of: guides, matching: find.text('No nutrition · Fix')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(ValueKey(flour.id)),
+        matching: find.textContaining('minced'),
+      ),
+      findsNothing,
+    );
+  });
+
   testWidgets('remembers jarred garlic across recipes', (tester) async {
     settings = FakeAppSettingsRepository(const AppSettings(jarredGarlic: true));
     recipes = FakeRecipeRepository()
