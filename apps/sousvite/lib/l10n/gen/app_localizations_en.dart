@@ -399,6 +399,24 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recipe_spiceBowl => 'Spice bowl';
+
+  @override
+  String recipe_spiceBowlFor(int number) {
+    return 'Spice bowl for step $number';
+  }
+
+  @override
+  String recipe_spiceBowlStep(String spices, int number) {
+    return 'Mix the $spices in a small bowl for step $number.';
+  }
+
+  @override
+  String recipe_listAnd(String rest, String last) {
+    return '$rest and $last';
+  }
+
+  @override
   String get recipe_otherIngredients => 'Also needed';
 
   @override

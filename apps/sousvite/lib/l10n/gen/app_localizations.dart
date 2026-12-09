@@ -556,6 +556,30 @@ abstract class AppLocalizations {
   /// **'{action, select, chop{chop} dice{dice} mince{mince} slice{slice} cube{cube} julienne{julienne} halve{halve} quarter{quarter} cut{cut} tear{tear} shred{shred} grate{grate} shave{shave} spiralize{spiralize} zest{zest} juice{juice} peel{peel} core{core} seed{seed} pit{pit} stem{stem} trim{trim} devein{devein} crush{crush} smash{smash} mash{mash} press{press} grind{grind} rinse{rinse} drain{drain} strain{strain} patDry{pat dry} beat{beat} separate{separate} melt{melt} soften{soften} roomTemperature{bring to room temp} thaw{thaw} soak{soak} toast{toast} cook{cook} other{prep}}'**
   String recipe_prepAction(String action);
 
+  /// Label over a step's spices, which can be measured into one bowl ahead and added together.
+  ///
+  /// In en, this message translates to:
+  /// **'Spice bowl'**
+  String get recipe_spiceBowl;
+
+  /// Under Prep: label over the spices to measure into one bowl for a later step.
+  ///
+  /// In en, this message translates to:
+  /// **'Spice bowl for step {number}'**
+  String recipe_spiceBowlFor(int number);
+
+  /// A prep step before the numbered steps: measure a step's spices into one bowl ahead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mix the {spices} in a small bowl for step {number}.'**
+  String recipe_spiceBowlStep(String spices, int number);
+
+  /// Joins the last item of a list to the rest, which are joined by commas: garam masala, ground cumin and ground turmeric.
+  ///
+  /// In en, this message translates to:
+  /// **'{rest} and {last}'**
+  String recipe_listAnd(String rest, String last);
+
   /// Heading over the ingredients no step mentions, such as salt to taste or a side to serve with.
   ///
   /// In en, this message translates to:

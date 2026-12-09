@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sousvite/features/recipe/application/ingredient_plan.dart';
 import 'package:sousvite/features/recipe/application/recipe_data.dart';
@@ -66,10 +67,12 @@ class const _PlannedList({
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        if (plan.prep.isNotEmpty) ...[
+        if (plan.prep.isNotEmpty || plan.spiceBowls.isNotEmpty) ...[
           _GroupHeader(
             label: l10n.recipe_prepGroup,
-            detail: l10n.recipe_prepCount(plan.prep.length),
+            detail: l10n.recipe_prepCount(
+              plan.prep.length + plan.spiceBowls.length,
+            ),
             accent: context.colors.tertiary,
           ),
           for (final prep in plan.prep)
@@ -86,6 +89,15 @@ class const _PlannedList({
                   l10n.recipe_prepAction(action.name),
               ].join(', '),
             ),
+          for (final step in plan.spiceBowls)
+            _SpiceBowl(
+              // The bowl is listed again under its step.
+              key: ValueKey((#prep, step.stepId)),
+              recipeId: recipeId,
+              label: l10n.recipe_spiceBowlFor(step.number),
+              lineIds: step.spiceBowl,
+              inPrep: true,
+            ),
         ],
         for (final step in plan.steps) ...[
           _StepHeader(
@@ -95,13 +107,21 @@ class const _PlannedList({
             number: step.number,
           ),
           for (final lineId in step.lineIds)
-            RecipeIngredientRow(
-              key: ValueKey(lineId),
-              recipeId: recipeId,
-              lineId: lineId,
-              showMissingNutrition: true,
-              opensSheet: true,
-            ),
+            if (step.spiceBowl.isNotEmpty && lineId == step.spiceBowl.first)
+              _SpiceBowl(
+                key: ValueKey((#bowl, step.stepId)),
+                recipeId: recipeId,
+                label: l10n.recipe_spiceBowl,
+                lineIds: step.spiceBowl,
+              )
+            else if (!step.spiceBowl.contains(lineId))
+              RecipeIngredientRow(
+                key: ValueKey(lineId),
+                recipeId: recipeId,
+                lineId: lineId,
+                showMissingNutrition: true,
+                opensSheet: true,
+              ),
         ],
         if (plan.otherLineIds.isNotEmpty) ...[
           _GroupHeader(
@@ -118,6 +138,87 @@ class const _PlannedList({
             ),
         ],
       ],
+    );
+  }
+}
+
+/// Spices to measure into one bowl ahead, so a step adds them at once:
+/// under a bowl label, on a tinted panel that sets them apart from the
+/// lines around them. In Prep it says which step the bowl is for.
+class const _SpiceBowl({
+  required final RecipeId recipeId,
+  required final String label,
+  required final List<IngredientLineId> lineIds,
+  final bool inPrep = false,
+  super.key,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppSpacing.space1),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: context.colors.surfaceContainerLow,
+        borderRadius: AppRadii.borderMd,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(
+          top: AppSpacing.space2,
+          bottom: AppSpacing.space1,
+        ),
+        child: Column(
+          crossAxisAlignment: .stretch,
+          children: [
+            _SpiceBowlLabel(label),
+            for (final lineId in lineIds)
+              RecipeIngredientRow(
+                key: ValueKey(lineId),
+                recipeId: recipeId,
+                lineId: lineId,
+                showMissingNutrition: !inPrep,
+                showPreparation: !inPrep,
+                opensSheet: true,
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// A bowl icon and "Spice bowl", in the Prep accent.
+/// The icon lines up with the amounts under it.
+class const _SpiceBowlLabel(final String label) extends StatelessWidget {
+  static const double _iconSize = 16;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.colors.tertiary;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(
+        start: AppSpacing.space4 + IngredientRow.amountPadding,
+        end: AppSpacing.space4,
+      ),
+      child: Row(
+        spacing: AppSpacing.space2,
+        children: [
+          ExcludeSemantics(
+            child: Icon(
+              Symbols.rice_bowl_rounded,
+              size: _iconSize,
+              color: accent,
+            ),
+          ),
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                label,
+                style: context.textStyles.labelMedium?.copyWith(color: accent),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

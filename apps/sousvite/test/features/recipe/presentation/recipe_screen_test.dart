@@ -353,6 +353,67 @@ void main() {
     );
   });
 
+  testWidgets("groups a step's spices into a bowl to mix ahead", (
+    tester,
+  ) async {
+    IngredientLine spice(String id, String sortKey, String rawText) =>
+        RecipeFixtures.line(
+          id,
+          sortKey: sortKey,
+          quantity: Quantity.one,
+          unit: Unit.teaspoon,
+          name: rawText.split(' ').skip(2).join(' '),
+          rawText: rawText,
+        );
+    final onion = RecipeFixtures.line(
+      'onion',
+      sortKey: 'a',
+      quantity: Quantity.one,
+      name: 'onion',
+      rawText: '1 onion, chopped',
+    );
+    final masala = spice('masala', 'b', '1 teaspoon garam masala');
+    final cumin = spice('cumin', 'c', '1 teaspoon ground cumin');
+    final turmeric = spice('turmeric', 'd', '1 teaspoon ground turmeric');
+    recipes = FakeRecipeRepository()
+      ..seed(
+        recipe: RecipeFixtures.recipe(),
+        lines: [onion, masala, cumin, turmeric],
+        steps: [
+          RecipeFixtures.step('fry', sortKey: 'a', text: 'Fry the onion.'),
+          RecipeFixtures.step(
+            'spice',
+            sortKey: 'b',
+            text: 'Stir in garam masala, cumin and turmeric.',
+          ),
+        ],
+      );
+    tester.setWindowWidth(400, height: 2400);
+    await pumpRecipe(tester);
+
+    double top(Finder finder) => tester.getTopLeft(finder).dy;
+    expect(find.text('2 to get ready before you start'), findsOneWidget);
+    expect(find.text('Spice bowl for step 2'), findsOneWidget);
+    expect(find.text('Spice bowl'), findsOneWidget);
+    // Each spice is under the bowl in Prep, and again in its step's bowl.
+    expect(find.byKey(ValueKey(cumin.id)), findsNWidgets(2));
+    expect(
+      top(find.text('Spice bowl for step 2')),
+      lessThan(top(find.text('Step 1'))),
+    );
+    expect(top(find.text('Spice bowl')), greaterThan(top(find.text('Step 2'))));
+    // The steps start with mixing the bowl.
+    final prepStep = find.text(
+      'Mix the garam masala, ground cumin and ground turmeric in a small '
+      'bowl for step 2.',
+    );
+    expect(prepStep, findsOneWidget);
+    expect(
+      top(prepStep),
+      lessThan(top(find.byKey(const ValueKey(RecipeStepId('fry'))).last)),
+    );
+  });
+
   testWidgets('marks ingredients without nutrition', (tester) async {
     await pumpRecipe(tester);
 
