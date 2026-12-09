@@ -37,7 +37,8 @@ abstract class PrepIngredient with _$PrepIngredient {
   }) = _PrepIngredient;
 }
 
-/// The lines one step uses, in the order the step mentions them.
+/// The lines one step uses, in the order the step mentions them, with its
+/// spice bowl's lines side by side.
 @freezed
 abstract class StepIngredients with _$StepIngredients {
   const factory({
@@ -46,7 +47,19 @@ abstract class StepIngredients with _$StepIngredients {
     /// The step's number in the whole recipe, from 1.
     required int number,
     required List<IngredientLineId> lineIds,
+
+    /// The spices this step adds, to measure into one bowl ahead: some of
+    /// [lineIds], next to each other there. Empty when the step adds fewer
+    /// than two.
+    @Default(<IngredientLineId>[]) List<IngredientLineId> spiceBowl,
   }) = _StepIngredients;
+}
+
+/// The steps of an [IngredientPlan] with a spice bowl.
+extension SpiceBowls on IngredientPlan {
+  /// The steps whose spices go in a bowl ahead, in cooking order.
+  Iterable<StepIngredients> get spiceBowls =>
+      steps.where((step) => step.spiceBowl.isNotEmpty);
 }
 
 /// The recipe's ingredients grouped by the step that uses them, with the
@@ -56,6 +69,10 @@ abstract class StepIngredients with _$StepIngredients {
 /// as in cooking mode, so a line used in two steps is listed under the
 /// first. Null when no step mentions any line, as in a recipe without
 /// steps; the page then lists the ingredients by section.
+///
+/// A step that adds two or more spices gets a spice bowl, so they can be
+/// measured into one bowl ahead and added at once. Measured salt and
+/// black pepper join a step's bowl when it has a spice.
 @riverpod
 AsyncValue<IngredientPlan?> ingredientPlan(Ref ref, RecipeId recipeId) =>
     combineAsync2(
@@ -87,6 +104,7 @@ IngredientPlan? planIngredients({
   required List<IngredientLine> lines,
   required Map<RecipeStepId, List<StepPart>> parts,
 }) {
+  final byId = {for (final line in lines) line.id: line};
   final used = <IngredientLineId>{};
   final stepPrep = <IngredientLineId, List<PrepAction>>{};
   final steps = <StepIngredients>[];
@@ -97,8 +115,14 @@ IngredientPlan? planIngredients({
         if (used.add(mention.lineId)) mention.lineId,
     ];
     if (mentioned.isEmpty) continue;
+    final bowl = _spiceBowl([for (final id in mentioned) ?byId[id]]);
     steps.add(
-      StepIngredients(stepId: stepId, number: index + 1, lineIds: mentioned),
+      StepIngredients(
+        stepId: stepId,
+        number: index + 1,
+        lineIds: _withBowlTogether(mentioned, bowl),
+        spiceBowl: bowl,
+      ),
     );
     for (final MapEntry(:key, :value) in stepPrepActions(stepParts).entries) {
       stepPrep.putIfAbsent(key, () => value);
@@ -106,7 +130,6 @@ IngredientPlan? planIngredients({
   }
   if (steps.isEmpty) return null;
 
-  final byId = {for (final line in lines) line.id: line};
   return IngredientPlan(
     prep: [
       for (final lineId in lineIds)
@@ -126,3 +149,38 @@ IngredientPlan? planIngredients({
 List<PrepAction> _prepOf(IngredientLine? line, List<PrepAction>? fromStep) => [
   ...{...prepActions(line?.rawText ?? ''), ...?fromStep},
 ];
+
+/// The lines of one step's [lines] that go in a spice bowl: its spices,
+/// with measured salt and pepper, when there are two or more and one is a
+/// spice. Otherwise none.
+List<IngredientLineId> _spiceBowl(List<IngredientLine> lines) {
+  final spices = {
+    for (final line in lines)
+      if (isSpice(line.rawText)) line.id,
+  };
+  if (spices.isEmpty) return const [];
+  final bowl = [
+    for (final line in lines)
+      if (spices.contains(line.id) ||
+          (line.quantity != null && isSaltOrPepper(line.rawText)))
+        line.id,
+  ];
+  return bowl.length < 2 ? const [] : bowl;
+}
+
+/// [lineIds] with the [bowl]'s lines moved up to the first of them, so the
+/// bowl shows as one group.
+List<IngredientLineId> _withBowlTogether(
+  List<IngredientLineId> lineIds,
+  List<IngredientLineId> bowl,
+) {
+  if (bowl.isEmpty) return lineIds;
+  final inBowl = bowl.toSet();
+  return [
+    for (final lineId in lineIds)
+      if (lineId == bowl.first)
+        ...bowl
+      else if (!inBowl.contains(lineId))
+        lineId,
+  ];
+}

@@ -586,7 +586,10 @@ as List<PrepAction>,
 mixin _$StepIngredients {
 
  RecipeStepId get stepId;/// The step's number in the whole recipe, from 1.
- int get number; List<IngredientLineId> get lineIds;
+ int get number; List<IngredientLineId> get lineIds;/// The spices this step adds, to measure into one bowl ahead: some of
+/// [lineIds], next to each other there. Empty when the step adds fewer
+/// than two.
+ List<IngredientLineId> get spiceBowl;
 /// Create a copy of StepIngredients
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -598,20 +601,20 @@ $StepIngredientsCopyWith<StepIngredients> get copyWith => _$StepIngredientsCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as StepIngredients;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StepIngredients&&(identical(other.stepId, _this.stepId) || other.stepId == _this.stepId)&&(identical(other.number, _this.number) || other.number == _this.number)&&const DeepCollectionEquality().equals(other.lineIds, _this.lineIds));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StepIngredients&&(identical(other.stepId, _this.stepId) || other.stepId == _this.stepId)&&(identical(other.number, _this.number) || other.number == _this.number)&&const DeepCollectionEquality().equals(other.lineIds, _this.lineIds)&&const DeepCollectionEquality().equals(other.spiceBowl, _this.spiceBowl));
 }
 
 
 @override
 int get hashCode {
   final _this = this as StepIngredients;
-  return Object.hash(runtimeType,_this.stepId,_this.number,const DeepCollectionEquality().hash(_this.lineIds));
+  return Object.hash(runtimeType,_this.stepId,_this.number,const DeepCollectionEquality().hash(_this.lineIds),const DeepCollectionEquality().hash(_this.spiceBowl));
 }
 
 @override
 String toString() {
   final _this = this as StepIngredients;
-  return 'StepIngredients(stepId: ${_this.stepId}, number: ${_this.number}, lineIds: ${_this.lineIds})';
+  return 'StepIngredients(stepId: ${_this.stepId}, number: ${_this.number}, lineIds: ${_this.lineIds}, spiceBowl: ${_this.spiceBowl})';
 }
 
 
@@ -622,7 +625,7 @@ abstract mixin class $StepIngredientsCopyWith<$Res>  {
   factory $StepIngredientsCopyWith(StepIngredients value, $Res Function(StepIngredients) _then) = _$StepIngredientsCopyWithImpl;
 @useResult
 $Res call({
- RecipeStepId stepId, int number, List<IngredientLineId> lineIds
+ RecipeStepId stepId, int number, List<IngredientLineId> lineIds, List<IngredientLineId> spiceBowl
 });
 
 
@@ -639,11 +642,12 @@ class _$StepIngredientsCopyWithImpl<$Res>
 
 /// Create a copy of StepIngredients
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? stepId = null,Object? number = null,Object? lineIds = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? stepId = null,Object? number = null,Object? lineIds = null,Object? spiceBowl = null,}) {
   return _then(StepIngredients(
 stepId: null == stepId ? _self.stepId : stepId // ignore: cast_nullable_to_non_nullable
 as RecipeStepId,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
 as int,lineIds: null == lineIds ? _self.lineIds : lineIds // ignore: cast_nullable_to_non_nullable
+as List<IngredientLineId>,spiceBowl: null == spiceBowl ? _self.spiceBowl : spiceBowl // ignore: cast_nullable_to_non_nullable
 as List<IngredientLineId>,
   ));
 }
@@ -729,10 +733,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RecipeStepId stepId,  int number,  List<IngredientLineId> lineIds)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RecipeStepId stepId,  int number,  List<IngredientLineId> lineIds,  List<IngredientLineId> spiceBowl)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StepIngredients() when $default != null:
-return $default(_that.stepId,_that.number,_that.lineIds);case _:
+return $default(_that.stepId,_that.number,_that.lineIds,_that.spiceBowl);case _:
   return orElse();
 
 }
@@ -750,10 +754,10 @@ return $default(_that.stepId,_that.number,_that.lineIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RecipeStepId stepId,  int number,  List<IngredientLineId> lineIds)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RecipeStepId stepId,  int number,  List<IngredientLineId> lineIds,  List<IngredientLineId> spiceBowl)  $default,) {final _that = this;
 switch (_that) {
 case _StepIngredients():
-return $default(_that.stepId,_that.number,_that.lineIds);case _:
+return $default(_that.stepId,_that.number,_that.lineIds,_that.spiceBowl);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -770,10 +774,10 @@ return $default(_that.stepId,_that.number,_that.lineIds);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RecipeStepId stepId,  int number,  List<IngredientLineId> lineIds)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RecipeStepId stepId,  int number,  List<IngredientLineId> lineIds,  List<IngredientLineId> spiceBowl)?  $default,) {final _that = this;
 switch (_that) {
 case _StepIngredients() when $default != null:
-return $default(_that.stepId,_that.number,_that.lineIds);case _:
+return $default(_that.stepId,_that.number,_that.lineIds,_that.spiceBowl);case _:
   return null;
 
 }
@@ -785,7 +789,7 @@ return $default(_that.stepId,_that.number,_that.lineIds);case _:
 
 
 class _StepIngredients implements StepIngredients {
-  const _StepIngredients({required this.stepId, required this.number, required  List<IngredientLineId> lineIds}): _lineIds = lineIds;
+  const _StepIngredients({required this.stepId, required this.number, required  List<IngredientLineId> lineIds,  List<IngredientLineId> spiceBowl = const <IngredientLineId>[]}): _lineIds = lineIds,_spiceBowl = spiceBowl;
   
 
 @override final  RecipeStepId stepId;
@@ -796,6 +800,19 @@ class _StepIngredients implements StepIngredients {
   if (_lineIds is EqualUnmodifiableListView) return _lineIds;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_lineIds);
+}
+
+/// The spices this step adds, to measure into one bowl ahead: some of
+/// [lineIds], next to each other there. Empty when the step adds fewer
+/// than two.
+ final  List<IngredientLineId> _spiceBowl;
+/// The spices this step adds, to measure into one bowl ahead: some of
+/// [lineIds], next to each other there. Empty when the step adds fewer
+/// than two.
+@override@JsonKey() List<IngredientLineId> get spiceBowl {
+  if (_spiceBowl is EqualUnmodifiableListView) return _spiceBowl;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_spiceBowl);
 }
 
 
@@ -809,18 +826,18 @@ _$StepIngredientsCopyWith<_StepIngredients> get copyWith => __$StepIngredientsCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StepIngredients&&(identical(other.stepId, stepId) || other.stepId == stepId)&&(identical(other.number, number) || other.number == number)&&const DeepCollectionEquality().equals(other.lineIds, _lineIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StepIngredients&&(identical(other.stepId, stepId) || other.stepId == stepId)&&(identical(other.number, number) || other.number == number)&&const DeepCollectionEquality().equals(other.lineIds, _lineIds)&&const DeepCollectionEquality().equals(other.spiceBowl, _spiceBowl));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,stepId,number,const DeepCollectionEquality().hash(_lineIds));
+    return Object.hash(runtimeType,stepId,number,const DeepCollectionEquality().hash(_lineIds),const DeepCollectionEquality().hash(_spiceBowl));
 }
 
 @override
 String toString() {
-    return 'StepIngredients(stepId: $stepId, number: $number, lineIds: $lineIds)';
+    return 'StepIngredients(stepId: $stepId, number: $number, lineIds: $lineIds, spiceBowl: $spiceBowl)';
 }
 
 
@@ -831,7 +848,7 @@ abstract mixin class _$StepIngredientsCopyWith<$Res> implements $StepIngredients
   factory _$StepIngredientsCopyWith(_StepIngredients value, $Res Function(_StepIngredients) _then) = __$StepIngredientsCopyWithImpl;
 @override @useResult
 $Res call({
- RecipeStepId stepId, int number, List<IngredientLineId> lineIds
+ RecipeStepId stepId, int number, List<IngredientLineId> lineIds, List<IngredientLineId> spiceBowl
 });
 
 
@@ -848,11 +865,12 @@ class __$StepIngredientsCopyWithImpl<$Res>
 
 /// Create a copy of StepIngredients
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? stepId = null,Object? number = null,Object? lineIds = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? stepId = null,Object? number = null,Object? lineIds = null,Object? spiceBowl = null,}) {
   return _then(_StepIngredients(
 stepId: null == stepId ? _self.stepId : stepId // ignore: cast_nullable_to_non_nullable
 as RecipeStepId,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
 as int,lineIds: null == lineIds ? _self._lineIds : lineIds // ignore: cast_nullable_to_non_nullable
+as List<IngredientLineId>,spiceBowl: null == spiceBowl ? _self._spiceBowl : spiceBowl // ignore: cast_nullable_to_non_nullable
 as List<IngredientLineId>,
   ));
 }

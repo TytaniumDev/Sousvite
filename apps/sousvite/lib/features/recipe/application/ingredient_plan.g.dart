@@ -15,6 +15,10 @@ part of 'ingredient_plan.dart';
 /// as in cooking mode, so a line used in two steps is listed under the
 /// first. Null when no step mentions any line, as in a recipe without
 /// steps; the page then lists the ingredients by section.
+///
+/// A step that adds two or more spices gets a spice bowl, so they can be
+/// measured into one bowl ahead and added at once. Measured salt and
+/// black pepper join a step's bowl when it has a spice.
 
 @ProviderFor(ingredientPlan)
 final ingredientPlanProvider = IngredientPlanFamily._();
@@ -26,6 +30,10 @@ final ingredientPlanProvider = IngredientPlanFamily._();
 /// as in cooking mode, so a line used in two steps is listed under the
 /// first. Null when no step mentions any line, as in a recipe without
 /// steps; the page then lists the ingredients by section.
+///
+/// A step that adds two or more spices gets a spice bowl, so they can be
+/// measured into one bowl ahead and added at once. Measured salt and
+/// black pepper join a step's bowl when it has a spice.
 
 final class IngredientPlanProvider
     extends
@@ -42,6 +50,10 @@ final class IngredientPlanProvider
   /// as in cooking mode, so a line used in two steps is listed under the
   /// first. Null when no step mentions any line, as in a recipe without
   /// steps; the page then lists the ingredients by section.
+  ///
+  /// A step that adds two or more spices gets a spice bowl, so they can be
+  /// measured into one bowl ahead and added at once. Measured salt and
+  /// black pepper join a step's bowl when it has a spice.
   IngredientPlanProvider._({
     required IngredientPlanFamily super.from,
     required RecipeId super.argument,
@@ -103,6 +115,10 @@ String _$ingredientPlanHash() => r'806979d7a670282625f4e0e3497d3015624e0c43';
 /// as in cooking mode, so a line used in two steps is listed under the
 /// first. Null when no step mentions any line, as in a recipe without
 /// steps; the page then lists the ingredients by section.
+///
+/// A step that adds two or more spices gets a spice bowl, so they can be
+/// measured into one bowl ahead and added at once. Measured salt and
+/// black pepper join a step's bowl when it has a spice.
 
 final class IngredientPlanFamily extends $Family
     with $FunctionalFamilyOverride<AsyncValue<IngredientPlan?>, RecipeId> {
@@ -122,6 +138,10 @@ final class IngredientPlanFamily extends $Family
   /// as in cooking mode, so a line used in two steps is listed under the
   /// first. Null when no step mentions any line, as in a recipe without
   /// steps; the page then lists the ingredients by section.
+  ///
+  /// A step that adds two or more spices gets a spice bowl, so they can be
+  /// measured into one bowl ahead and added at once. Measured salt and
+  /// black pepper join a step's bowl when it has a spice.
 
   IngredientPlanProvider call(RecipeId recipeId) =>
       IngredientPlanProvider._(argument: recipeId, from: this);

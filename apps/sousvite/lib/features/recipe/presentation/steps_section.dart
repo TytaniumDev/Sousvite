@@ -1,7 +1,9 @@
 import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sousvite/features/recipe/application/ingredient_plan.dart';
 import 'package:sousvite/features/recipe/application/recipe_data.dart';
 import 'package:sousvite/features/recipe/application/recipe_outline.dart';
 import 'package:sousvite/features/recipe/presentation/section_title.dart';
@@ -9,7 +11,8 @@ import 'package:sousvite/features/recipe/presentation/smart_step_text.dart';
 import 'package:sousvite/l10n/l10n.dart';
 import 'package:sousvite/shared/widgets/async_value_view.dart';
 
-/// The steps, grouped by section and numbered through the whole recipe.
+/// The steps, grouped by section and numbered through the whole recipe,
+/// after a prep step for each spice bowl.
 class const StepsSection({
   /// The recipe whose steps this shows.
   required final RecipeId recipeId,
@@ -20,6 +23,7 @@ class const StepsSection({
     crossAxisAlignment: .stretch,
     children: [
       SectionTitle(context.l10n.recipe_steps),
+      _SpiceBowlSteps(recipeId: recipeId),
       _StepList(recipeId: recipeId),
     ],
   );
@@ -56,6 +60,86 @@ class const _StepList({required final RecipeId recipeId})
       );
     },
   );
+}
+
+/// A prep step for each step's spice bowl, before the numbered steps.
+/// Rebuilds only when the recipe's plan changes.
+class const _SpiceBowlSteps({required final RecipeId recipeId})
+    extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bowls = ref.watch(ingredientPlanProvider(recipeId)).value?.spiceBowls;
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        for (final step in bowls ?? const <StepIngredients>[])
+          _SpiceBowlStep(
+            key: ValueKey(step.stepId),
+            recipeId: recipeId,
+            number: step.number,
+            lineIds: step.spiceBowl,
+          ),
+      ],
+    );
+  }
+}
+
+/// "Mix the garam masala, ground cumin and ground turmeric in a small bowl
+/// for step 2.", beside a bowl where steps have their number. Rebuilds
+/// only when the spices' names change.
+class const _SpiceBowlStep({
+  required final RecipeId recipeId,
+  required final int number,
+  required final List<IngredientLineId> lineIds,
+  super.key,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final names = [
+      for (final lineId in lineIds)
+        ?ref.watch(
+          ingredientLineProvider(
+            recipeId,
+            lineId,
+          ).select((line) => line == null ? null : line.name ?? line.rawText),
+        ),
+    ];
+    final spices = names.length < 2
+        ? names.join()
+        : l10n.recipe_listAnd(
+            names.take(names.length - 1).join(', '),
+            names.last,
+          );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.space3),
+      child: MergeSemantics(
+        child: Row(
+          crossAxisAlignment: .start,
+          children: [
+            SizedBox(
+              width: AppSpacing.space8,
+              child: Semantics(
+                label: l10n.recipe_prepGroup,
+                child: ExcludeSemantics(
+                  child: Icon(
+                    Symbols.rice_bowl_rounded,
+                    color: context.colors.tertiary,
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Text(
+                l10n.recipe_spiceBowlStep(spices, number),
+                style: context.textStyles.bodyLarge,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class const _StepSectionHeader({
