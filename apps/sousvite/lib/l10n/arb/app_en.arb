@@ -542,6 +542,8 @@
   "@cooking_timerCaption": {"description": "Under a running timer pinned above Back and Next: which step it is from and the sentence of the step that set it.", "placeholders": {"number": {"type": "int"}, "sentence": {"type": "String", "example": "Add the garlic and cook 30 seconds."}}},
   "cooking_timerStep": "Step {number}",
   "@cooking_timerStep": {"description": "Under a running timer pinned above Back and Next, when the step's sentence would only repeat the time.", "placeholders": {"number": {"type": "int"}}},
+  "cooking_stopAlarm": "Stop",
+  "@cooking_stopAlarm": {"description": "The big button on the full-screen alert when a cooking timer is done: stops the alarm and dismisses the timer."},
   "cooking_stepIngredientCount": "{count, plural, =1{1 ingredient} other{{count} ingredients}}",
   "@cooking_stepIngredientCount": {"description": "Under the collapsed 'Ingredients for this step' heading in cooking mode: how many ingredients the step uses.", "placeholders": {"count": {"type": "int"}}},
   "cooking_noStepsTitle": "No steps yet",

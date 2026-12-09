@@ -1092,6 +1092,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get cooking_stopAlarm => 'Stop';
+
+  @override
   String cooking_stepIngredientCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
