@@ -9,10 +9,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sousvite/app/providers/repositories.dart';
 import 'package:sousvite/features/cooking/application/screen_awake.dart';
+import 'package:sousvite/features/cooking/application/timer_alarm.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_header.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_screen.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_step_page.dart';
 import 'package:sousvite/features/cooking/presentation/step_pills.dart';
+import 'package:sousvite/features/cooking/presentation/timer_alert.dart';
 import 'package:sousvite/features/cooking/presentation/timer_tray.dart';
 import 'package:sousvite/features/recipe/recipe.dart';
 
@@ -23,6 +25,7 @@ import '../../../helpers/helpers.dart';
 import '../../settings/fakes.dart'
     show FakeAppSettingsRepository, FakeMeasuringToolRepository;
 import '../fake_screen_awake.dart';
+import '../fake_timer_alarm.dart';
 
 void main() {
   const recipeId = RecipeId('r1');
@@ -49,8 +52,10 @@ void main() {
   );
 
   late FakeAppSettingsRepository settings;
+  late FakeTimerAlarm alarm;
 
   setUp(() {
+    alarm = FakeTimerAlarm();
     settings = FakeAppSettingsRepository();
     screen = FakeScreenAwake();
     recipes = FakeRecipeRepository()
@@ -79,6 +84,7 @@ void main() {
       FakeMeasuringToolRepository(),
     ),
     appSettingsRepositoryProvider.overrideWithValue(settings),
+    timerAlarmProvider.overrideWithValue(alarm),
   ];
 
   Future<void> pumpCooking(WidgetTester tester) async {
@@ -292,6 +298,60 @@ void main() {
     await tester.tap(find.byType(TimerButton));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(TimerButton), findsNothing);
+  });
+
+  testWidgets('a done timer takes over the screen and rings until stopped', (
+    tester,
+  ) async {
+    await pumpCooking(tester);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start a timer for 20 minutes'));
+    await tester.pump();
+    // Leave the step: the alert shows wherever you are.
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TimerAlert), findsOneWidget);
+    expect(find.text('Stop'), findsNothing);
+
+    await tester.pump(const Duration(minutes: 20));
+    await tester.pump();
+    expect(alarm.isRinging, isTrue);
+    expect(find.text('Stop'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(TimerAlert),
+        matching: find.text('Step 2 · Bake for 20 minutes.'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    expect(alarm.isRinging, isFalse);
+    expect(find.text('Stop'), findsNothing);
+    expect(find.byType(TimerButton), findsNothing);
+  });
+
+  testWidgets('the alert holds still when motion is reduced', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpCooking(tester);
+    await tester.tap(find.text('Next'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start a timer for 20 minutes'));
+    await tester.pump(const Duration(minutes: 20));
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byType(TimerAlert),
+        matching: find.byType(RotationTransition),
+      ),
+      findsNothing,
+    );
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
   });
 
   testWidgets('a timer button fills the step and tells timers apart', (

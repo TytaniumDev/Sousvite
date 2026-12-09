@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:domain/domain.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sousvite/app/providers/repositories.dart';
@@ -7,9 +8,11 @@ import 'package:sousvite/features/cooking/application/checked_ingredients.dart';
 import 'package:sousvite/features/cooking/application/cooking_steps.dart';
 import 'package:sousvite/features/cooking/application/cooking_timers.dart';
 import 'package:sousvite/features/cooking/application/step_ingredients.dart';
+import 'package:sousvite/features/cooking/application/timer_alarm.dart';
 
 import '../../../helpers/fakes/fake_recipe_repository.dart';
 import '../../../helpers/fakes/recipe_fixtures.dart';
+import '../fake_timer_alarm.dart';
 
 void main() {
   const recipeId = RecipeId('r1');
@@ -17,6 +20,7 @@ void main() {
   const milk = IngredientLineId('milk');
   late FakeRecipeRepository recipes;
   late ProviderContainer container;
+  late FakeTimerAlarm alarm;
 
   setUp(() {
     recipes = FakeRecipeRepository()
@@ -47,8 +51,12 @@ void main() {
           RecipeFixtures.step('rest', text: 'Let it rest.'),
         ],
       );
+    alarm = FakeTimerAlarm();
     container = ProviderContainer.test(
-      overrides: [recipeRepositoryProvider.overrideWithValue(recipes)],
+      overrides: [
+        recipeRepositoryProvider.overrideWithValue(recipes),
+        timerAlarmProvider.overrideWithValue(alarm),
+      ],
     );
   });
 
@@ -161,5 +169,62 @@ void main() {
 
     container.read(cookingTimersProvider(recipeId).notifier).stop(key);
     expect(container.read(timerStartedAtProvider(recipeId, key)), isNull);
+  });
+
+  test('rings when a timer is done, until every done timer is stopped', () {
+    fakeAsync((async) {
+      final timers = container.read(cookingTimersProvider(recipeId).notifier);
+      container.listen(doneTimerKeyProvider(recipeId), (_, _) {});
+      final first = timerKey(const RecipeStepId('rest'), 0);
+      final second = timerKey(const RecipeStepId('rest'), 1);
+      timers
+        ..start(
+          first,
+          stepId: const RecipeStepId('rest'),
+          sentence: null,
+          duration: const Duration(minutes: 1),
+        )
+        ..start(
+          second,
+          stepId: const RecipeStepId('rest'),
+          sentence: null,
+          duration: const Duration(minutes: 2),
+        );
+
+      async.elapse(const Duration(seconds: 59));
+      expect(alarm.isRinging, isFalse);
+      expect(container.read(doneTimerKeyProvider(recipeId)), isNull);
+
+      async.elapse(const Duration(seconds: 1));
+      expect(alarm.isRinging, isTrue);
+      expect(container.read(doneTimerKeyProvider(recipeId)), first);
+
+      async.elapse(const Duration(minutes: 1));
+      expect(alarm.rings, 1);
+
+      timers.stop(first);
+      expect(alarm.isRinging, isTrue);
+      expect(container.read(doneTimerKeyProvider(recipeId)), second);
+
+      timers.stop(second);
+      expect(alarm.isRinging, isFalse);
+      expect(container.read(doneTimerKeyProvider(recipeId)), isNull);
+    });
+  });
+
+  test('a cancelled timer never rings', () {
+    fakeAsync((async) {
+      final key = timerKey(const RecipeStepId('rest'), 0);
+      container.read(cookingTimersProvider(recipeId).notifier)
+        ..start(
+          key,
+          stepId: const RecipeStepId('rest'),
+          sentence: null,
+          duration: const Duration(minutes: 1),
+        )
+        ..stop(key);
+      async.elapse(const Duration(minutes: 2));
+      expect(alarm.rings, 0);
+    });
   });
 }

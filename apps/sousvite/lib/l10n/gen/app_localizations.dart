@@ -1695,6 +1695,12 @@ abstract class AppLocalizations {
   /// **'Step {number}'**
   String cooking_timerStep(int number);
 
+  /// The big button on the full-screen alert when a cooking timer is done: stops the alarm and dismisses the timer.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get cooking_stopAlarm;
+
   /// Under the collapsed 'Ingredients for this step' heading in cooking mode: how many ingredients the step uses.
   ///
   /// In en, this message translates to:

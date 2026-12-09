@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sousvite/features/cooking/application/cooking_steps.dart';
 import 'package:sousvite/features/cooking/application/cooking_timers.dart';
+import 'package:sousvite/features/cooking/presentation/timer_caption.dart';
 import 'package:sousvite/l10n/l10n.dart';
 
 /// Running timers, pinned above Back and Next so they stay visible on
@@ -60,14 +61,7 @@ class const _TrayTimer({
     return TimerButton(
       // Never shown: a tray timer is always running or done.
       label: l10n.cooking_timerDone,
-      caption: switch ((number, sentence)) {
-        (null, _) => sentence,
-        (final number?, null) => l10n.cooking_timerStep(number),
-        (final number?, final sentence?) => l10n.cooking_timerCaption(
-          number,
-          sentence,
-        ),
-      },
+      caption: timerCaption(l10n, stepNumber: number, sentence: sentence),
       duration: timer.duration,
       startedAt: timer.startedAt,
       doneLabel: l10n.cooking_timerDone,
