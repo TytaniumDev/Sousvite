@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:data/data.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -22,6 +26,10 @@ abstract class FeedbackReport with _$FeedbackReport {
 
     /// The app location of [screenshot], such as `/library/folders/<id>`.
     String? location,
+
+    /// The recipe on the screen of [screenshot], with all its parts as they
+    /// were when it was captured, so the report can be reproduced.
+    RecipeSnapshot? recipe,
   }) = _FeedbackReport;
 }
 
@@ -38,32 +46,49 @@ abstract interface class FeedbackService() {
 class const DebugFeedbackService() implements FeedbackService {
   @override
   Future<void> send(FeedbackReport report) async {
+    final location = report.location;
+    final recipe = report.recipe?.recipe.title;
     debugPrint(
       'Feedback: ${report.message}'
-      '${report.location == null ? '' : ' (at ${report.location})'}',
+      '${location == null ? '' : ' (at $location)'}'
+      '${recipe == null ? '' : ' with "$recipe"'}',
     );
   }
 }
 
-/// Sends reports to Sentry's User Feedback, with the screenshot attached.
+/// Sends reports to Sentry's User Feedback, with the screenshot and the
+/// recipe attached.
 class const SentryFeedbackService(
   /// Where reports go. [HubAdapter] in the app; a fake in tests.
   final Hub _hub,
 ) implements FeedbackService {
+  /// The name of the recipe attachment. It holds [RecipeSnapshotJson] text,
+  /// the same JSON a recipe version stores, so it reads back with
+  /// [RecipeSnapshotJson.decode].
+  static const recipeFileName = 'recipe.json';
+
   @override
   Future<void> send(FeedbackReport report) async {
-    final screenshot = report.screenshot;
+    final hint = Hint();
+    if (report.screenshot case final png?) {
+      hint.screenshot = SentryAttachment.fromScreenshotData(png);
+    }
+    if (report.recipe case final recipe?) {
+      hint.attachments.add(
+        SentryAttachment.fromUint8List(
+          utf8.encode(RecipeSnapshotJson.encode(recipe)),
+          recipeFileName,
+          contentType: 'application/json',
+        ),
+      );
+    }
     await _hub.captureFeedback(
       SentryFeedback(
         message: report.message,
         contactEmail: report.email.isEmpty ? null : report.email,
         url: report.location,
       ),
-      hint: screenshot == null
-          ? null
-          : Hint.withScreenshot(
-              SentryAttachment.fromScreenshotData(screenshot),
-            ),
+      hint: hint,
     );
   }
 }

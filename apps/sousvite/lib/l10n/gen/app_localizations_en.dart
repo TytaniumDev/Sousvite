@@ -1730,4 +1730,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get feedback_captureCancel => 'Cancel';
+
+  @override
+  String feedback_recipeAttached(String title) {
+    return 'The whole recipe, $title, is sent too, so we can see the problem';
+  }
 }

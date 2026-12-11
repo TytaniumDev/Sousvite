@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:data/data.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -5,6 +9,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:sousvite/app/services/error_reporter.dart';
 import 'package:sousvite/app/services/feedback_service.dart';
+
+import '../../helpers/fakes/recipe_fixtures.dart';
 
 class _MockHub() extends Mock implements Hub;
 
@@ -41,16 +47,49 @@ void main() {
       expect(feedback.contactEmail, 'cook@example.com');
       expect(feedback.url, '/library/folders/f1');
       expect(hint.screenshot?.bytes, png);
+      expect(hint.attachments, isEmpty);
     });
 
-    test('leaves out an empty email and a missing screenshot', () async {
+    test('attaches the recipe as JSON that reads back whole', () async {
+      final recipe = RecipeSnapshot(
+        recipe: RecipeFixtures.recipe(title: 'Vegan cookies'),
+        ingredientLines: [
+          RecipeFixtures.line(
+            'l1',
+            quantity: Quantity(1, 2),
+            unit: Unit.cup,
+            name: 'sugar',
+          ),
+        ],
+        steps: [RecipeFixtures.step('s1', text: 'Cream the sugar.')],
+      );
+
+      await SentryFeedbackService(hub).send(
+        FeedbackReport(
+          message: 'The sugar amount is missing',
+          location: '/cook/r1',
+          recipe: recipe,
+        ),
+      );
+
+      final [_, hint as Hint] = captured();
+      final [attachment] = hint.attachments;
+      expect(attachment.filename, 'recipe.json');
+      expect(attachment.contentType, 'application/json');
+      final json = utf8.decode(await attachment.bytes);
+      expect(RecipeSnapshotJson.decode(json), recipe);
+    });
+
+    test('leaves out an empty email, the screenshot, and the recipe when '
+        'there are none', () async {
       await SentryFeedbackService(hub)
           .send(const FeedbackReport(message: 'An idea'));
 
-      final [feedback as SentryFeedback, hint] = captured();
+      final [feedback as SentryFeedback, hint as Hint] = captured();
       expect(feedback.contactEmail, isNull);
       expect(feedback.url, isNull);
-      expect(hint, isNull);
+      expect(hint.screenshot, isNull);
+      expect(hint.attachments, isEmpty);
     });
   });
 
@@ -67,10 +106,20 @@ void main() {
       await const DebugFeedbackService().send(
         const FeedbackReport(message: 'Another'),
       );
+      await const DebugFeedbackService().send(
+        FeedbackReport(
+          message: 'Sugar is missing',
+          location: '/cook/r1',
+          recipe: RecipeSnapshot(
+            recipe: RecipeFixtures.recipe(title: 'Vegan cookies'),
+          ),
+        ),
+      );
 
       expect(printed, [
         'Feedback: An idea (at /settings)',
         'Feedback: Another',
+        'Feedback: Sugar is missing (at /cook/r1) with "Vegan cookies"',
       ]);
     });
   });

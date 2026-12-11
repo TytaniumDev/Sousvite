@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:design_system/design_system.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sousvite/app/providers/repositories.dart';
 import 'package:sousvite/app/services/feedback_service.dart';
 import 'package:sousvite/features/feedback/application/feedback_capture.dart';
 import 'package:sousvite/features/feedback/application/feedback_draft.dart';
@@ -13,16 +15,20 @@ import 'package:sousvite/features/feedback/presentation/feedback_screen.dart';
 import 'package:sousvite/features/feedback/presentation/screenshot_section.dart';
 import 'package:sousvite/features/feedback/presentation/send_feedback_button.dart';
 
+import '../../../helpers/fakes/fake_recipe_repository.dart';
+import '../../../helpers/fakes/recipe_fixtures.dart';
 import '../../../helpers/helpers.dart';
 import '../../../helpers/photos.dart';
 import '../fakes.dart';
 
 void main() {
   late FakeFeedbackService service;
+  late FakeRecipeRepository recipes;
   late GoRouter router;
 
   setUp(() {
     service = FakeFeedbackService();
+    recipes = FakeRecipeRepository();
     router = GoRouter(
       routes: [
         GoRoute(
@@ -44,7 +50,10 @@ void main() {
     tester.setWindowWidth(width, height: 1600);
     await tester.pumpRouterApp(
       router,
-      overrides: [feedbackServiceProvider.overrideWithValue(service)],
+      overrides: [
+        feedbackServiceProvider.overrideWithValue(service),
+        recipeRepositoryProvider.overrideWithValue(recipes),
+      ],
     );
     return ProviderScope.containerOf(tester.element(find.byType(Navigator)));
   }
@@ -164,7 +173,7 @@ void main() {
 
     testWidgets('shows a captured screenshot and removes it', (tester) async {
       final container = await pump(tester);
-      container
+      await container
           .read(feedbackDraftProvider.notifier)
           .attachScreenshot(testJpeg(), location: '/');
       await openForm(tester);
@@ -180,6 +189,31 @@ void main() {
 
       expect(container.read(feedbackDraftProvider).screenshot, isNull);
       expect(find.text('Add a screenshot'), findsOneWidget);
+    });
+
+    testWidgets('says the recipe on the screenshot is sent too', (
+      tester,
+    ) async {
+      recipes.seed(recipe: RecipeFixtures.recipe(title: 'Vegan cookies'));
+      final container = await pump(tester);
+      await container
+          .read(feedbackDraftProvider.notifier)
+          .attachScreenshot(
+            testJpeg(),
+            location: '/cook/r1',
+            recipeId: const RecipeId('r1'),
+          );
+      await openForm(tester);
+
+      const note =
+          'The whole recipe, Vegan cookies, is sent too, so we can see the '
+          'problem';
+      expect(find.text(note), findsOneWidget);
+
+      await tester.tap(find.text('Remove screenshot'));
+      await tester.pump();
+
+      expect(find.text(note), findsNothing);
     });
   });
 }

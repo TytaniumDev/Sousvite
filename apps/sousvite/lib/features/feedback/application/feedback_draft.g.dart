@@ -47,7 +47,7 @@ final class FeedbackDraftProvider
   }
 }
 
-String _$feedbackDraftHash() => r'b1d36c84e0950eeccfc0bc7b56ee993fa89193f2';
+String _$feedbackDraftHash() => r'8a6d58eb5a1f793dce068b0c06aa6546cb4f8316';
 
 /// The report the user is writing. Kept for the app's lifetime, so the text
 /// survives while the form is closed to capture a screen.

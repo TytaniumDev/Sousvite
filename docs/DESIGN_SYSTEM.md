@@ -509,7 +509,7 @@ Cooking text has fixed large sizes (§5.3), larger on medium and expanded screen
 ### 10.12 App bars and feedback *(Decided by Tyler, 2026-11-22)*
 
 - **Every page is a `PageScaffold`.** Its app bar slides away as the page scrolls down and snaps back the moment you scroll up a little, so its actions are always close. A page that doesn't scroll keeps its app bar. The `page_scaffolds` lint flags any other `AppBar` or `SliverAppBar` in `lib/`.
-- **Send feedback is on every page.** The app puts a feedback button at the end of every app bar through `PageActions`. Tapping it screenshots the page and opens the feedback form with the screenshot and the page's location attached. The form itself leaves the button out. Settings also has a Send feedback row.
+- **Send feedback is on every page.** The app puts a feedback button at the end of every app bar through `PageActions`. Tapping it screenshots the page and opens the feedback form with the screenshot and the page's location attached. When the page is about one recipe (its route has a `recipeId` parameter, such as the recipe page, cooking mode, or the editor), the whole recipe as saved goes with the report too, and the form says so under the screenshot. The form itself leaves the button out. Settings also has a Send feedback row.
 - With two panes (§6.3), only the main pane slides the app bar; the side pane scrolls on its own.
 - Cooking mode keeps its app bar pinned (`hideOnScroll: false`): the step count and Close stay in view while you cook.
 
