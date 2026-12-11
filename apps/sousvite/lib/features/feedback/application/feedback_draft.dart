@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
+import 'package:domain/domain.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:sousvite/app/providers/repositories.dart';
 import 'package:sousvite/app/services/feedback_service.dart';
 
 part 'feedback_draft.g.dart';
@@ -18,11 +20,22 @@ class FeedbackDraft() extends _$FeedbackDraft {
   void updateEmail(String email) => state = state.copyWith(email: email);
 
   /// Attaches [png], captured at [location], in place of any earlier one.
-  void attachScreenshot(Uint8List png, {required String location}) =>
-      state = state.copyWith(screenshot: png, location: location);
+  /// When the screen shows a recipe, pass its [recipeId]: the recipe as it
+  /// is now, with all its parts, goes with the report.
+  Future<void> attachScreenshot(
+    Uint8List png, {
+    required String location,
+    RecipeId? recipeId,
+  }) async {
+    final recipe = recipeId == null
+        ? null
+        : await ref.read(recipeRepositoryProvider).getSnapshot(recipeId);
+    state = state.copyWith(screenshot: png, location: location, recipe: recipe);
+  }
 
+  /// Removes the screenshot with the location and recipe that came with it.
   void removeScreenshot() =>
-      state = state.copyWith(screenshot: null, location: null);
+      state = state.copyWith(screenshot: null, location: null, recipe: null);
 
   /// Sends the report, trimmed, and starts a new one. Keeps the draft if
   /// sending fails, so the user can try again.

@@ -10,8 +10,8 @@ import 'package:sousvite/features/feedback/application/feedback_draft.dart';
 import 'package:sousvite/l10n/l10n.dart';
 
 /// The report's screenshot: a button that steps away to capture one, or
-/// the captured screen with a button to remove it. Rebuilds only when the
-/// screenshot changes.
+/// the captured screen with a button to remove it and a note when its
+/// recipe goes with it. Rebuilds only when the screenshot changes.
 class const ScreenshotSection({super.key}) extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -68,12 +68,32 @@ class const _Screenshot({required final Uint8List png}) extends ConsumerWidget {
             semanticLabel: l10n.feedback_screenshotLabel,
           ),
         ),
+        const _AttachedRecipe(),
         TextButton.icon(
           icon: const Icon(Symbols.delete_rounded),
           label: Text(l10n.feedback_removeScreenshot),
           onPressed: ref.read(feedbackDraftProvider.notifier).removeScreenshot,
         ),
       ],
+    );
+  }
+}
+
+/// Says which recipe goes with the report, when the screenshot shows one.
+/// Rebuilds only when that recipe's title changes.
+class const _AttachedRecipe() extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final title = ref.watch(
+      feedbackDraftProvider.select((d) => d.recipe?.recipe.title),
+    );
+    if (title == null) return const SizedBox.shrink();
+    return Text(
+      context.l10n.feedback_recipeAttached(title),
+      textAlign: .center,
+      style: context.textStyles.bodyMedium?.copyWith(
+        color: context.colors.onSurfaceVariant,
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'dart:ui' show ImageByteFormat;
 
 import 'package:design_system/design_system.dart';
+import 'package:domain/domain.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -54,17 +55,24 @@ class _FeedbackCaptureLayerState() extends ConsumerState<FeedbackCaptureLayer> {
   final GlobalKey<State<StatefulWidget>> _app = GlobalKey();
 
   /// Attaches a screenshot of the app to the draft, then opens the form.
+  ///
+  /// The location is the top page's, including pages pushed over the shell
+  /// such as cooking mode. Every page about one recipe names its path
+  /// parameter `recipeId`, so that recipe goes with the report.
   Future<void> _capture() async {
+    final page = widget.router.state;
     final png = await _screenshot();
     if (!mounted) return;
     if (png != null) {
-      ref
+      final recipeId = page.pathParameters['recipeId'];
+      await ref
           .read(feedbackDraftProvider.notifier)
           .attachScreenshot(
             png,
-            location: widget.router.routerDelegate.currentConfiguration.uri
-                .toString(),
+            location: page.uri.toString(),
+            recipeId: recipeId == null ? null : RecipeId(recipeId),
           );
+      if (!mounted) return;
     }
     _reopenForm();
   }

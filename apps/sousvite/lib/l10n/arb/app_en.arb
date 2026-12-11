@@ -914,5 +914,7 @@
   "feedback_capture": "Capture",
   "@feedback_capture": {"description": "Button on the floating capture bar that takes a screenshot of the current screen for the feedback."},
   "feedback_captureCancel": "Cancel",
-  "@feedback_captureCancel": {"description": "Button on the floating capture bar that goes back to the feedback form without a screenshot."}
+  "@feedback_captureCancel": {"description": "Button on the floating capture bar that goes back to the feedback form without a screenshot."},
+  "feedback_recipeAttached": "The whole recipe, {title}, is sent too, so we can see the problem",
+  "@feedback_recipeAttached": {"description": "Note under the screenshot on the feedback form when the captured screen shows a recipe: the whole recipe goes with the report.", "placeholders": {"title": {"type": "String", "example": "Chocolate chip cookies"}}}
 }

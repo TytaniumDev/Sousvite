@@ -2798,6 +2798,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get feedback_captureCancel;
+
+  /// Note under the screenshot on the feedback form when the captured screen shows a recipe: the whole recipe goes with the report.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole recipe, {title}, is sent too, so we can see the problem'**
+  String feedback_recipeAttached(String title);
 }
 
 class _AppLocalizationsDelegate

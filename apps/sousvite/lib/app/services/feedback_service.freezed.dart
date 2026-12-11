@@ -19,7 +19,9 @@ mixin _$FeedbackReport implements DiagnosticableTreeMixin {
  String get message;/// Where to reply, if the user typed it. Empty for none.
  String get email;/// A PNG of the screen the report is about, if the user captured one.
  Uint8List? get screenshot;/// The app location of [screenshot], such as `/library/folders/<id>`.
- String? get location;
+ String? get location;/// The recipe on the screen of [screenshot], with all its parts as they
+/// were when it was captured, so the report can be reproduced.
+ RecipeSnapshot? get recipe;
 /// Create a copy of FeedbackReport
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,26 +34,26 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   final _this = this as FeedbackReport;
   properties
     ..add(DiagnosticsProperty('type', 'FeedbackReport'))
-    ..add(DiagnosticsProperty('message', _this.message))..add(DiagnosticsProperty('email', _this.email))..add(DiagnosticsProperty('screenshot', _this.screenshot))..add(DiagnosticsProperty('location', _this.location));
+    ..add(DiagnosticsProperty('message', _this.message))..add(DiagnosticsProperty('email', _this.email))..add(DiagnosticsProperty('screenshot', _this.screenshot))..add(DiagnosticsProperty('location', _this.location))..add(DiagnosticsProperty('recipe', _this.recipe));
 }
 
 @override
 bool operator ==(Object other) {
   final _this = this as FeedbackReport;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is FeedbackReport&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.email, _this.email) || other.email == _this.email)&&const DeepCollectionEquality().equals(other.screenshot, _this.screenshot)&&(identical(other.location, _this.location) || other.location == _this.location));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is FeedbackReport&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.email, _this.email) || other.email == _this.email)&&const DeepCollectionEquality().equals(other.screenshot, _this.screenshot)&&(identical(other.location, _this.location) || other.location == _this.location)&&(identical(other.recipe, _this.recipe) || other.recipe == _this.recipe));
 }
 
 
 @override
 int get hashCode {
   final _this = this as FeedbackReport;
-  return Object.hash(runtimeType,_this.message,_this.email,const DeepCollectionEquality().hash(_this.screenshot),_this.location);
+  return Object.hash(runtimeType,_this.message,_this.email,const DeepCollectionEquality().hash(_this.screenshot),_this.location,_this.recipe);
 }
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as FeedbackReport;
-  return 'FeedbackReport(message: ${_this.message}, email: ${_this.email}, screenshot: ${_this.screenshot}, location: ${_this.location})';
+  return 'FeedbackReport(message: ${_this.message}, email: ${_this.email}, screenshot: ${_this.screenshot}, location: ${_this.location}, recipe: ${_this.recipe})';
 }
 
 
@@ -62,11 +64,11 @@ abstract mixin class $FeedbackReportCopyWith<$Res>  {
   factory $FeedbackReportCopyWith(FeedbackReport value, $Res Function(FeedbackReport) _then) = _$FeedbackReportCopyWithImpl;
 @useResult
 $Res call({
- String message, String email, Uint8List? screenshot, String? location
+ String message, String email, Uint8List? screenshot, String? location, RecipeSnapshot? recipe
 });
 
 
-
+$RecipeSnapshotCopyWith<$Res>? get recipe;
 
 }
 /// @nodoc
@@ -79,16 +81,29 @@ class _$FeedbackReportCopyWithImpl<$Res>
 
 /// Create a copy of FeedbackReport
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? message = null,Object? email = null,Object? screenshot = freezed,Object? location = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? message = null,Object? email = null,Object? screenshot = freezed,Object? location = freezed,Object? recipe = freezed,}) {
   return _then(FeedbackReport(
 message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,screenshot: freezed == screenshot ? _self.screenshot : screenshot // ignore: cast_nullable_to_non_nullable
 as Uint8List?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,recipe: freezed == recipe ? _self.recipe : recipe // ignore: cast_nullable_to_non_nullable
+as RecipeSnapshot?,
   ));
 }
+/// Create a copy of FeedbackReport
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RecipeSnapshotCopyWith<$Res>? get recipe {
+    if (_self.recipe == null) {
+    return null;
+  }
 
+  return $RecipeSnapshotCopyWith<$Res>(_self.recipe!, (value) {
+    return _then(_self.copyWith(recipe: value));
+  });
+}
 }
 
 
@@ -170,10 +185,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String message,  String email,  Uint8List? screenshot,  String? location)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String message,  String email,  Uint8List? screenshot,  String? location,  RecipeSnapshot? recipe)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _FeedbackReport() when $default != null:
-return $default(_that.message,_that.email,_that.screenshot,_that.location);case _:
+return $default(_that.message,_that.email,_that.screenshot,_that.location,_that.recipe);case _:
   return orElse();
 
 }
@@ -191,10 +206,10 @@ return $default(_that.message,_that.email,_that.screenshot,_that.location);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String message,  String email,  Uint8List? screenshot,  String? location)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String message,  String email,  Uint8List? screenshot,  String? location,  RecipeSnapshot? recipe)  $default,) {final _that = this;
 switch (_that) {
 case _FeedbackReport():
-return $default(_that.message,_that.email,_that.screenshot,_that.location);case _:
+return $default(_that.message,_that.email,_that.screenshot,_that.location,_that.recipe);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +226,10 @@ return $default(_that.message,_that.email,_that.screenshot,_that.location);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String message,  String email,  Uint8List? screenshot,  String? location)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String message,  String email,  Uint8List? screenshot,  String? location,  RecipeSnapshot? recipe)?  $default,) {final _that = this;
 switch (_that) {
 case _FeedbackReport() when $default != null:
-return $default(_that.message,_that.email,_that.screenshot,_that.location);case _:
+return $default(_that.message,_that.email,_that.screenshot,_that.location,_that.recipe);case _:
   return null;
 
 }
@@ -226,7 +241,7 @@ return $default(_that.message,_that.email,_that.screenshot,_that.location);case 
 
 
 class _FeedbackReport with DiagnosticableTreeMixin implements FeedbackReport {
-  const _FeedbackReport({this.message = '', this.email = '', this.screenshot, this.location});
+  const _FeedbackReport({this.message = '', this.email = '', this.screenshot, this.location, this.recipe});
   
 
 /// What happened, or the idea, in the user's words.
@@ -237,6 +252,9 @@ class _FeedbackReport with DiagnosticableTreeMixin implements FeedbackReport {
 @override final  Uint8List? screenshot;
 /// The app location of [screenshot], such as `/library/folders/<id>`.
 @override final  String? location;
+/// The recipe on the screen of [screenshot], with all its parts as they
+/// were when it was captured, so the report can be reproduced.
+@override final  RecipeSnapshot? recipe;
 
 /// Create a copy of FeedbackReport
 /// with the given fields replaced by the non-null parameter values.
@@ -249,23 +267,23 @@ _$FeedbackReportCopyWith<_FeedbackReport> get copyWith => __$FeedbackReportCopyW
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     properties
     ..add(DiagnosticsProperty('type', 'FeedbackReport'))
-    ..add(DiagnosticsProperty('message', message))..add(DiagnosticsProperty('email', email))..add(DiagnosticsProperty('screenshot', screenshot))..add(DiagnosticsProperty('location', location));
+    ..add(DiagnosticsProperty('message', message))..add(DiagnosticsProperty('email', email))..add(DiagnosticsProperty('screenshot', screenshot))..add(DiagnosticsProperty('location', location))..add(DiagnosticsProperty('recipe', recipe));
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FeedbackReport&&(identical(other.message, message) || other.message == message)&&(identical(other.email, email) || other.email == email)&&const DeepCollectionEquality().equals(other.screenshot, screenshot)&&(identical(other.location, location) || other.location == location));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _FeedbackReport&&(identical(other.message, message) || other.message == message)&&(identical(other.email, email) || other.email == email)&&const DeepCollectionEquality().equals(other.screenshot, screenshot)&&(identical(other.location, location) || other.location == location)&&(identical(other.recipe, recipe) || other.recipe == recipe));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,message,email,const DeepCollectionEquality().hash(screenshot),location);
+    return Object.hash(runtimeType,message,email,const DeepCollectionEquality().hash(screenshot),location,recipe);
 }
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-    return 'FeedbackReport(message: $message, email: $email, screenshot: $screenshot, location: $location)';
+    return 'FeedbackReport(message: $message, email: $email, screenshot: $screenshot, location: $location, recipe: $recipe)';
 }
 
 
@@ -276,11 +294,11 @@ abstract mixin class _$FeedbackReportCopyWith<$Res> implements $FeedbackReportCo
   factory _$FeedbackReportCopyWith(_FeedbackReport value, $Res Function(_FeedbackReport) _then) = __$FeedbackReportCopyWithImpl;
 @override @useResult
 $Res call({
- String message, String email, Uint8List? screenshot, String? location
+ String message, String email, Uint8List? screenshot, String? location, RecipeSnapshot? recipe
 });
 
 
-
+@override $RecipeSnapshotCopyWith<$Res>? get recipe;
 
 }
 /// @nodoc
@@ -293,17 +311,30 @@ class __$FeedbackReportCopyWithImpl<$Res>
 
 /// Create a copy of FeedbackReport
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? message = null,Object? email = null,Object? screenshot = freezed,Object? location = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? message = null,Object? email = null,Object? screenshot = freezed,Object? location = freezed,Object? recipe = freezed,}) {
   return _then(_FeedbackReport(
 message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String,screenshot: freezed == screenshot ? _self.screenshot : screenshot // ignore: cast_nullable_to_non_nullable
 as Uint8List?,location: freezed == location ? _self.location : location // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,recipe: freezed == recipe ? _self.recipe : recipe // ignore: cast_nullable_to_non_nullable
+as RecipeSnapshot?,
   ));
 }
 
+/// Create a copy of FeedbackReport
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RecipeSnapshotCopyWith<$Res>? get recipe {
+    if (_self.recipe == null) {
+    return null;
+  }
 
+  return $RecipeSnapshotCopyWith<$Res>(_self.recipe!, (value) {
+    return _then(_self.copyWith(recipe: value));
+  });
+}
 }
 
 // dart format on
