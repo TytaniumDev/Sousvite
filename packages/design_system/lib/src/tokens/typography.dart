@@ -123,7 +123,7 @@ class const AppTypography({
   /// Amounts in the ingredients-for-this-step checklist.
   required final TextStyle cookingIngredientAmount,
 
-  /// Section name and step count ("Prep · Step 2 of 5").
+  /// Cooking mode headings, such as "Ingredients for this step".
   required final TextStyle cookingSection,
 
   /// Timer countdowns.

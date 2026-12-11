@@ -3,15 +3,15 @@ import 'dart:math' as math;
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One pill per step across the top of cooking mode (DESIGN_SYSTEM.md
+/// One pill per step, across cooking mode's app bar (DESIGN_SYSTEM.md
 /// §10.3). Steps you've done are filled, the step you're on is filled and
 /// grows wide and tall, and the rest wait in a quiet track.
 ///
 /// The pills follow [pages] as it moves, so while you swipe, the step
 /// you're leaving shrinks and the one you're heading to fills in and grows
 /// with your finger, and they settle with the pager's spring. They repaint
-/// without rebuilding anything. The header already says the step number,
-/// so screen readers skip them.
+/// without rebuilding anything. They draw nothing for screen readers:
+/// the widget around them says the step number.
 class const StepPills({
   /// The pager the steps are in.
   required final PageController pages,
@@ -26,21 +26,13 @@ class const StepPills({
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return ExcludeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.space4,
-          vertical: AppSpacing.space2,
-        ),
-        child: CustomPaint(
-          size: const Size.fromHeight(height),
-          painter: _PillsPainter(
-            pages: pages,
-            stepCount: stepCount,
-            filled: colors.primary,
-            track: colors.surfaceContainerHighest,
-          ),
-        ),
+    return CustomPaint(
+      size: const Size.fromHeight(height),
+      painter: _PillsPainter(
+        pages: pages,
+        stepCount: stepCount,
+        filled: colors.primary,
+        track: colors.surfaceContainerHighest,
       ),
     );
   }

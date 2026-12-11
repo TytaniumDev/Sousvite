@@ -34,7 +34,7 @@ class const PageScaffold({
 
   /// Whether the app bar slides away on scroll down. False only where the
   /// app bar shows something the page needs in view, such as cooking
-  /// mode's step count.
+  /// mode's step progress.
   final bool hideOnScroll = true,
   super.key,
 }) extends StatelessWidget {

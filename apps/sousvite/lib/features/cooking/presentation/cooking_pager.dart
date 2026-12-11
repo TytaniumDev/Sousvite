@@ -5,14 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sousvite/features/cooking/application/checked_ingredients.dart';
 import 'package:sousvite/features/cooking/application/cooking_steps.dart';
+import 'package:sousvite/features/cooking/presentation/cooking_page.dart';
+import 'package:sousvite/features/cooking/presentation/cooking_progress_bar.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_step_page.dart';
-import 'package:sousvite/features/cooking/presentation/step_pills.dart';
 import 'package:sousvite/features/cooking/presentation/timer_tray.dart';
 import 'package:sousvite/features/recipe/recipe.dart';
 import 'package:sousvite/l10n/l10n.dart';
 
 /// The steps, one page each: swipe anywhere, or use the Back and Next
-/// buttons at the bottom (DESIGN_SYSTEM.md §10.3).
+/// buttons at the bottom. The step pills in the app bar follow the swipe
+/// (DESIGN_SYSTEM.md §10.3).
 class const CookingPager({
   /// The recipe being cooked.
   required final RecipeId recipeId,
@@ -58,31 +60,34 @@ class _CookingPagerState() extends ConsumerState<CookingPager> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      StepPills(pages: _pages, stepCount: widget.stepIds.length),
-      Expanded(
-        child: PageView.builder(
-          controller: _pages,
-          itemCount: widget.stepIds.length,
-          onPageChanged: ref
-              .read(cookingPositionProvider(widget.recipeId).notifier)
-              .goTo,
-          itemBuilder: (_, index) => CookingStepPage(
-            key: ValueKey(widget.stepIds[index]),
-            recipeId: widget.recipeId,
-            stepId: widget.stepIds[index],
+  Widget build(BuildContext context) => CookingPage(
+    recipeId: widget.recipeId,
+    title: CookingProgressBar(recipeId: widget.recipeId, pages: _pages),
+    body: Column(
+      children: [
+        Expanded(
+          child: PageView.builder(
+            controller: _pages,
+            itemCount: widget.stepIds.length,
+            onPageChanged: ref
+                .read(cookingPositionProvider(widget.recipeId).notifier)
+                .goTo,
+            itemBuilder: (_, index) => CookingStepPage(
+              key: ValueKey(widget.stepIds[index]),
+              recipeId: widget.recipeId,
+              stepId: widget.stepIds[index],
+            ),
           ),
         ),
-      ),
-      TimerTray(recipeId: widget.recipeId),
-      CookingNavBar(
-        recipeId: widget.recipeId,
-        stepCount: widget.stepIds.length,
-        onShowStep: _showStep,
-        onDone: _finish,
-      ),
-    ],
+        TimerTray(recipeId: widget.recipeId),
+        CookingNavBar(
+          recipeId: widget.recipeId,
+          stepCount: widget.stepIds.length,
+          onShowStep: _showStep,
+          onDone: _finish,
+        ),
+      ],
+    ),
   );
 }
 

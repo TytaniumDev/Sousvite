@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sousvite/features/cooking/application/cooking_steps.dart';
-import 'package:sousvite/features/cooking/presentation/cooking_header.dart';
+import 'package:sousvite/features/cooking/presentation/cooking_page.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_pager.dart';
 import 'package:sousvite/features/cooking/presentation/keep_screen_on.dart';
 import 'package:sousvite/features/cooking/presentation/timer_alert.dart';
@@ -32,13 +32,7 @@ class const CookingScreen({
         child: Stack(
           fit: .expand,
           children: [
-            PageScaffold(
-              leading: CloseCookingButton(recipeId: recipeId),
-              title: CookingHeader(recipeId: recipeId),
-              // The step count and Close stay in view while cooking.
-              hideOnScroll: false,
-              body: _CookingSteps(recipeId: recipeId),
-            ),
+            _CookingSteps(recipeId: recipeId),
             TimerAlert(recipeId: recipeId),
           ],
         ),
@@ -47,21 +41,31 @@ class const CookingScreen({
   );
 }
 
-/// Rebuilds only when steps are added, removed, or moved.
+/// The steps once there are some, with their progress in the app bar.
+/// Until then, a page with only Close: loading, the error, or a note that
+/// there are no steps. Rebuilds only when steps are added, removed, or
+/// moved.
 class const _CookingSteps({required final RecipeId recipeId})
     extends ConsumerWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AsyncValueView(
-    value: ref.watch(cookingStepsProvider(recipeId)),
-    data: (steps) => steps.isEmpty
-        ? EmptyState(
-            icon: Symbols.format_list_numbered_rounded,
-            title: context.l10n.cooking_noStepsTitle,
-            message: context.l10n.cooking_noStepsMessage,
-          )
-        : CookingPager(
-            recipeId: recipeId,
-            stepIds: [for (final step in steps) step.stepId],
-          ),
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final steps = ref.watch(cookingStepsProvider(recipeId));
+    final stepIds = [
+      for (final step in steps.value ?? const <CookingStep>[]) step.stepId,
+    ];
+    if (stepIds.isNotEmpty) {
+      return CookingPager(recipeId: recipeId, stepIds: stepIds);
+    }
+    return CookingPage(
+      recipeId: recipeId,
+      body: AsyncValueView(
+        value: steps,
+        data: (_) => EmptyState(
+          icon: Symbols.format_list_numbered_rounded,
+          title: context.l10n.cooking_noStepsTitle,
+          message: context.l10n.cooking_noStepsMessage,
+        ),
+      ),
+    );
+  }
 }

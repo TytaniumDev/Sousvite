@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sousvite/app/providers/repositories.dart';
 import 'package:sousvite/features/cooking/application/screen_awake.dart';
 import 'package:sousvite/features/cooking/application/timer_alarm.dart';
-import 'package:sousvite/features/cooking/presentation/cooking_header.dart';
+import 'package:sousvite/features/cooking/presentation/cooking_page.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_screen.dart';
 import 'package:sousvite/features/cooking/presentation/cooking_step_page.dart';
 import 'package:sousvite/features/cooking/presentation/step_pills.dart';
@@ -104,7 +104,7 @@ void main() {
   testWidgets('shows one step in the cooking theme, screen on', (tester) async {
     await pumpCooking(tester);
 
-    expect(find.text('Step 1 of 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Step 1 of 2'), findsOneWidget);
     expect(find.textContaining('Whisk', findRichText: true), findsOneWidget);
     expect(find.text('Bake for 20 minutes.'), findsNothing);
     final theme = Theme.of(tester.element(find.byType(CookingStepText)));
@@ -220,14 +220,14 @@ void main() {
 
     await tester.tap(find.text('Next'));
     await tester.pumpAndSettle();
-    expect(find.text('Bake · Step 2 of 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bake · Step 2 of 2'), findsOneWidget);
     expect(find.text('Bake for 20 minutes.'), findsOneWidget);
     expect(find.text('Done'), findsOneWidget);
     expect(builds.of<CookingScreen>(), 0);
 
     await tester.tap(find.text('Back'));
     await tester.pumpAndSettle();
-    expect(find.text('Step 1 of 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Step 1 of 2'), findsOneWidget);
 
     await tester.fling(
       find.byType(CookingStepPage),
@@ -235,7 +235,7 @@ void main() {
       1000,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Bake · Step 2 of 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bake · Step 2 of 2'), findsOneWidget);
   });
 
   testWidgets('checks off this step’s ingredients, one row at a time', (
@@ -381,6 +381,21 @@ void main() {
     expect(size.height, greaterThanOrEqualTo(48));
   });
 
+  testWidgets('the step pills fill the app bar after Close', (tester) async {
+    await pumpCooking(tester);
+
+    final pills = find.descendant(
+      of: find.byType(AppBar),
+      matching: find.byType(StepPills),
+    );
+    expect(pills, findsOneWidget);
+    final close = tester.getRect(find.byType(CloseCookingButton));
+    final bar = tester.getRect(find.byType(AppBar));
+    final rect = tester.getRect(pills);
+    expect(rect.left, greaterThan(close.right));
+    expect(rect.width, greaterThan(bar.width * 0.8));
+  });
+
   testWidgets('the step pills follow a swipe', (tester) async {
     await pumpCooking(tester);
     expect(find.byType(StepPills), findsOneWidget);
@@ -395,14 +410,15 @@ void main() {
     expect(find.byType(StepPills), findsOneWidget);
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(find.text('Bake · Step 2 of 2'), findsOneWidget);
+    expect(find.bySemanticsLabel('Bake · Step 2 of 2'), findsOneWidget);
   });
 
   testWidgets('says when there are no steps', (tester) async {
     recipes = FakeRecipeRepository()..seed(recipe: RecipeFixtures.recipe());
     await pumpCooking(tester);
     expect(find.text('No steps yet'), findsOneWidget);
-    expect(find.byType(CookingHeader), findsOneWidget);
+    expect(find.byType(CloseCookingButton), findsOneWidget);
+    expect(find.byType(StepPills), findsNothing);
   });
 
   testWidgets('lists the ingredients above the step on a phone', (
@@ -519,7 +535,7 @@ void main() {
 
       unawaited(router.push('/recipes/r1/cook'));
       await tester.pumpAndSettle();
-      expect(find.text('Bake · Step 2 of 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Bake · Step 2 of 2'), findsOneWidget);
     });
 
     testWidgets('done starts over next time', (tester) async {
@@ -537,7 +553,7 @@ void main() {
 
       unawaited(router.push('/recipes/r1/cook'));
       await tester.pumpAndSettle();
-      expect(find.text('Step 1 of 2'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 1 of 2'), findsOneWidget);
     });
 
     testWidgets('closing without history goes to the recipe', (tester) async {
