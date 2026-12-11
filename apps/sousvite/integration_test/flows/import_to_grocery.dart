@@ -55,13 +55,13 @@ Future<void> importEditCookShop(WidgetTester tester) async {
   // Cook it step by step, with the amounts in each step.
   await scrollTo(tester, find.text('Start cooking'), up: true);
   await tapOn(tester, find.text('Start cooking'));
-  expect(find.text('Step 1 of 2'), findsOneWidget);
+  expect(find.bySemanticsLabel('Step 1 of 2'), findsOneWidget);
   expect(
     _text(RegExp(r'Soften 1\s+onion in 1\s+Tbsp\s+olive oil')),
     findsOneWidget,
   );
   await tapOn(tester, find.text('Next'));
-  expect(find.text('Step 2 of 2'), findsOneWidget);
+  expect(find.bySemanticsLabel('Step 2 of 2'), findsOneWidget);
   expect(_text('and simmer.'), findsOneWidget);
   await tapOn(tester, find.text('Done'));
 

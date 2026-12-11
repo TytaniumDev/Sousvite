@@ -191,7 +191,7 @@ Defined in an `AppTypography` theme extension. All of them use Plus Jakarta Sans
 | `cookingAmount` | same as `cookingStep` | 700 | tabular | Amounts inside cooking steps |
 | `cookingIngredient` | 14 / 20 | 400 | | Names in the ingredients-for-this-step checklist, small so it leaves room for the step *(Tyler, 2026-12-09)* |
 | `cookingIngredientAmount` | 15 / 20 | 600 | tabular | Amounts in that checklist |
-| `cookingSection` | 18 / 24 | 600 | | Section name and step count ("Prep · Step 2 of 5") |
+| `cookingSection` | 18 / 24 | 600 | | Cooking mode headings ("Ingredients for this step") and the timer alert's step |
 | `cookingTimer` | 40 / 48 | 600 | tabular | Timer countdowns |
 | `cookingTimerLabel` | 20 / 28 | 600 | | The words on a timer button ("Start a timer for 8 minutes", "Time's up") |
 
@@ -446,7 +446,7 @@ Cooking mode is the signature feature, so it gets its own rules.
 - **Theme:** the current light or dark theme, switched to its high-contrast scheme (`cooking-light` or `cooking-dark`). Every text pair is at least 7:1. *(Decided)*
 - **Screen stays awake** while cooking mode is open (`wakelock_plus`), and is released when it closes.
 - **One step at a time,** in `cookingStep` style with amounts in `cookingAmount`.
-- **Where you are:** a header shows the section and progress ("Prep · Step 2 of 5") in `cookingSection`, and under it a row of pills, one per step *(Tyler, 2026-12-09)*. Done steps are filled `primary`, the current step's pill is filled and three times as wide and a little taller, and the rest wait in `surface-container-highest`. The pills follow the pager as you swipe: the step you're heading to fills in from its start and grows with your finger while the one you're leaving shrinks, and they settle with the pager's spring. The step count pops in with a `spatialDefault` spring when the step changes (no motion when motion is reduced).
+- **Where you are:** a row of pills, one per step, is the app bar's title, filling the width between Close and the page actions; there is no text title *(Tyler, 2026-12-09; moved into the app bar 2026-12-11)*. Screen readers hear the section and progress ("Prep · Step 2 of 5"). Done steps are filled `primary`, the current step's pill is filled and three times as wide and a little taller, and the rest wait in `surface-container-highest`. The pills follow the pager as you swipe: the step you're heading to fills in from its start and grows with your finger while the one you're leaving shrinks, and they settle with the pager's spring.
 - **Ingredients for this step:** a compact checklist (`CompactDensity`) of just this step's ingredients, with checkboxes, so you know what to get ready. It starts collapsed to its heading and a count ("3 ingredients") with a chevron, and opens when tapped, so the step gets the screen; its rows use the small `cookingIngredient` and `cookingIngredientAmount` styles *(Tyler, 2026-12-09)*. With one pane it sits above the step; with room for two panes (§6.3), it's the side pane: step on the left, ingredients on the right.
 - **Measuring guides:** an ingredient row whose amount takes a different tool, or more than one, shows a `MeasuringGuide` under its name: "Use ½ Tbsp" for 1 ½ tsp. An amount that is exactly one of your tools, a range, or a mass gets none.
 - **Navigation for messy hands:** swipe left or right anywhere, plus large **Back** and **Next** buttons at the bottom, at least 64 dp tall and spanning the width, inside the thumb zone. No small targets, and no invisible tap zones that can be hit by accident. The last step's Next becomes **Done**.
@@ -511,7 +511,7 @@ Cooking text has fixed large sizes (§5.3), larger on medium and expanded screen
 - **Every page is a `PageScaffold`.** Its app bar slides away as the page scrolls down and snaps back the moment you scroll up a little, so its actions are always close. A page that doesn't scroll keeps its app bar. The `page_scaffolds` lint flags any other `AppBar` or `SliverAppBar` in `lib/`.
 - **Send feedback is on every page.** The app puts a feedback button at the end of every app bar through `PageActions`. Tapping it screenshots the page and opens the feedback form with the screenshot and the page's location attached. When the page is about one recipe (its route has a `recipeId` parameter, such as the recipe page, cooking mode, or the editor), the whole recipe as saved goes with the report too, and the form says so under the screenshot. The form itself leaves the button out. Settings also has a Send feedback row.
 - With two panes (§6.3), only the main pane slides the app bar; the side pane scrolls on its own.
-- Cooking mode keeps its app bar pinned (`hideOnScroll: false`): the step count and Close stay in view while you cook.
+- Cooking mode keeps its app bar pinned (`hideOnScroll: false`): the step pills and Close stay in view while you cook.
 
 ## 11. Content and voice
 
