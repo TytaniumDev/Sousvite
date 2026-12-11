@@ -272,6 +272,76 @@ final class ScopeRecipeIdsFamily extends $Family
   String toString() => r'scopeRecipeIdsProvider';
 }
 
+/// The recipes in no folder, newest first. Null while loading.
+///
+/// Notifies only when that list changes, so the library's main page, which
+/// shows them as tiles of their own, doesn't rebuild for other recipes.
+
+@ProviderFor(UnsortedRecipeIds)
+final unsortedRecipeIdsProvider = UnsortedRecipeIdsProvider._();
+
+/// The recipes in no folder, newest first. Null while loading.
+///
+/// Notifies only when that list changes, so the library's main page, which
+/// shows them as tiles of their own, doesn't rebuild for other recipes.
+final class UnsortedRecipeIdsProvider
+    extends $NotifierProvider<UnsortedRecipeIds, List<RecipeId>?> {
+  /// The recipes in no folder, newest first. Null while loading.
+  ///
+  /// Notifies only when that list changes, so the library's main page, which
+  /// shows them as tiles of their own, doesn't rebuild for other recipes.
+  UnsortedRecipeIdsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'unsortedRecipeIdsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$unsortedRecipeIdsHash();
+
+  @$internal
+  @override
+  UnsortedRecipeIds create() => UnsortedRecipeIds();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<RecipeId>? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<RecipeId>?>(value),
+    );
+  }
+}
+
+String _$unsortedRecipeIdsHash() => r'3d86ee667a66c51b404377e75fef229525c9031b';
+
+/// The recipes in no folder, newest first. Null while loading.
+///
+/// Notifies only when that list changes, so the library's main page, which
+/// shows them as tiles of their own, doesn't rebuild for other recipes.
+
+abstract class _$UnsortedRecipeIds extends $Notifier<List<RecipeId>?> {
+  List<RecipeId>? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<List<RecipeId>?, List<RecipeId>?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<RecipeId>?, List<RecipeId>?>,
+              List<RecipeId>?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// The ids of recipes matching [query] by title, ingredient, or folder.
 
 @ProviderFor(recipeSearch)

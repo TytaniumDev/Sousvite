@@ -21,8 +21,8 @@ Future<void> jointShareEdits(WidgetTester tester) async {
   await pumpDevice(tester, phone);
 
   // Alice makes an invite link on the share screen. The recipe is in no
-  // folder yet, so it waits under Unsorted.
-  await tapOn(tester, find.text('Unsorted'));
+  // folder yet, so it has a tile of its own on the library.
+  await pumpUntilFound(tester, find.text('Shared soup'));
   await tapOn(tester, find.text('Shared soup'));
   await tapInAppBar(tester, find.byTooltip('More options'));
   await tapOn(tester, find.text('Share'));

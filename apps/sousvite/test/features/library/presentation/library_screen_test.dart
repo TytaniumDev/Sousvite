@@ -1,4 +1,5 @@
 import 'package:domain/domain.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,10 @@ import 'package:sousvite/features/library/presentation/folder_screen.dart';
 import 'package:sousvite/features/library/presentation/folder_tile.dart';
 import 'package:sousvite/features/library/presentation/library_recipe_card.dart';
 import 'package:sousvite/features/library/presentation/library_screen.dart';
+import 'package:sousvite/features/library/presentation/tile_flight.dart';
+import 'package:sousvite/features/library/presentation/unsorted_recipe_tile.dart';
+import 'package:sousvite/features/library/presentation/wiggle.dart';
+import 'package:sousvite/features/recipe/recipe.dart';
 import 'package:sousvite/shared/photos/photos.dart';
 import 'package:sousvite/shared/photos/stored_photo_image.dart';
 
@@ -68,19 +73,19 @@ void main() {
       tester.widgetList<FolderTile>(find.byType(FolderTile));
 
   group(LibraryScreen, () {
-    testWidgets('shows only folders: unsorted, each folder, then new', (
+    testWidgets('shows recipes in no folder, each folder, then new', (
       tester,
     ) async {
       await pumpLibrary(tester);
 
       expect(tiles(tester).map((tile) => tile.title), [
-        'Unsorted',
+        'Tomato soup',
         'Breakfast',
         'New folder',
       ]);
       expect(find.byType(LibraryRecipeCard), findsNothing);
       final breakfastTile = tiles(tester).elementAt(1);
-      expect(breakfastTile.countLabel, '1 recipe');
+      expect(breakfastTile.subtitle, '1 recipe');
       expect(
         breakfastTile.images.single,
         isA<ResizeImage>().having(
@@ -89,12 +94,12 @@ void main() {
           StoredPhotoImage(photos, 'oats-photo'),
         ),
       );
-      final unsortedTile = tiles(tester).first;
-      expect(unsortedTile.countLabel, '1 recipe');
-      expect(unsortedTile.images, isEmpty);
+      final soupTile = tiles(tester).first;
+      expect(soupTile.subtitle, 'No folder');
+      expect(soupTile.images, isEmpty);
     });
 
-    testWidgets('leaves out the unsorted tile once every recipe is filed', (
+    testWidgets('shows only folders once every recipe is filed', (
       tester,
     ) async {
       await folders.addRecipeToFolder(breakfast, const RecipeId('soup'));
@@ -104,7 +109,7 @@ void main() {
         'Breakfast',
         'New folder',
       ]);
-      expect(tiles(tester).first.countLabel, '2 recipes');
+      expect(tiles(tester).first.subtitle, '2 recipes');
     });
 
     testWidgets('renaming a folder rebuilds only its tile', (tester) async {
@@ -126,7 +131,7 @@ void main() {
         builds.ofKey(const ValueKey<LibraryScope>(FolderRecipes(breakfast))),
         1,
       );
-      expect(builds.ofKey(const ValueKey<LibraryScope>(UnsortedRecipes())), 0);
+      expect(builds.ofKey(const ValueKey(RecipeId('soup'))), 0);
       expect(builds.of<FolderGrid>(), 0);
     });
 
@@ -187,12 +192,19 @@ void main() {
       expect(firstPhoto.left, tester.getRect(find.byType(SearchBar)).left);
     });
 
-    testWidgets('a tile opens its folder, and unsorted opens its own page', (
+    testWidgets('a folder tile opens its folder, a recipe tile its recipe', (
       tester,
     ) async {
       final router = GoRouter(
         initialLocation: LibraryRoutes.path,
-        routes: LibraryRoutes.routes,
+        routes: [
+          ...LibraryRoutes.routes,
+          GoRoute(
+            path: RecipeRoutes.path,
+            builder: (_, state) =>
+                Text('Recipe ${state.pathParameters['recipeId']}'),
+          ),
+        ],
       );
       addTearDown(router.dispose);
       await tester.pumpRouterApp(router, overrides: overrides());
@@ -206,10 +218,9 @@ void main() {
 
       router.pop();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Unsorted'));
+      await tester.tap(find.text('Tomato soup'));
       await tester.pumpAndSettle();
-      expect(find.text('Tomato soup'), findsOneWidget);
-      expect(find.text('Oat pancakes'), findsNothing);
+      expect(find.text('Recipe soup'), findsOneWidget);
     });
 
     testWidgets('creates a folder from the new folder tile', (tester) async {
@@ -234,6 +245,163 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(folders.allFolders, hasLength(1));
+    });
+  });
+
+  group('arranging', () {
+    /// Lets flights land and springs settle while tiles keep wiggling,
+    /// which pumpAndSettle would wait on forever.
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    /// Presses and holds the soup's tile until it lifts.
+    Future<TestGesture> pickUpSoup(WidgetTester tester) async {
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('Tomato soup')),
+      );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await tester.pump();
+      return gesture;
+    }
+
+    Future<void> dragSoupTo(WidgetTester tester, Finder target) async {
+      final gesture = await pickUpSoup(tester);
+      // Two moves: the first leaves the tile, the second enters the target.
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump();
+      await gesture.moveTo(tester.getCenter(target));
+      await tester.pump();
+      await gesture.up();
+      await settle(tester);
+    }
+
+    bool soupHidden(WidgetTester tester) => !tester
+        .widget<Visibility>(
+          find.ancestor(
+            of: find.byType(Wiggle).first,
+            matching: find.byType(Visibility),
+          ),
+        )
+        .visible;
+
+    testWidgets('holding a recipe lifts it and starts arranging', (
+      tester,
+    ) async {
+      await pumpLibrary(tester);
+      expect(find.text('Done'), findsNothing);
+
+      final gesture = await pickUpSoup(tester);
+
+      expect(find.text('Done'), findsOneWidget);
+      expect(find.byType(LiftIn), findsOneWidget);
+      expect(soupHidden(tester), isTrue);
+      await gesture.up();
+      await settle(tester);
+    });
+
+    testWidgets('dropping a recipe on a folder files it there', (tester) async {
+      await pumpLibrary(tester);
+
+      await dragSoupTo(tester, find.text('Breakfast'));
+      await tester.pumpAndSettle();
+
+      expect(folders.recipeIdsIn(breakfast), contains(const RecipeId('soup')));
+      expect(find.byType(UnsortedRecipeTile), findsNothing);
+      expect(tiles(tester).first.subtitle, '2 recipes');
+      // Nothing is left to file, so arranging stops.
+      expect(find.text('Done'), findsNothing);
+    });
+
+    testWidgets('dropping a recipe elsewhere flies it back', (tester) async {
+      await pumpLibrary(tester);
+
+      await dragSoupTo(tester, find.byType(SearchBar));
+
+      expect(folders.recipeIdsIn(breakfast), isNot(contains('soup')));
+      expect(soupHidden(tester), isFalse);
+      expect(find.text('Done'), findsOneWidget);
+
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Done'), findsNothing);
+    });
+
+    testWidgets('dropping a recipe on New folder files it in a new one', (
+      tester,
+    ) async {
+      await pumpLibrary(tester);
+
+      await dragSoupTo(tester, find.text('New folder'));
+      await tester.enterText(find.byType(TextField).last, 'Soups');
+      await tester.tap(find.text('Create'));
+      await tester.pumpAndSettle();
+
+      final soups = folders.allFolders.singleWhere((f) => f.name == 'Soups');
+      expect(folders.recipeIdsIn(soups.id), [const RecipeId('soup')]);
+      expect(find.byType(UnsortedRecipeTile), findsNothing);
+    });
+
+    testWidgets('cancelling the new folder puts the recipe back', (
+      tester,
+    ) async {
+      await pumpLibrary(tester);
+
+      await dragSoupTo(tester, find.text('New folder'));
+      await tester.tap(find.text('Cancel'));
+      await settle(tester);
+
+      expect(folders.allFolders, hasLength(1));
+      expect(find.byType(UnsortedRecipeTile), findsOneWidget);
+      expect(soupHidden(tester), isFalse);
+    });
+
+    testWidgets('while arranging, a tap or Back stops it instead', (
+      tester,
+    ) async {
+      await pumpLibrary(tester);
+
+      Future<void> startArranging() async {
+        final gesture = await pickUpSoup(tester);
+        await gesture.up();
+        await settle(tester);
+        expect(find.text('Done'), findsOneWidget);
+      }
+
+      for (final tile in ['Breakfast', 'New folder', 'Tomato soup']) {
+        await startArranging();
+        await tester.tap(find.text(tile));
+        await settle(tester);
+        expect(find.text('Done'), findsNothing, reason: tile);
+        expect(find.byType(FolderScreen), findsNothing);
+        expect(find.byType(AlertDialog), findsNothing);
+      }
+
+      await startArranging();
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+      expect(find.text('Done'), findsNothing);
+    });
+
+    testWidgets('a screen reader moves a recipe with the folders sheet', (
+      tester,
+    ) async {
+      await pumpLibrary(tester);
+
+      final semantics = tester.widget<Semantics>(
+        find
+            .ancestor(
+              of: find.byType(LongPressDraggable<DraggedRecipe>),
+              matching: find.byType(Semantics),
+            )
+            .first,
+      );
+      semantics.properties.customSemanticsActions!.values.single();
+      await tester.pumpAndSettle();
+
+      expect(find.text('Folders'), findsOneWidget);
     });
   });
 }

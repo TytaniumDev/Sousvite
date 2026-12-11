@@ -334,6 +334,24 @@ abstract class AppLocalizations {
   /// **'Unsorted'**
   String get library_unsorted;
 
+  /// Under a recipe's tile on the library's main page when the recipe is in no folder yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No folder'**
+  String get library_noFolder;
+
+  /// Screen reader action on a recipe in no folder, opening the sheet that puts it in folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to a folder'**
+  String get library_moveToFolder;
+
+  /// App bar button that stops arranging the library's main page, after dragging recipes into folders.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get library_doneArranging;
+
   /// Title of the sheet that picks a folder for a new recipe, from the library's main page.
   ///
   /// In en, this message translates to:

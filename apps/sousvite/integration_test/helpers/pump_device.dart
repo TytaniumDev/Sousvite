@@ -38,6 +38,21 @@ void _useScreenSize(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+/// Pumps until [finder] finds something, such as a recipe the database is
+/// still reading, for at most [timeout].
+Future<void> pumpUntilFound(
+  WidgetTester tester,
+  Finder finder, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  const step = Duration(milliseconds: 100);
+  for (var waited = Duration.zero; waited < timeout; waited += step) {
+    if (finder.evaluate().isNotEmpty) return;
+    await tester.pump(step);
+  }
+  expect(finder, findsWidgets);
+}
+
 /// Taps the widget [finder] finds, after scrolling it into view, and waits
 /// for the screen to settle.
 Future<void> tapOn(WidgetTester tester, Finder finder) async {
