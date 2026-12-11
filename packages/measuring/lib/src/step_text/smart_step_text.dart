@@ -5,16 +5,21 @@ import 'package:measuring/src/step_text/step_part.dart';
 /// at its first mention in the recipe, so later steps that say "the
 /// onion" again stay as written (ENGINEERING.md §13).
 ///
+/// A short form that fits two lines is read with the whole recipe in view:
+/// "cream the butter and sugar" means the white sugar when the powdered
+/// sugar is first named in full in a later step.
+///
 /// See [smartStepText] for how mentions are found.
 List<List<StepPart>> smartSteps(
   List<String> steps,
   List<IngredientLine> lines, {
   Quantity scale = Quantity.one,
 }) {
+  final phrases = _phraseIndex(lines);
+  final scans = [for (final step in steps) _scan(step, phrases)];
+  _resolveShortForms(scans);
   final mentioned = <IngredientLineId>{};
-  return [
-    for (final step in steps) _smartStepText(step, lines, scale, mentioned),
-  ];
+  return [for (final scan in scans) _parts(scan, scale, mentioned)];
 }
 
 /// Finds the ingredients mentioned in [step] and places each one's amount,
@@ -23,10 +28,12 @@ List<List<StepPart>> smartSteps(
 ///
 /// A mention is the line's name, the end of its name ("oats" for "rolled
 /// oats"), or one of its alternatives ("butter" for "butter or ghee"),
-/// with singular and plural treated alike. Longer matches win, and a short
+/// with singular and plural treated alike. Longer matches win. A short
 /// form that fits two lines ("pepper" for "black pepper" and "red bell
-/// pepper") is left alone. A leading "the" or "your" is replaced along
-/// with the mention.
+/// pepper") means the one line left once the others are set aside for
+/// being named in full only after it ("Add the pepper, then the bell
+/// pepper"); otherwise it is left alone. A leading "the" or "your" is
+/// replaced along with the mention.
 ///
 /// Only the first mention of each line gets its amount. A mention that
 /// already has an amount ("2 cups flour"), is part of an amount ("half
@@ -37,7 +44,7 @@ List<StepPart> smartStepText(
   String step,
   List<IngredientLine> lines, {
   Quantity scale = Quantity.one,
-}) => _smartStepText(step, lines, scale, {});
+}) => smartSteps([step], lines, scale: scale).single;
 
 /// Words before a mention that mean it is only part of the line's amount,
 /// or that the step already gives the amount.
@@ -183,62 +190,109 @@ final class _Word(final String text, final int start, final int end) {
 /// name.
 final class _Phrase(final IngredientLine line, final bool isWholeName);
 
+/// Words of a step that mention an ingredient. [lines] holds one line, or
+/// every line that a short form fits until [_resolveShortForms] picks one.
 final class _Match(
-  final IngredientLine line,
+  var List<IngredientLine> lines,
   final int firstWord,
   final int wordCount,
 );
 
-List<StepPart> _smartStepText(
-  String step,
-  List<IngredientLine> lines,
-  Quantity scale,
-  Set<IngredientLineId> mentioned,
-) {
-  final phrases = _phraseIndex(lines);
+/// One step's words and the mentions found in them.
+final class _Scan(
+  final String step,
+  final List<_Word> words,
+  final List<_Match> matches,
+);
+
+/// [step]'s words and the mentions of [phrases] in them.
+_Scan _scan(String step, Map<String, List<IngredientLine>> phrases) {
   final words = [
     for (final match in _wordPattern.allMatches(step))
       _Word(match.group(0)!, match.start, match.end),
   ];
-  final matches = _matches(words, step, phrases);
+  return _Scan(step, words, _matches(words, step, phrases));
+}
 
+/// Picks the line each short form shared by several lines means: the
+/// lines first named in full only after it are set aside, and when one
+/// line is left, it is that one. Mentions still fitting several lines are
+/// left as written.
+void _resolveShortForms(List<_Scan> scans) {
+  // Where each line is first named in a way only it fits, as (step, word).
+  final firstNamed = <IngredientLineId, (int, int)>{};
+  for (final (stepIndex, scan) in scans.indexed) {
+    for (final match in scan.matches) {
+      if (match.lines case [final line]) {
+        firstNamed.putIfAbsent(line.id, () => (stepIndex, match.firstWord));
+      }
+    }
+  }
+  bool namedAfter(IngredientLine line, int stepIndex, int word) =>
+      switch (firstNamed[line.id]) {
+        null => false,
+        (final namedStep, final namedWord) =>
+          namedStep > stepIndex || (namedStep == stepIndex && namedWord > word),
+      };
+
+  for (final (stepIndex, scan) in scans.indexed) {
+    for (final match in scan.matches.where((m) => m.lines.length > 1)) {
+      final left = match.lines
+          .where((line) => !namedAfter(line, stepIndex, match.firstWord))
+          .toList();
+      if (left.length == 1) match.lines = left;
+    }
+  }
+}
+
+/// [scan] as words and mentions, with amounts placed at the mentions of
+/// lines not yet in [mentioned].
+List<StepPart> _parts(
+  _Scan scan,
+  Quantity scale,
+  Set<IngredientLineId> mentioned,
+) {
+  final _Scan(:step, :words) = scan;
   final parts = <StepPart>[];
   var cursor = 0;
-  for (final match in matches) {
-    final line = match.line;
-    if (!mentioned.add(line.id)) continue;
-    if (_isPartOrMadeFrom(words, match, step)) continue;
+  for (final match in scan.matches) {
+    if (match.lines case [final line]) {
+      if (!mentioned.add(line.id)) continue;
+      if (_isPartOrMadeFrom(words, match, step)) continue;
 
-    final first = words[match.firstWord];
-    final last = words[match.firstWord + match.wordCount - 1];
-    final article = match.firstWord > 0 ? words[match.firstWord - 1] : null;
-    final start =
-        article != null &&
-            _articles.contains(article.text.toLowerCase()) &&
-            _innerGap.hasMatch(step.substring(article.end, first.start))
-        ? article.start
-        : first.start;
+      final first = words[match.firstWord];
+      final last = words[match.firstWord + match.wordCount - 1];
+      final article = match.firstWord > 0 ? words[match.firstWord - 1] : null;
+      final start =
+          article != null &&
+              _articles.contains(article.text.toLowerCase()) &&
+              _innerGap.hasMatch(step.substring(article.end, first.start))
+          ? article.start
+          : first.start;
 
-    if (start > cursor) parts.add(StepWords(step.substring(cursor, start)));
-    parts.add(
-      StepMention(
-        lineId: line.id,
-        original: step.substring(start, last.end),
-        amount: Amount(line.quantity! * scale, line.unit),
-        amountMax: line.quantityMax == null ? null : line.quantityMax! * scale,
-        countWord: line.countWord,
-        name: _displayName(line.name!.trim(), first.text),
-      ),
-    );
-    cursor = last.end;
+      if (start > cursor) parts.add(StepWords(step.substring(cursor, start)));
+      parts.add(
+        StepMention(
+          lineId: line.id,
+          original: step.substring(start, last.end),
+          amount: Amount(line.quantity! * scale, line.unit),
+          amountMax: line.quantityMax == null
+              ? null
+              : line.quantityMax! * scale,
+          countWord: line.countWord,
+          name: _displayName(line.name!.trim(), first.text),
+        ),
+      );
+      cursor = last.end;
+    }
   }
   if (cursor < step.length) parts.add(StepWords(step.substring(cursor)));
   return parts;
 }
 
-/// Every phrase that mentions a line, keyed by its stems. A short form
-/// shared by two lines is dropped unless it is one line's whole name.
-Map<String, IngredientLine> _phraseIndex(List<IngredientLine> lines) {
+/// Every phrase that mentions a line, keyed by its stems, with the lines it
+/// fits: the only one, the one whose whole name it is, or else all of them.
+Map<String, List<IngredientLine>> _phraseIndex(List<IngredientLine> lines) {
   final byKey = <String, List<_Phrase>>{};
   for (final line in lines) {
     final name = line.name?.trim() ?? '';
@@ -252,16 +306,17 @@ Map<String, IngredientLine> _phraseIndex(List<IngredientLine> lines) {
   }
   return {
     for (final MapEntry(:key, value: phrases) in byKey.entries)
-      key: ?_owner(phrases),
+      key: _owners(phrases),
   };
 }
 
-/// The line a phrase belongs to: the only one, or the one whose whole name
-/// it is.
-IngredientLine? _owner(List<_Phrase> phrases) {
-  if (phrases.length == 1) return phrases.single.line;
+/// The lines a phrase fits: the one whose whole name it is, when only one
+/// line's whole name it is, or else every line that has it.
+List<IngredientLine> _owners(List<_Phrase> phrases) {
   final whole = phrases.where((phrase) => phrase.isWholeName).toList();
-  return whole.length == 1 ? whole.single.line : null;
+  return whole.length == 1
+      ? [whole.single.line]
+      : [for (final phrase in phrases) phrase.line];
 }
 
 /// The phrases that mention [name], as stem keys, each with whether it is
@@ -305,7 +360,7 @@ Iterable<(String, bool)> _phrasesOf(String name) sync* {
 List<_Match> _matches(
   List<_Word> words,
   String step,
-  Map<String, IngredientLine> phrases,
+  Map<String, List<IngredientLine>> phrases,
 ) {
   final longest = phrases.keys.fold(
     0,
@@ -321,8 +376,8 @@ List<_Match> _matches(
         break;
       }
       stems.add(words[index].stem);
-      final line = phrases[stems.join(' ')];
-      if (line != null) found.add(_Match(line, first, count));
+      final lines = phrases[stems.join(' ')];
+      if (lines != null) found.add(_Match(lines, first, count));
     }
   }
   found.sort((a, b) {
