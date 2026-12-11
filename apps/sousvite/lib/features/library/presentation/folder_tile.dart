@@ -3,7 +3,8 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A folder in the library's grid: a square collage of up to four recipe
-/// photos, the folder name, and how many recipes it holds.
+/// photos, the folder name, and how many recipes it holds. A recipe in no
+/// folder uses it too, with its one photo.
 ///
 /// The tile pads its content by [inset] inside its ink, so the highlight
 /// on hover, focus, and press sits around the photo and text like a card.
@@ -23,9 +24,9 @@ class const FolderTile({
   /// Called when the tile is tapped.
   required final VoidCallback onTap,
 
-  /// How many recipes the folder holds, already worded: "12 recipes".
-  /// Null hides it.
-  final String? countLabel,
+  /// The line under the name, already worded, such as how many recipes
+  /// the folder holds: "12 recipes". Null hides it.
+  final String? subtitle,
 
   /// Shown when there are no [images].
   final IconData placeholderIcon = Symbols.folder_rounded,
@@ -42,7 +43,7 @@ class const FolderTile({
 
   @override
   Widget build(BuildContext context) {
-    final countLabel = this.countLabel;
+    final subtitle = this.subtitle;
     return MergeSemantics(
       child: Semantics(
         button: true,
@@ -69,9 +70,9 @@ class const FolderTile({
                 maxLines: 2,
                 overflow: .ellipsis,
               ),
-              if (countLabel != null)
+              if (subtitle != null)
                 Text(
-                  countLabel,
+                  subtitle,
                   style: context.textStyles.bodySmall?.copyWith(
                     color: context.colors.onSurfaceVariant,
                   ),

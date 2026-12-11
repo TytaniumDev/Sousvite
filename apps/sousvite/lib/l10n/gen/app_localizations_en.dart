@@ -187,6 +187,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get library_unsorted => 'Unsorted';
 
   @override
+  String get library_noFolder => 'No folder';
+
+  @override
+  String get library_moveToFolder => 'Move to a folder';
+
+  @override
+  String get library_doneArranging => 'Done';
+
+  @override
   String get library_pickFolderTitle => 'Add to which folder?';
 
   @override

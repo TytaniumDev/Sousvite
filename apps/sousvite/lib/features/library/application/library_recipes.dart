@@ -47,6 +47,22 @@ AsyncValue<List<RecipeId>> scopeRecipeIds(Ref ref, LibraryScope scope) {
   };
 }
 
+/// The recipes in no folder, newest first. Null while loading.
+///
+/// Notifies only when that list changes, so the library's main page, which
+/// shows them as tiles of their own, doesn't rebuild for other recipes.
+@riverpod
+class UnsortedRecipeIds() extends _$UnsortedRecipeIds {
+  @override
+  List<RecipeId>? build() => ref.watch(
+    scopeRecipeIdsProvider(const UnsortedRecipes()).select((ids) => ids.value),
+  );
+
+  @override
+  bool updateShouldNotify(List<RecipeId>? previous, List<RecipeId>? next) =>
+      !const ListEquality<RecipeId>().equals(previous, next);
+}
+
 /// The ids of recipes matching [query] by title, ingredient, or folder.
 @riverpod
 Stream<List<RecipeId>> recipeSearch(Ref ref, String query) =>

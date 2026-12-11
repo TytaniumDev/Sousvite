@@ -14,7 +14,7 @@ void main() {
   Future<void> pumpTile(
     WidgetTester tester, {
     List<ImageProvider> images = const [],
-    String? countLabel,
+    String? subtitle,
     VoidCallback? onTap,
   }) => tester.pumpApp(
     Scaffold(
@@ -23,7 +23,7 @@ void main() {
           width: 160,
           child: FolderTile(
             title: 'Breakfast',
-            countLabel: countLabel,
+            subtitle: subtitle,
             images: images,
             onTap: onTap ?? () {},
           ),
@@ -37,7 +37,7 @@ void main() {
       tester,
     ) async {
       var taps = 0;
-      await pumpTile(tester, countLabel: '3 recipes', onTap: () => taps++);
+      await pumpTile(tester, subtitle: '3 recipes', onTap: () => taps++);
 
       expect(find.text('Breakfast'), findsOneWidget);
       expect(find.text('3 recipes'), findsOneWidget);
@@ -69,7 +69,7 @@ void main() {
     testWidgets('pads the photo and text inside its ink, like a card', (
       tester,
     ) async {
-      await pumpTile(tester, countLabel: '3 recipes');
+      await pumpTile(tester, subtitle: '3 recipes');
 
       final ink = tester.getRect(find.byType(InkWell));
       final photo = tester.getRect(find.byType(AspectRatio));
@@ -82,7 +82,7 @@ void main() {
     });
 
     testWidgets('reads as one button', (tester) async {
-      await pumpTile(tester, countLabel: '3 recipes');
+      await pumpTile(tester, subtitle: '3 recipes');
 
       expect(
         tester.getSemantics(find.byType(FolderTile)),
