@@ -196,7 +196,8 @@ void main() {
         );
       });
 
-      test('a short form only when one line has it', () {
+      test('a short form two lines share, for the line not named in full '
+          'after it', () {
         final black = _line(
           'black pepper',
           quantity: Quantity(1),
@@ -206,7 +207,7 @@ void main() {
 
         expect(
           _smart('Add the pepper, then the bell pepper.', [black, bell]),
-          'Add the pepper, then {1 red bell pepper}.',
+          'Add {1 teaspoon black pepper}, then {1 red bell pepper}.',
         );
       });
 
@@ -242,6 +243,44 @@ void main() {
     });
 
     group('leaves as written', () {
+      test('a short form that still fits two lines', () {
+        final black = _line(
+          'black pepper',
+          quantity: Quantity(1),
+          unit: .teaspoon,
+        );
+        final bell = _line('red bell pepper', quantity: Quantity(1));
+
+        expect(_smart('Add the pepper.', [black, bell]), 'Add the pepper.');
+        // "The pepper" may be the bell pepper again.
+        expect(
+          _smart('Add the bell pepper. Cook until the pepper is soft.', [
+            black,
+            bell,
+          ]),
+          'Add {1 red bell pepper}. Cook until the pepper is soft.',
+        );
+      });
+
+      test('a short form inside a longer one that fits two lines', () {
+        final sugar = _line('sugar', quantity: Quantity(1), unit: .cup);
+        final light = _line(
+          'light brown sugar',
+          quantity: Quantity(1, 4),
+          unit: .cup,
+        );
+        final dark = _line(
+          'dark brown sugar',
+          quantity: Quantity(1, 4),
+          unit: .cup,
+        );
+
+        expect(
+          _smart('Beat in the brown sugar.', [sugar, light, dark]),
+          'Beat in the brown sugar.',
+        );
+      });
+
       final cases = {
         'a mention with an amount': 'Add 1 cup flour.',
         'a mention with an amount and "of"': 'Add 1 cup of the flour.',
@@ -327,6 +366,38 @@ void main() {
       expect(steps.map(_render), [
         'Add {2 cup all-purpose flour}.',
         'Mix the flour and {3 garlic cloves}.',
+      ]);
+    });
+
+    test('reads a short form two lines share with later steps in view', () {
+      // Tyler's vegan sugar cookies: "sugar" in the dough is the white
+      // sugar, since the icing names the powdered sugar in full.
+      final butter = _line(
+        'vegan butter',
+        quantity: Quantity(3, 4),
+        unit: .cup,
+      );
+      final white = _line('white sugar', quantity: Quantity(3, 4), unit: .cup);
+      final powdered = _line(
+        'powdered sugar',
+        quantity: Quantity.one,
+        unit: .cup,
+      );
+
+      final steps = smartSteps(
+        [
+          'Cream the vegan butter and sugar together until fluffy.',
+          'Mix together the powdered sugar and milk.',
+        ],
+        [butter, white, powdered],
+      );
+
+      const dough =
+          'Cream {3/4 cup vegan butter} and {3/4 cup white sugar} together '
+          'until fluffy.';
+      expect(steps.map(_render), [
+        dough,
+        'Mix together {1 cup powdered sugar} and milk.',
       ]);
     });
 
