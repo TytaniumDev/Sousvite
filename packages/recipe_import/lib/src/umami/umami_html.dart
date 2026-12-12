@@ -15,6 +15,10 @@ import 'package:recipe_import/src/umami/umami_recipe.dart';
 /// `Ingredients` and `Directions` lists and `Notes` paragraphs, each under
 /// an `<h2>`. A list item whose words are all bold or underlined is a
 /// section heading. Umami's "Active Time" becomes the prep time.
+///
+/// Umami's export has no source link, so the source is a `Source` detail
+/// (which [writeUmamiHtml] writes), else the first ingredient or note that
+/// is nothing but a web link, which comes out of that list.
 UmamiRecipe? readUmamiHtml(
   String page, {
   required String Function() newId,
@@ -47,10 +51,21 @@ UmamiRecipe? readUmamiHtml(
     }
   }
 
+  final ingredients = [...?lists['Ingredients']];
+  var source = details['Source'];
+  if (source == null) {
+    final index = ingredients.indexWhere((item) => _isBareLink(item.text));
+    if (index >= 0) source = ingredients.removeAt(index).text;
+  }
+  if (source == null) {
+    final index = notes.indexWhere(_isBareLink);
+    if (index >= 0) source = notes.removeAt(index);
+  }
+
   return (
     snapshot: buildSnapshot(
       title: title,
-      ingredients: lists['Ingredients'] ?? const [],
+      ingredients: ingredients,
       steps: [
         for (final (:section, :text)
             in lists['Directions'] ?? const <SectionedText>[])
@@ -62,6 +77,7 @@ UmamiRecipe? readUmamiHtml(
       prepTime: _duration(details['Active Time']),
       totalTime: _duration(details['Total Time']),
       notes: notes.join('\n'),
+      sourceUrl: parseWebLink(source ?? '')?.toString(),
     ),
     book: details['Recipe Book'],
     imageUrl: imageUrl,
@@ -74,7 +90,14 @@ UmamiRecipe? readUmamiHtml(
 String writeUmamiHtml(UmamiRecipe recipe) {
   final (:snapshot, :book, :imageUrl) = recipe;
   final RecipeSnapshot(
-    recipe: Recipe(:title, :servings, :prepTime, :totalTime, :notes),
+    recipe: Recipe(
+      :title,
+      :servings,
+      :prepTime,
+      :totalTime,
+      :notes,
+      :sourceUrl,
+    ),
   ) = snapshot;
   final page = StringBuffer('<html><body><h1>${_text(title)}</h1>');
   void detail(String label, String value) =>
@@ -87,6 +110,7 @@ String writeUmamiHtml(UmamiRecipe recipe) {
   );
   if (totalTime != null) detail('Total Time', formatUmamiDuration(totalTime));
   if (prepTime != null) detail('Active Time', formatUmamiDuration(prepTime));
+  if (sourceUrl != null) detail('Source', sourceUrl);
   if (imageUrl != null) {
     page.write('<img alt="Recipe photo" src="${_attribute(imageUrl)}"/>');
   }
@@ -145,6 +169,14 @@ Iterable<String> _listItems(
     }
   }
 }
+
+/// Whether [text] is only a web link, like a recipe's address pasted in as
+/// an ingredient. It must start with `http://` or `https://`, so a line
+/// like "example.com" stays as typed.
+bool _isBareLink(String text) =>
+    _linkStart.hasMatch(text) && parseWebLink(text) != null;
+
+final _linkStart = RegExp('^https?://', caseSensitive: false);
 
 String _item(String text) => '<li><p><span>${_text(text)}</span></p></li>';
 

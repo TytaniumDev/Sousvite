@@ -99,6 +99,68 @@ void main() {
       expect(snapshot.steps, isEmpty);
     });
 
+    test('has no source when the page names none', () {
+      final (:snapshot, book: _, imageUrl: _) = read(
+        _fixture('skillet_chicken.html'),
+      );
+
+      expect(snapshot.recipe.sourceUrl, isNull);
+    });
+
+    test('takes a link pasted in as an ingredient as the source', () {
+      final (:snapshot, book: _, imageUrl: _) = read(
+        [
+          '<h1>Burrito Bowl</h1><h2>Ingredients</h2><ul>',
+          '<li><p><span>1 cup rice</span></p></li>',
+          '<li><p><span>https://www.example.com/bowl- (meal prep)</span></p></li>',
+          '<li><p><span>https://www.example.com/second</span></p></li>',
+          '</ul><h2>Notes</h2><p><span>https://notes.example.com</span></p>',
+        ].join(),
+      );
+
+      expect(
+        snapshot.recipe.sourceUrl,
+        'https://www.example.com/bowl-%20(meal%20prep)',
+      );
+      expect(snapshot.ingredientLines.map((l) => l.rawText), [
+        '1 cup rice',
+        'https://www.example.com/second',
+      ]);
+      expect(snapshot.recipe.notes, 'https://notes.example.com');
+    });
+
+    test('takes a link pasted in as a note as the source', () {
+      final (:snapshot, book: _, imageUrl: _) = read(
+        [
+          '<h1>Soup</h1><h2>Ingredients</h2><ul>',
+          '<li><p><span>example.com</span></p></li></ul>',
+          '<h2>Notes</h2><p><span>Freezes well.</span></p>',
+          '<p><span>See https://example.com/a</span></p>',
+          '<p><span>HTTPS://Example.com/soup</span></p>',
+        ].join(),
+      );
+
+      expect(snapshot.recipe.sourceUrl, 'https://example.com/soup');
+      expect(snapshot.ingredientLines.single.rawText, 'example.com');
+      expect(snapshot.recipe.notes, 'Freezes well.\nSee https://example.com/a');
+    });
+
+    test('reads a Source detail before any pasted link', () {
+      final (:snapshot, book: _, imageUrl: _) = read(
+        [
+          '<h1>Soup</h1><p>Source: <strong>https://example.com/soup</strong></p>',
+          '<h2>Ingredients</h2><ul>',
+          '<li><p><span>https://other.example.com</span></p></li></ul>',
+        ].join(),
+      );
+
+      expect(snapshot.recipe.sourceUrl, 'https://example.com/soup');
+      expect(
+        snapshot.ingredientLines.single.rawText,
+        'https://other.example.com',
+      );
+    });
+
     test('is null for a page without a recipe name', () {
       expect(readUmamiHtml('<p>Hello</p>', newId: newId, now: now), isNull);
     });
@@ -145,6 +207,35 @@ void main() {
       );
     });
 
+    test('writes the source link, which reads back', () {
+      final original = read(_fixture('skillet_chicken.html'));
+      final withSource = (
+        snapshot: original.snapshot.copyWith(
+          recipe: original.snapshot.recipe.copyWith(
+            sourceUrl: 'https://example.com/chicken?a=1&b=2',
+          ),
+        ),
+        book: original.book,
+        imageUrl: original.imageUrl,
+      );
+
+      final page = writeUmamiHtml(withSource);
+
+      expect(
+        page,
+        contains(
+          [
+            '<p>Source: <strong>https://example.com/chicken?a=1&amp;b=2',
+            '</strong></p>',
+          ].join(),
+        ),
+      );
+      expect(
+        read(page).snapshot.recipe.sourceUrl,
+        'https://example.com/chicken?a=1&b=2',
+      );
+    });
+
     test('escapes text, says one serving, and leaves out what is unset', () {
       final recipe = Recipe(
         id: const RecipeId('r'),
@@ -177,6 +268,7 @@ void main() {
       expect(page, isNot(contains('Recipe Book')));
       expect(page, isNot(contains('Time')));
       expect(page, isNot(contains('<img')));
+      expect(page, isNot(contains('Source')));
       expect(page, contains('<ul><li><p><span>a pinch</span></p></li></ul>'));
     });
   });
