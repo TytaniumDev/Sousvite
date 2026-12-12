@@ -26,6 +26,12 @@ class const DraftTextField({
 
   /// Whether the field takes focus when it appears, for a line just added.
   final bool autofocus = false,
+
+  /// The error to show under the field for its text, or null for none.
+  final String? Function(String text)? errorFor,
+
+  /// How the keyboard capitalizes what's typed.
+  final TextCapitalization textCapitalization = .sentences,
   super.key,
 }) extends StatefulWidget {
   @override
@@ -34,6 +40,7 @@ class const DraftTextField({
 
 class _DraftTextFieldState() extends State<DraftTextField> {
   late final _controller = TextEditingController(text: widget.initialText);
+  late String? _error = widget.errorFor?.call(widget.initialText);
 
   @override
   void dispose() {
@@ -44,13 +51,23 @@ class _DraftTextFieldState() extends State<DraftTextField> {
   @override
   Widget build(BuildContext context) => TextField(
     controller: _controller,
-    onChanged: widget.onChanged,
+    onChanged: (text) {
+      if (widget.errorFor case final errorFor?) {
+        final error = errorFor(text);
+        if (error != _error) setState(() => _error = error);
+      }
+      widget.onChanged(text);
+    },
     style: widget.style,
     keyboardType: widget.keyboardType,
     maxLines: widget.maxLines,
     minLines: 1,
     autofocus: widget.autofocus,
-    textCapitalization: .sentences,
-    decoration: InputDecoration(labelText: widget.label, hintText: widget.hint),
+    textCapitalization: widget.textCapitalization,
+    decoration: InputDecoration(
+      labelText: widget.label,
+      hintText: widget.hint,
+      errorText: _error,
+    ),
   );
 }

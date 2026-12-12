@@ -421,7 +421,8 @@ Details that matter:
 
 ### 10.1 Recipe page
 
-- Photo at the top (full width on phones, 16:10 ratio, `radiusLg` corners on wider screens), then the recipe name in `headlineLarge`, source and times in `bodySmall`, and badges.
+- Photo at the top (full width on phones, 16:10 ratio, `radiusLg` corners on wider screens), then the recipe name in `headlineLarge`, times in `bodySmall`, the source, and badges.
+- **Source:** "From Serious Eats" in `bodySmall`, named by the import, else by the link's site ("seriouseats.com"). With a link it is `primary` with an open-in-new icon, a `PaddedInkWell` shifted back by its padding so the words line up with the name, and opens the original page in the browser. The overflow menu then also has **Share original link**, which opens the share sheet (or copies the link where there is none, with "Link copied"). *(Tyler, 2026-12-12: share from the overflow menu)*
 - Actions in this order: **Cook** (`FilledButton`, the screen's one primary action), **Add to grocery list** (tonal), then share, experiment, and edit in an overflow menu or icon buttons.
 - Ingredients are grouped by the step that uses them, as in cooking mode: each group has a thin header with "Step N" and the step's first sentence, then compact rows (`CompactDensity`). A line used in two steps is listed under the first. First comes a **Prep** group (header in `tertiary`) of the lines that need work before cooking starts (chop, dice, rinse, thaw...), each with the prep as its `note`; those lines are listed again under their step. Lines no step uses come last under "Also needed". A recipe whose steps mention no ingredient lists them by section instead. The servings stepper and unit choice share one row. *(Decided by Tyler, 2026-12-03)*
 - **Spice bowls:** a step that adds two or more spices (dried spices, dried herbs, blends; measured salt and black pepper join when there is a spice) gets a spice bowl, so the cook measures them into one bowl ahead and adds them at once. One bowl per step, since a mixed bowl can't be split. Prep lists each bowl last, as "Spice bowl for step N" with its lines; the step lists the same lines side by side under "Spice bowl". Both sit on a `surfaceContainerLow` panel with a bowl icon in `tertiary`. The steps start with an unnumbered prep step per bowl: "Mix the garam masala, ground cumin and ground turmeric in a small bowl for step 2." Spice detection is `isSpice` / `isSaltOrPepper` in `ingredient_parser`. *(Decided by Tyler, 2026-12-08)*
@@ -437,7 +438,7 @@ Details that matter:
 - After a scan, "How much did you use?" always offers **Whole package**. When the label data has no package weight, it asks for the weight printed on the label. Chips name the container (can, package, jar, block...), and the line becomes "1 can black beans"; the package weight is remembered with the food as "1 can".
 - Unparsed or unmatched lines are flagged with `warning` chips at the line, and a count in a banner at the top ("2 ingredients need a look"). Nothing blocks saving.
 - Step sections are reorderable by drag handle, with `spatialDefault` motion. A "Prep" section is suggested first for new recipes.
-- Import review uses the same editor with an "Imported from …" header and the source link.
+- Import review uses the same editor with an "Imported from …" header. A **Source link** field after the notes edits the link on any recipe; a bare address gets `https://`, and text that isn't a web address says "Enter a web address" and isn't saved. The import's site name stays while the link stays on the same site.
 
 ### 10.3 Cooking mode
 

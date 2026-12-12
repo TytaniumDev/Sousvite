@@ -247,6 +247,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recipe_openSourceFailed => 'Couldn\'t open the original recipe';
+
+  @override
+  String get recipe_shareSource => 'Share original link';
+
+  @override
+  String get recipe_sourceLinkCopied => 'Link copied';
+
+  @override
   String recipe_prepTime(String time) {
     return 'Prep $time';
   }
@@ -512,6 +521,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editor_notes => 'Notes';
+
+  @override
+  String get editor_sourceLink => 'Source link';
+
+  @override
+  String get editor_sourceLinkHint => 'seriouseats.com/chili';
+
+  @override
+  String get editor_sourceLinkInvalid => 'Enter a web address';
 
   @override
   String get editor_addPhoto => 'Add photo';
