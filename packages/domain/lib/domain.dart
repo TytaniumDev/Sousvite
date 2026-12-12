@@ -41,6 +41,7 @@ export 'src/repositories/user_recipe_prefs_repository.dart';
 export 'src/snapshots/recipe_repository_snapshots.dart';
 export 'src/snapshots/recipe_snapshot_copy.dart';
 export 'src/text/plural.dart';
+export 'src/text/web_link.dart';
 export 'src/value_objects/ids.dart';
 export 'src/value_objects/nutrition_source.dart';
 export 'src/value_objects/prep_action.dart';
