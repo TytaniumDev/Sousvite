@@ -84,7 +84,11 @@ class const _ImportedNote({required final RecipeId recipeId})
           return null;
         }
         final recipe = value.draft.recipe;
-        return recipe.sourceName ?? recipe.sourceUrl;
+        return recipe.sourceName ??
+            switch (parseWebLink(recipe.sourceUrl ?? '')) {
+              final link? => webLinkSite(link),
+              null => null,
+            };
       }),
     );
     if (source == null) return const SizedBox.shrink();
@@ -112,6 +116,35 @@ class const RecipeNotesEditor({
       label: context.l10n.editor_notes,
       maxLines: null,
       onChanged: ref.read(editorDraftProvider(recipeId).notifier).setNotes,
+    );
+  }
+}
+
+/// The web page the recipe came from, so the recipe page can link to it.
+class const RecipeSourceEditor({
+  /// The recipe being edited.
+  required final RecipeId recipeId,
+  super.key,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final url = ref
+        .read(editorDraftProvider(recipeId))
+        .value
+        ?.draft
+        .recipe
+        .sourceUrl;
+    return DraftTextField(
+      initialText: url ?? '',
+      label: l10n.editor_sourceLink,
+      hint: l10n.editor_sourceLinkHint,
+      keyboardType: TextInputType.url,
+      textCapitalization: .none,
+      errorFor: (text) => text.trim().isEmpty || parseWebLink(text) != null
+          ? null
+          : l10n.editor_sourceLinkInvalid,
+      onChanged: ref.read(editorDraftProvider(recipeId).notifier).setSourceUrl,
     );
   }
 }

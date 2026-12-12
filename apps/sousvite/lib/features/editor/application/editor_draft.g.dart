@@ -65,7 +65,7 @@ final class EditorDraftProvider
   }
 }
 
-String _$editorDraftHash() => r'c297b87608ece1dc1e88d0142241a60ffa0071fb';
+String _$editorDraftHash() => r'17c1ff60b6f165ce7ad484f2a474b77281a665f1';
 
 /// The recipe being edited. Changes stay in this draft until [save]
 /// writes them in one transaction; leaving without saving drops them.

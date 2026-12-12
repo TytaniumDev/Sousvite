@@ -105,6 +105,72 @@ void main() {
     editor.setTitle('Oat pancakes');
   });
 
+  group('setSourceUrl', () {
+    const imported = RecipeId('imported');
+
+    setUp(
+      () => recipes.seed(
+        recipe: RecipeFixtures.recipe(id: imported.value).copyWith(
+          sourceUrl: 'https://www.seriouseats.com/chili',
+          sourceName: 'Serious Eats',
+        ),
+      ),
+    );
+
+    test('sets a typed link, adding https', () async {
+      (await load()).setSourceUrl(' seriouseats.com/chili ');
+
+      expect(draft().recipe.sourceUrl, 'https://seriouseats.com/chili');
+      expect(draft().recipe.sourceName, isNull);
+      expect(hasChanges(), isTrue);
+    });
+
+    test('keeps the import name while the link is on the same site', () async {
+      (await load(imported)).setSourceUrl('https://www.seriouseats.com/soup');
+
+      expect(
+        draft(imported).recipe.sourceUrl,
+        'https://www.seriouseats.com/soup',
+      );
+      expect(draft(imported).recipe.sourceName, 'Serious Eats');
+    });
+
+    test(
+      'keeps the name when the link is typed again after clearing it',
+      () async {
+        (await load(imported))
+          ..setSourceUrl('')
+          ..setSourceUrl('https://www.seriouseats.com/chili');
+
+        expect(hasChanges(imported), isFalse);
+      },
+    );
+
+    test('drops the import name for a link on another site', () async {
+      (await load(imported)).setSourceUrl('https://example.com/chili');
+
+      expect(draft(imported).recipe.sourceUrl, 'https://example.com/chili');
+      expect(draft(imported).recipe.sourceName, isNull);
+    });
+
+    test('removes the source when cleared', () async {
+      (await load(imported)).setSourceUrl('  ');
+
+      expect(draft(imported).recipe.sourceUrl, isNull);
+      expect(draft(imported).recipe.sourceName, isNull);
+    });
+
+    test('ignores text that is not a link', () async {
+      (await load(imported)).setSourceUrl('my notebook');
+
+      expect(
+        draft(imported).recipe.sourceUrl,
+        'https://www.seriouseats.com/chili',
+      );
+      expect(hasChanges(imported), isFalse);
+    });
+  });
+
   test('adds pasted lines after a line, in order, parsed', () async {
     final editor = await load();
     final added = editor.addLines(['eggs', 'butter'], afterLineId: flour);

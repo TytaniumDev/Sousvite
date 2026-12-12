@@ -64,6 +64,8 @@ class const EditorScreen({
                   StepsEditor(recipeId: recipeId),
                   const SizedBox(height: AppSpacing.space8),
                   RecipeNotesEditor(recipeId: recipeId),
+                  const SizedBox(height: AppSpacing.space4),
+                  RecipeSourceEditor(recipeId: recipeId),
                 ],
               ),
             ),

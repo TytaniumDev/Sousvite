@@ -156,6 +156,46 @@ void main() {
       expect(saved.notes, 'Rest the batter.');
     });
 
+    testWidgets('saves a source link, and says when one is not a link', (
+      tester,
+    ) async {
+      await pumpEditor(tester);
+      expect(find.text('Enter a web address'), findsNothing);
+
+      await tester.enterText(field('Source link'), 'my notebook');
+      await tester.pump();
+      expect(find.text('Enter a web address'), findsOneWidget);
+
+      await tester.enterText(field('Source link'), 'example.com/pancakes');
+      await tester.pump();
+      expect(find.text('Enter a web address'), findsNothing);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+
+      final saved = recipes.recipeById(recipeId)!;
+      expect(saved.sourceUrl, 'https://example.com/pancakes');
+      // The name was for no link, so the link's site names it now.
+      expect(saved.sourceName, isNull);
+    });
+
+    testWidgets("names an import's site from its link", (tester) async {
+      recipes.seed(
+        recipe: RecipeFixtures.recipe().copyWith(
+          sourceUrl: 'https://www.seriouseats.com/chili',
+        ),
+      );
+      await pumpEditor(tester);
+
+      expect(
+        find.textContaining('Imported from seriouseats.com'),
+        findsOneWidget,
+      );
+      expect(
+        find.widgetWithText(TextField, 'https://www.seriouseats.com/chili'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a new recipe needs a name, then opens the recipe', (
       tester,
     ) async {

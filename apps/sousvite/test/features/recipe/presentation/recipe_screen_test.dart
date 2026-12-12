@@ -90,9 +90,10 @@ void main() {
 
     expect(find.text('Oat pancakes'), findsOneWidget);
     expect(
-      find.text('From Grandma · Prep 10 min · Cook 20 min · Total 30 min'),
+      find.text('Prep 10 min · Cook 20 min · Total 30 min'),
       findsOneWidget,
     );
+    expect(find.text('From Grandma'), findsOneWidget);
     expect(find.text('1 ½\u00a0cups'), findsOneWidget);
     expect(find.textContaining('sifted'), findsOneWidget);
     expect(find.text('2–3\u00a0Tbsp'), findsOneWidget);

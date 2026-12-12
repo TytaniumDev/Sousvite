@@ -111,6 +111,26 @@ class EditorDraft() extends _$EditorDraft {
   void setNotes(String notes) =>
       _edit((d) => d.copyWith(recipe: d.recipe.copyWith(notes: notes)));
 
+  /// Sets the web page the recipe came from from what was typed, or
+  /// removes it when [text] is empty. Text that isn't a web link changes
+  /// nothing; the field says so. The site's name from the import stays
+  /// while the link is on the saved link's site.
+  void setSourceUrl(String text) {
+    final link = parseWebLink(text);
+    if (link == null && text.trim().isNotEmpty) return;
+    final saved = state.value?.saved?.recipe;
+    final savedLink = parseWebLink(saved?.sourceUrl ?? '');
+    final sameSite = link != null && link.host == savedLink?.host;
+    _edit(
+      (d) => d.copyWith(
+        recipe: d.recipe.copyWith(
+          sourceUrl: link?.toString(),
+          sourceName: sameSite ? saved?.sourceName : null,
+        ),
+      ),
+    );
+  }
+
   /// Sets the recipe's photo, or removes it with null.
   void setPhotoRef(String? photoRef) =>
       _edit((d) => d.copyWith(recipe: d.recipe.copyWith(photoRef: photoRef)));

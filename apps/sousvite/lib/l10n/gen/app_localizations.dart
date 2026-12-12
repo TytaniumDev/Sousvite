@@ -412,6 +412,24 @@ abstract class AppLocalizations {
   /// **'From {source}'**
   String recipe_source(String source);
 
+  /// Shown when tapping a recipe's source under its name doesn't open its web page.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the original recipe'**
+  String get recipe_openSourceFailed;
+
+  /// Recipe menu item that shares the web page the recipe was imported from.
+  ///
+  /// In en, this message translates to:
+  /// **'Share original link'**
+  String get recipe_shareSource;
+
+  /// Shown when there is no share sheet, so the original recipe's link was copied instead.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get recipe_sourceLinkCopied;
+
   /// A recipe's prep time, under its name.
   ///
   /// In en, this message translates to:
@@ -765,6 +783,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Notes'**
   String get editor_notes;
+
+  /// Label of the field for the web page a recipe came from.
+  ///
+  /// In en, this message translates to:
+  /// **'Source link'**
+  String get editor_sourceLink;
+
+  /// Example shown in an empty source link field.
+  ///
+  /// In en, this message translates to:
+  /// **'seriouseats.com/chili'**
+  String get editor_sourceLinkHint;
+
+  /// Under the source link field when its text isn't a web address.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a web address'**
+  String get editor_sourceLinkInvalid;
 
   /// Button in the editor that adds a photo to a recipe without one.
   ///
