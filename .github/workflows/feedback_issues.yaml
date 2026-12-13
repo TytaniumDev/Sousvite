@@ -1,0 +1,42 @@
+name: Feedback to issues
+
+# Every 15 minutes, opens a GitHub issue labeled `feedback` for each new
+# in-app feedback report in Sentry. The "Fix new in-app feedback" Claude
+# scheduled task starts on those issues and fixes them. Sentry's own GitHub
+# issue action needs its paid Team plan, so this workflow bridges the two.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: feedback-issues
+  cancel-in-progress: false
+
+jobs:
+  feedback:
+    name: Open issues for new feedback
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # A Sentry token that can read issues (event:read). Separate from
+      # SENTRY_AUTH_TOKEN, which is an org:ci token for uploading symbols.
+      # Until it is added, the job does nothing.
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_FEEDBACK_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: ⏭️ Sentry token missing
+        if: env.SENTRY_AUTH_TOKEN == ''
+        run: echo "SENTRY_FEEDBACK_TOKEN is not set, so no feedback was read."
+
+      - name: 📚 Git Checkout
+        if: env.SENTRY_AUTH_TOKEN != ''
+        uses: actions/checkout@v7
+
+      - name: 📨 Open issues for new feedback
+        if: env.SENTRY_AUTH_TOKEN != ''
+        run: .github/scripts/feedback_to_issues.sh
