@@ -176,7 +176,7 @@ The goal is that a change to one field rebuilds only the widgets that show that 
 | `ChangeLog`, `SyncState` | See §8 |
 | `LocalValues` | Values that stay on this device and never sync, such as its device id |
 
-The bundled USDA database ships as a separate, read-only SQLite file, so app updates can replace it without migrations. The app opens it as its own connection from the asset's bytes (an in-memory file system, so the same code runs on native SQLite and WebAssembly) rather than attaching it to the main database; `DriftFoodRepository` reads the local cache first, then the bundled file.
+The bundled USDA database ships as a separate, read-only SQLite file, so app updates can replace it without migrations. The app opens it as its own connection rather than attaching it to the main database: on iOS and Android it copies the asset to a read-only file in the temporary directory, and on web, which has no file to open, it reads the asset's bytes through an in-memory file system. Native SQLite never uses that file system, because it calls back into Dart, and a database the Dart VM closes from a native finalizer as the app quits would then abort the app; `DriftFoodRepository` reads the local cache first, then the bundled file.
 
 ### 7.2 Recipe photos
 

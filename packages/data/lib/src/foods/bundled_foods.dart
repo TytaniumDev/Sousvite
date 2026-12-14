@@ -7,15 +7,20 @@ import 'package:typed_data/typed_data.dart';
 /// `tools/usda_builder`, opened by the app (ENGINEERING.md §11.1).
 ///
 /// It is a separate database rather than an attached one, so replacing the
-/// file never needs a migration and the same code runs on every platform:
-/// the app opens it from the asset's bytes in an in-memory file system,
-/// which works with native SQLite and with SQLite in WebAssembly.
+/// file never needs a migration. Native SQLite opens it as a file; SQLite in
+/// WebAssembly, which has no file to open, reads it with
+/// [BundledFoods.fromBytes].
 final class BundledFoods(
   /// The open bundled file. Its `foods`, `food_nutrients`, and
   /// `food_portions` tables have the same columns as the Drift ones.
   final CommonDatabase database,
 ) {
-  /// Opens the bundled file from its [bytes] in [sqlite3], read-only.
+  /// Opens the bundled file from its [bytes] in [sqlite3], read-only, through
+  /// an in-memory file system.
+  ///
+  /// For SQLite in WebAssembly only. The file system calls back into Dart,
+  /// and native SQLite closes a database left open when the app quits from a
+  /// native finalizer, where calling Dart aborts the app.
   factory fromBytes(CommonSqlite3 sqlite3, List<int> bytes) {
     final fileSystem = InMemoryFileSystem(name: 'usda-foods');
     sqlite3.registerVirtualFileSystem(fileSystem);

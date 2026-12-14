@@ -1,7 +1,7 @@
 import 'package:data/data.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:sousvite/app/providers/sqlite/open_sqlite3.dart';
+import 'package:sousvite/app/providers/sqlite/open_bundled_foods.dart';
 
 part 'bundled_foods.g.dart';
 
@@ -15,8 +15,7 @@ const bundledFoodsAsset = 'assets/nutrition/usda_foods.sqlite';
 @Riverpod(keepAlive: true)
 Future<BundledFoods> bundledFoods(Ref ref) async {
   final bytes = await rootBundle.load(bundledFoodsAsset);
-  final foods = BundledFoods.fromBytes(
-    await openSqlite3(),
+  final foods = await openBundledFoods(
     bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
   );
   ref.onDispose(foods.close);

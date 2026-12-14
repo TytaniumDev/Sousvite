@@ -59,4 +59,4 @@ final class BundledFoodsProvider
   }
 }
 
-String _$bundledFoodsHash() => r'f1a50a1504fe4485db1c6f920fb8b4afe590d078';
+String _$bundledFoodsHash() => r'5cd810ea8fa18e13283feb18523f34e1a4c1cac4';
