@@ -16,13 +16,15 @@ Future<BundledFoods> openBundledFoods(Uint8List bytes) async {
   final path = '${Directory.systemTemp.path}/usda_foods.sqlite';
   // Written elsewhere and moved into place, so a connection that still has
   // the old file open keeps reading it, and a partial file is never opened.
-  final staging = await Directory.systemTemp.createTemp('usda_foods');
+  // Synchronous, like copying the bytes into memory was: it takes a few
+  // milliseconds, and widget tests' fake clock never finishes async I/O.
+  final staging = Directory.systemTemp.createTempSync('usda_foods');
   try {
-    final file = File('${staging.path}/usda_foods.sqlite');
-    await file.writeAsBytes(bytes, flush: true);
-    await file.rename(path);
+    File('${staging.path}/usda_foods.sqlite')
+      ..writeAsBytesSync(bytes, flush: true)
+      ..renameSync(path);
   } finally {
-    await staging.delete(recursive: true);
+    staging.deleteSync(recursive: true);
   }
   return BundledFoods(sqlite3.open(path, mode: OpenMode.readOnly));
 }
