@@ -8,6 +8,7 @@ import 'package:sousvite/features/editor/application/editor_outline.dart';
 import 'package:sousvite/features/editor/presentation/draft_text_field.dart';
 import 'package:sousvite/features/nutrition/nutrition.dart';
 import 'package:sousvite/l10n/l10n.dart';
+import 'package:sousvite/shared/units/unit_words.dart';
 
 /// Ingredients as plain lines, typed or pasted, one row each with its
 /// scan and remove buttons (DESIGN_SYSTEM.md §10.2), grouped into named
@@ -23,6 +24,12 @@ class const IngredientsEditor({
     return Column(
       crossAxisAlignment: .stretch,
       children: [
+        Text(
+          context.l10n.editor_perServingTip,
+          style: context.textStyles.bodyMedium?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
         _LineGroup(recipeId: recipeId),
         for (final sectionId in sectionIds)
           _IngredientSectionEditor(
@@ -269,8 +276,46 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
               ),
             ],
           ),
+          _PerServingTotal(recipeId: widget.recipeId, lineId: widget.lineId),
           _ScannedDetails(recipeId: widget.recipeId, lineId: widget.lineId),
         ],
+      ),
+    );
+  }
+}
+
+/// "8 slices for 2 servings" under a line written per serving, so the
+/// total the recipe uses can be checked. Nothing for any other line.
+class const _PerServingTotal({
+  required final RecipeId recipeId,
+  required final IngredientLineId lineId,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final total = ref.watch(editorPerServingTotalProvider(recipeId, lineId));
+    if (total == null) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    final (:quantity, :quantityMax, :unit, :countWord, :servings) = total;
+    final amount = switch (quantityMax) {
+      null => AmountText.textFor(
+        quantity,
+        l10n.unitWord(unit, quantity, countWord: countWord),
+      ),
+      final max => AmountText.rangeTextFor(
+        quantity,
+        null,
+        max,
+        l10n.unitWord(unit, max, countWord: countWord),
+      ),
+    };
+    return Text(
+      l10n.editor_perServingTotal(
+        amount,
+        servings == Quantity.one ? 1 : 2,
+        servings.format(),
+      ),
+      style: context.textStyles.labelLarge?.copyWith(
+        color: context.colors.onSurfaceVariant,
       ),
     );
   }

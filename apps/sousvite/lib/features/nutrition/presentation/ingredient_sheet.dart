@@ -67,7 +67,7 @@ final List<_UnitChoice> _unitChoices = List.unmodifiable(<_UnitChoice>[
     (unit: unit, countWord: null),
 ]);
 
-/// Waits for the line, then shows its form.
+/// Waits for the line and the recipe's servings, then shows its form.
 class const _IngredientSheet({
   required final RecipeId recipeId,
   required final IngredientLineId lineId,
@@ -83,13 +83,24 @@ class const _IngredientSheet({
     ),
     data: (line) => line == null
         ? const SizedBox.shrink()
-        : _LineForm(recipeId: recipeId, line: line),
+        : AsyncValueView(
+            value: ref.watch(recipeYieldProvider(recipeId)),
+            data: (servings) => _LineForm(
+              recipeId: recipeId,
+              line: line,
+              servings: servings ?? Quantity.one,
+            ),
+          ),
   );
 }
 
 class const _LineForm({
   required final RecipeId recipeId,
   required final IngredientLine line,
+
+  /// How many servings the recipe makes, which an amount per serving is
+  /// multiplied by.
+  required final Quantity servings,
 }) extends ConsumerStatefulWidget {
   @override
   ConsumerState<_LineForm> createState() => _LineFormState();
@@ -103,6 +114,9 @@ class _LineFormState() extends ConsumerState<_LineForm> {
   final _preparation = TextEditingController();
   final _weight = TextEditingController();
   _UnitChoice _unit = (unit: null, countWord: null);
+
+  /// Whether the amount typed is for one serving.
+  bool _perServing = false;
   bool _saving = false;
 
   @override
@@ -128,15 +142,24 @@ class _LineFormState() extends ConsumerState<_LineForm> {
     _preparation.text = line?.preparation ?? '';
     _weight.clear();
     _unit = (unit: line?.unit, countWord: line?.countWord);
+    _perServing = _savedPerServing;
   }
 
+  /// Whether the line as saved gives its amount per serving.
+  bool get _savedPerServing => isPerServing(_saved?.rawText ?? '');
+
+  /// What the amount is multiplied by for the whole recipe.
+  Quantity get _times => _perServing ? widget.servings : Quantity.one;
+
+  /// The saved amount, as typed: per serving for a line written that way.
   String get _initialAmount {
     final line = _saved;
     final quantity = line?.quantity;
     if (line == null || quantity == null) return '';
+    final per = _savedPerServing ? widget.servings : Quantity.one;
     return switch (line.quantityMax) {
-      final max? => '${quantity.format()}–${max.format()}',
-      null => quantity.format(),
+      final max? => '${(quantity / per).format()}–${(max / per).format()}',
+      null => (quantity / per).format(),
     };
   }
 
@@ -160,7 +183,8 @@ class _LineFormState() extends ConsumerState<_LineForm> {
     return _amount.text.trim() != _initialAmount ||
         _name.text.trim() != (line?.name ?? line?.rawText ?? '') ||
         _preparation.text.trim() != (line?.preparation ?? '') ||
-        _unit != (unit: line?.unit, countWord: line?.countWord);
+        _unit != (unit: line?.unit, countWord: line?.countWord) ||
+        _perServing != _savedPerServing;
   }
 
   /// The line as the fields give it, or null while the amount isn't a
@@ -186,11 +210,13 @@ class _LineFormState() extends ConsumerState<_LineForm> {
       if (quantity != null) _amount.text.trim(),
       ?unitWord,
       name,
+      if (quantity != null && _perServing) perServingWords,
     ].join(' ');
+    final max = amount.quantityMax;
     return saved.copyWith(
       rawText: preparation.isEmpty ? words : '$words, $preparation',
-      quantity: quantity,
-      quantityMax: amount.quantityMax,
+      quantity: quantity == null ? null : quantity * _times,
+      quantityMax: max == null ? null : max * _times,
       unit: unit,
       countWord: countWord,
       name: name,
@@ -265,6 +291,7 @@ class _LineFormState() extends ConsumerState<_LineForm> {
       final text? => withParsedParts(
         line.copyWith(rawText: text),
         parseIngredientLine(text),
+        servings: widget.servings,
       ),
       null => line,
     };
@@ -383,17 +410,28 @@ class _LineFormState() extends ConsumerState<_LineForm> {
                   ),
                 ],
               ),
+              _AmountFor(
+                perServing: _perServing,
+                onChanged: (perServing) =>
+                    setState(() => _perServing = perServing),
+              ),
               if (needsWeight)
                 TextField(
                   controller: _weight,
                   autofocus: true,
                   decoration: InputDecoration(
+                    // The weight is for the whole recipe, so an amount per
+                    // serving asks about all of it.
                     labelText: l10n.nutrition_sheetWeighs(
                       [
-                        _amount.text.trim(),
+                        if (_perServing)
+                          draft?.quantity?.format() ?? ''
+                        else
+                          _amount.text.trim(),
                         ?l10n.unitWord(
                           _unit.unit,
-                          amount?.quantity ?? Quantity.one,
+                          (_perServing ? draft?.quantity : amount?.quantity) ??
+                              Quantity.one,
                           countWord: _unit.countWord,
                         ),
                       ].join(' '),
@@ -458,6 +496,26 @@ class _LineFormState() extends ConsumerState<_LineForm> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Whether the amount is for the whole recipe or for one serving, which
+/// the recipe needs once for each of its servings.
+class const _AmountFor({
+  required final bool perServing,
+  required final ValueChanged<bool> onChanged,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return SegmentedButton<bool>(
+      segments: [
+        ButtonSegment(value: false, label: Text(l10n.nutrition_sheetPerRecipe)),
+        ButtonSegment(value: true, label: Text(l10n.nutrition_sheetPerServing)),
+      ],
+      selected: {perServing},
+      onSelectionChanged: (selected) => onChanged(selected.single),
     );
   }
 }
@@ -582,8 +640,9 @@ class const _MatchedFood({
   }
 }
 
-/// A line with no nutrition: says so, and offers to scan the package or
-/// search every food.
+/// A line with no nutrition: says so, and offers to search every food,
+/// first since most ingredients are plain foods such as an avocado, or to
+/// scan the package.
 class const _Unmatched({
   required final VoidCallback? onScan,
   required final VoidCallback? onSearch,
@@ -605,14 +664,14 @@ class const _Unmatched({
           spacing: AppSpacing.space2,
           children: [
             FilledButton.icon(
-              icon: const Icon(Symbols.barcode_scanner_rounded),
-              label: Text(l10n.nutrition_scanPackage),
-              onPressed: onScan,
-            ),
-            OutlinedButton.icon(
               icon: const Icon(Symbols.search_rounded),
               label: Text(l10n.nutrition_searchAllFoods),
               onPressed: onSearch,
+            ),
+            OutlinedButton.icon(
+              icon: const Icon(Symbols.barcode_scanner_rounded),
+              label: Text(l10n.nutrition_scanPackage),
+              onPressed: onScan,
             ),
           ],
         ),

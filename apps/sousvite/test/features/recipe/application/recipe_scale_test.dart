@@ -42,6 +42,21 @@ void main() {
             countWord: 'knob',
             name: 'ginger',
           ),
+          RecipeFixtures.line(
+            'bread',
+            quantity: Quantity(16),
+            countWord: 'slice',
+            name: 'bread',
+            rawText: '4 slices bread per serving',
+          ),
+          RecipeFixtures.line(
+            'oil',
+            quantity: Quantity(4),
+            quantityMax: Quantity(8),
+            unit: Unit.teaspoon,
+            name: 'oil',
+            rawText: '1-2 tsp oil per serving',
+          ),
         ],
       );
     container =
@@ -208,6 +223,34 @@ void main() {
       expect(minced('l2'), isNull);
       expect(minced('garlic'), isNull);
       expect(minced('gone'), isNull);
+    });
+  });
+
+  group('per serving', () {
+    LineAmount? perServing(String id) => container.read(
+      perServingAmountProvider(recipeId, IngredientLineId(id)),
+    );
+
+    test('divides a line written per serving by the servings', () {
+      expect(perServing('bread'), (
+        amount: Amount(Quantity(4), null),
+        upTo: null,
+      ));
+      expect(perServing('oil'), (
+        amount: const Amount(Quantity.one, Unit.teaspoon),
+        upTo: Amount(Quantity(2), Unit.teaspoon),
+      ));
+    });
+
+    test('stays the same when scaled, which makes more servings', () {
+      scale().scaleBy(Quantity(2));
+      expect(perServing('bread')?.amount, Amount(Quantity(4), null));
+    });
+
+    test('is null for any other line', () {
+      expect(perServing('l1'), isNull);
+      expect(perServing('l2'), isNull);
+      expect(perServing('gone'), isNull);
     });
   });
 

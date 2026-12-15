@@ -1,5 +1,6 @@
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ingredient_parser/ingredient_parser.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sousvite/features/recipe/application/jarred_garlic.dart';
 import 'package:sousvite/features/recipe/application/minced_ginger.dart';
@@ -134,6 +135,48 @@ LineAmount? mincedGinger(Ref ref, RecipeId recipeId, IngredientLineId lineId) {
   return (
     amount: shown(written.amount),
     upTo: upTo == null ? null : shown(upTo),
+  );
+}
+
+/// How much one serving takes of a line written per serving, "4 slices
+/// bread per serving", in this recipe's unit system. The line's own amount
+/// is for the whole batch: 8 slices for 2 servings. Scaling makes more
+/// servings, not bigger ones, so this stays the same. Null while loading,
+/// once the line is gone, and for lines not written per serving.
+@riverpod
+LineAmount? perServingAmount(
+  Ref ref,
+  RecipeId recipeId,
+  IngredientLineId lineId,
+) {
+  final written = ref.watch(
+    ingredientLineProvider(recipeId, lineId).select((line) {
+      final quantity = line?.quantity;
+      if (line == null || quantity == null || !isPerServing(line.rawText)) {
+        return null;
+      }
+      return (
+        quantity: quantity,
+        quantityMax: line.quantityMax,
+        unit: line.unit,
+      );
+    }),
+  );
+  if (written == null) return null;
+  final servings = ref.watch(
+    recipeProvider(recipeId).select((recipe) => recipe.value?.servings),
+  );
+  if (servings == null || servings <= Quantity.zero) return null;
+  final system = ref.watch(recipeUnitSystemProvider(recipeId));
+  Amount shown(Quantity quantity) => shownAmount(
+    Amount(quantity / servings, written.unit),
+    factor: Quantity.one,
+    system: system,
+  );
+  final max = written.quantityMax;
+  return (
+    amount: shown(written.quantity),
+    upTo: max == null ? null : shown(max),
   );
 }
 

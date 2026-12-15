@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ingredient_parser/ingredient_parser.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sousvite/app/services/nutrition_api.dart';
 import 'package:sousvite/features/editor/application/editor_draft.dart';
@@ -142,6 +143,45 @@ bool editorLineCanScan(Ref ref, RecipeId recipeId, IngredientLineId lineId) =>
       editorLineProvider(recipeId, lineId).select((line) => line?.name != null),
     ) &&
     ref.watch(editorScannedProductProvider(recipeId, lineId)) == null;
+
+/// What the whole recipe uses of a draft line written per serving, "4
+/// slices bread per serving", and the servings it is for. Null for any
+/// other line.
+typedef PerServingTotal = ({
+  Quantity quantity,
+  Quantity? quantityMax,
+  Unit? unit,
+  String? countWord,
+  Quantity servings,
+});
+
+/// The [PerServingTotal] of [lineId], or null when it isn't written per
+/// serving or has no amount.
+@riverpod
+PerServingTotal? editorPerServingTotal(
+  Ref ref,
+  RecipeId recipeId,
+  IngredientLineId lineId,
+) => ref.watch(
+  editorDraftProvider(recipeId).select((state) {
+    final draft = state.value?.draft;
+    final line = draft?.ingredientLines.firstWhereOrNull((l) => l.id == lineId);
+    final quantity = line?.quantity;
+    if (draft == null ||
+        line == null ||
+        quantity == null ||
+        !isPerServing(line.rawText)) {
+      return null;
+    }
+    return (
+      quantity: quantity,
+      quantityMax: line.quantityMax,
+      unit: line.unit,
+      countWord: line.countWord,
+      servings: draft.recipe.servings,
+    );
+  }),
+);
 
 /// Whether a saved line has no nutrition and nothing scanned for it in
 /// this edit, so the editor offers to scan its package.

@@ -100,9 +100,33 @@ class EditorDraft() extends _$EditorDraft {
   void setTitle(String title) =>
       _edit((d) => d.copyWith(recipe: d.recipe.copyWith(title: title)));
 
+  /// Sets how many servings the recipe makes. Lines written per serving,
+  /// "4 slices bread per serving", follow it, and a weight the user gave
+  /// such a scanned line is dropped, since the amount changed.
   void setServings(Quantity servings) {
     if (servings <= Quantity.zero) return;
-    _edit((d) => d.copyWith(recipe: d.recipe.copyWith(servings: servings)));
+    final parse = ref.read(ingredientLineParserProvider);
+    for (final line
+        in state.value?.draft.ingredientLines ?? const <IngredientLine>[]) {
+      if (parse(line.rawText).perServing) _forgetScannedGrams(line.id);
+    }
+    _edit(
+      (d) => d.copyWith(
+        recipe: d.recipe.copyWith(servings: servings),
+        ingredientLines: [
+          for (final line in d.ingredientLines)
+            switch (parse(line.rawText)) {
+              final parsed when parsed.perServing => _withParsed(
+                line,
+                line.rawText,
+                parsed,
+                servings: servings,
+              ),
+              _ => line,
+            },
+        ],
+      ),
+    );
   }
 
   void setTotalTime(Duration? time) =>
@@ -148,19 +172,25 @@ class EditorDraft() extends _$EditorDraft {
       (d) => d.copyWith(
         ingredientLines: [
           for (final line in d.ingredientLines)
-            if (line.id == lineId) _withParsed(line, text, parsed) else line,
+            if (line.id == lineId)
+              _withParsed(line, text, parsed, servings: d.recipe.servings)
+            else
+              line,
         ],
       ),
     );
   }
 
   /// [line] with [text] and the parts the parser read in it, filled in
-  /// the same way as imported lines.
+  /// the same way as imported lines, with an amount per serving counted
+  /// for the recipe's [servings].
   static IngredientLine _withParsed(
     IngredientLine line,
     String text,
-    ParsedLine parsed,
-  ) => withParsedParts(line.copyWith(rawText: text), parsed);
+    ParsedLine parsed, {
+    required Quantity servings,
+  }) =>
+      withParsedParts(line.copyWith(rawText: text), parsed, servings: servings);
 
   /// Adds lines for [texts] after [afterLineId] in its section, or at the
   /// end of [sectionId]. Pasting several lines adds one line each, and a
@@ -219,6 +249,7 @@ class EditorDraft() extends _$EditorDraft {
           ),
           text,
           parsed,
+          servings: draft.recipe.servings,
         ),
       );
     }
@@ -516,6 +547,8 @@ class EditorDraft() extends _$EditorDraft {
   /// user said it uses, else the amount typed in front of it, in place of
   /// the food it was matched to. A matched line whose amount changed from
   /// [before] is weighed again, so its nutrition follows the new amount.
+  /// Lines added or renamed since [before] are matched automatically when
+  /// a food clearly fits, as imported ones are.
   Future<void> _updateMatches(
     List<IngredientLine> before,
     RecipeSnapshot saved,
@@ -529,6 +562,17 @@ class EditorDraft() extends _$EditorDraft {
           if (linesBefore[line.id] case final old?)
             if (amountChanged(old, line)) line,
     ];
+    final named = [
+      for (final line in saved.ingredientLines)
+        if (!scanned.containsKey(line.id) &&
+            line.name != null &&
+            linesBefore[line.id]?.name != line.name)
+          line,
+    ];
+    if (named.isNotEmpty) {
+      final autoMatch = await ref.read(autoMatchProvider.future);
+      await autoMatch.matchLines(recipeId, named);
+    }
     if (scanned.isEmpty && changed.isEmpty) return;
     final nutrition = ref.read(nutritionActionsProvider);
     final current = {

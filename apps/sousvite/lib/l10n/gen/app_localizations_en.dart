@@ -330,6 +330,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipe_showGarlicCloves => 'Show as garlic cloves';
 
   @override
+  String recipe_perServing(String amount) {
+    return '$amount per serving';
+  }
+
+  @override
   String recipe_mincedGinger(String amount) {
     return 'About $amount minced';
   }
@@ -477,6 +482,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get editor_ingredientHint => '1 ½ cups rolled oats';
+
+  @override
+  String get editor_perServingTip =>
+      'End a line with “per serving” to give the amount for one serving, like “4 slices bread per serving”.';
+
+  @override
+  String editor_perServingTotal(String amount, num count, String servings) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$servings servings',
+      one: '1 serving',
+    );
+    return '$amount for $_temp0';
+  }
 
   @override
   String get editor_addIngredient => 'Add ingredient';
@@ -988,6 +1013,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nutrition_sheetChangeFood => 'Change food';
+
+  @override
+  String get nutrition_sheetPerRecipe => 'Whole recipe';
+
+  @override
+  String get nutrition_sheetPerServing => 'Per serving';
 
   @override
   String nutrition_sheetWeighs(String amount) {
