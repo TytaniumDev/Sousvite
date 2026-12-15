@@ -484,8 +484,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editor_ingredientHint => '1 ½ cups rolled oats';
 
   @override
-  String get editor_perServingTip =>
-      'End a line with “per serving” to give the amount for one serving, like “4 slices bread per serving”.';
+  String get editor_perServingAmount => 'Amount per serving';
+
+  @override
+  String get editor_perRecipeAmount => 'Amount for the whole recipe';
 
   @override
   String editor_perServingTotal(String amount, num count, String servings) {

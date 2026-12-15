@@ -137,6 +137,21 @@ void main() {
         expect(isPerServing('4 slices bread'), isFalse);
       });
 
+      test('switches a line to per serving and back', () {
+        for (final (batch, perServing) in [
+          ('4 slices bread', '4 slices bread per serving'),
+          ('1/2 avocado, sliced', '1/2 avocado per serving, sliced'),
+          (
+            '1 can (15 oz, drained) beans, rinsed',
+            '1 can (15 oz, drained) beans per serving, rinsed',
+          ),
+        ]) {
+          expect(togglePerServing(batch), perServing);
+          expect(togglePerServing(perServing), batch);
+        }
+        expect(togglePerServing('1 egg each serving'), '1 egg');
+      });
+
       test('needs the words on their own', () {
         expect(
           parseIngredientLine('1 cup chopped peppers').perServing,

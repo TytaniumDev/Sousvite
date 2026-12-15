@@ -36,6 +36,28 @@ const perServingWords = 'per serving';
 /// serving", as [ParsedLine.perServing] says, without parsing the rest.
 bool isPerServing(String line) => _withoutPerServing(cleanLine(line)).$2;
 
+/// [line] switched between its amount for the whole recipe and for one
+/// serving: "4 slices bread, toasted" becomes "4 slices bread per serving,
+/// toasted", and back. The per-serving words go before the first comma
+/// outside parentheses, so notes stay at the end.
+String togglePerServing(String line) {
+  if (isPerServing(line)) return _withoutPerServing(cleanLine(line)).$1;
+  final text = line.trimRight();
+  var depth = 0;
+  for (var i = 0; i < text.length; i++) {
+    switch (text[i]) {
+      case '(':
+        depth++;
+      case ')':
+        depth--;
+      case ',' when depth <= 0:
+        final before = text.substring(0, i).trimRight();
+        return '$before $perServingWords${text.substring(i)}';
+    }
+  }
+  return '$text $perServingWords';
+}
+
 /// "per serving", "each serving", "for each person", "/serving": the
 /// amount is for one serving. Only at the end of the line or before a
 /// comma, so a note such as "(160 g per serving)" is left as it is.

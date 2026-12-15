@@ -183,6 +183,22 @@ PerServingTotal? editorPerServingTotal(
   }),
 );
 
+/// Whether a draft line can be switched to per serving, which needs a
+/// name, and whether it is.
+@riverpod
+({bool canToggle, bool perServing}) editorLinePerServing(
+  Ref ref,
+  RecipeId recipeId,
+  IngredientLineId lineId,
+) => ref.watch(
+  editorLineProvider(recipeId, lineId).select(
+    (line) => (
+      canToggle: line?.name != null,
+      perServing: line != null && isPerServing(line.rawText),
+    ),
+  ),
+);
+
 /// Whether a saved line has no nutrition and nothing scanned for it in
 /// this edit, so the editor offers to scan its package.
 @riverpod

@@ -24,12 +24,6 @@ class const IngredientsEditor({
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        Text(
-          context.l10n.editor_perServingTip,
-          style: context.textStyles.bodyMedium?.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
-        ),
         _LineGroup(recipeId: recipeId),
         for (final sectionId in sectionIds)
           _IngredientSectionEditor(
@@ -266,6 +260,10 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
                   onChanged: _changed,
                 ),
               ),
+              _PerServingButton(
+                recipeId: widget.recipeId,
+                lineId: widget.lineId,
+              ),
               _ScanLineButton(recipeId: widget.recipeId, lineId: widget.lineId),
               IconButton(
                 tooltip: l10n.editor_removeIngredient,
@@ -280,6 +278,34 @@ class _IngredientLineEditorState() extends ConsumerState<IngredientLineEditor> {
           _ScannedDetails(recipeId: widget.recipeId, lineId: widget.lineId),
         ],
       ),
+    );
+  }
+}
+
+/// Switches a line between its amount for the whole recipe and for one
+/// serving. Filled while the line is per serving. Nothing for a line with
+/// no name yet.
+class const _PerServingButton({
+  required final RecipeId recipeId,
+  required final IngredientLineId lineId,
+}) extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final (:canToggle, :perServing) = ref.watch(
+      editorLinePerServingProvider(recipeId, lineId),
+    );
+    if (!canToggle) return const SizedBox.shrink();
+    final l10n = context.l10n;
+    return IconButton(
+      tooltip: perServing
+          ? l10n.editor_perRecipeAmount
+          : l10n.editor_perServingAmount,
+      isSelected: perServing,
+      icon: const Icon(Symbols.person_rounded),
+      selectedIcon: const Icon(Symbols.person_rounded, fill: 1),
+      onPressed: () => ref
+          .read(editorDraftProvider(recipeId).notifier)
+          .toggleLinePerServing(lineId),
     );
   }
 }

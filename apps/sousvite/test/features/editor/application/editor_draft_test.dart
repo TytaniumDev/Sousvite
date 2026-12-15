@@ -263,6 +263,27 @@ void main() {
       );
     });
 
+    test('switches a line to per serving and back', () async {
+      final editor = await load()
+        ..setServings(Quantity(2))
+        ..setLineText(flour, '1 cup flour')
+        ..toggleLinePerServing(flour);
+      var line = container.read(editorLineProvider(recipeId, flour))!;
+      expect(line.rawText, '1 cup flour per serving');
+      expect(line.quantity, Quantity(2));
+      expect(container.read(editorLinePerServingProvider(recipeId, flour)), (
+        canToggle: true,
+        perServing: true,
+      ));
+
+      editor
+        ..toggleLinePerServing(flour)
+        ..toggleLinePerServing(const IngredientLineId('gone'));
+      line = container.read(editorLineProvider(recipeId, flour))!;
+      expect(line.rawText, '1 cup flour');
+      expect(line.quantity, Quantity.one);
+    });
+
     test('leaves other lines alone', () async {
       await load()
         ..setLineText(flour, '1 cup flour')
