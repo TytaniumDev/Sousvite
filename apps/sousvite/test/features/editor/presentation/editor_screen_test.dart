@@ -244,19 +244,29 @@ void main() {
       expect(find.text('2 cups rye flour'), findsWidgets);
     });
 
-    testWidgets('shows what a line per serving uses in all', (tester) async {
+    testWidgets('switches a line to per serving, and shows its total', (
+      tester,
+    ) async {
       await pumpEditor(tester);
-      expect(find.textContaining('per serving'), findsOneWidget);
 
       await tester.enterText(field('Servings'), '2');
-      await tester.enterText(lineField(flour), '4 slices bread per serving');
+      await tester.enterText(lineField(flour), '4 slices bread, toasted');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Amount per serving').first);
       await tester.pump();
 
+      expect(find.text('4 slices bread per serving, toasted'), findsOneWidget);
       expect(find.text('8\u00a0slices for 2 servings'), findsOneWidget);
+      expect(find.byTooltip('Amount for the whole recipe'), findsOneWidget);
 
       await tester.enterText(field('Servings'), '1');
       await tester.pump();
       expect(find.text('4\u00a0slices for 1 serving'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Amount for the whole recipe'));
+      await tester.pump();
+      expect(find.text('4 slices bread, toasted'), findsOneWidget);
+      expect(find.textContaining('for 1 serving'), findsNothing);
     });
 
     testWidgets('a paste splits into lines and Enter adds one', (tester) async {

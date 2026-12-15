@@ -941,6 +941,112 @@ final class EditorPerServingTotalFamily extends $Family
   String toString() => r'editorPerServingTotalProvider';
 }
 
+/// Whether a draft line can be switched to per serving, which needs a
+/// name, and whether it is.
+
+@ProviderFor(editorLinePerServing)
+final editorLinePerServingProvider = EditorLinePerServingFamily._();
+
+/// Whether a draft line can be switched to per serving, which needs a
+/// name, and whether it is.
+
+final class EditorLinePerServingProvider
+    extends
+        $FunctionalProvider<
+          ({bool canToggle, bool perServing}),
+          ({bool canToggle, bool perServing}),
+          ({bool canToggle, bool perServing})
+        >
+    with $Provider<({bool canToggle, bool perServing})> {
+  /// Whether a draft line can be switched to per serving, which needs a
+  /// name, and whether it is.
+  EditorLinePerServingProvider._({
+    required EditorLinePerServingFamily super.from,
+    required (RecipeId, IngredientLineId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'editorLinePerServingProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$editorLinePerServingHash();
+
+  @override
+  String toString() {
+    return r'editorLinePerServingProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<({bool canToggle, bool perServing})> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ({bool canToggle, bool perServing}) create(Ref ref) {
+    final argument = this.argument as (RecipeId, IngredientLineId);
+    return editorLinePerServing(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(({bool canToggle, bool perServing}) value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<({bool canToggle, bool perServing})>(
+        value,
+      ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is EditorLinePerServingProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$editorLinePerServingHash() =>
+    r'7f838e121ef7176a6318860a1be1f4b53892ab8a';
+
+/// Whether a draft line can be switched to per serving, which needs a
+/// name, and whether it is.
+
+final class EditorLinePerServingFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          ({bool canToggle, bool perServing}),
+          (RecipeId, IngredientLineId)
+        > {
+  EditorLinePerServingFamily._()
+    : super(
+        retry: null,
+        name: r'editorLinePerServingProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether a draft line can be switched to per serving, which needs a
+  /// name, and whether it is.
+
+  EditorLinePerServingProvider call(
+    RecipeId recipeId,
+    IngredientLineId lineId,
+  ) => EditorLinePerServingProvider._(argument: (recipeId, lineId), from: this);
+
+  @override
+  String toString() => r'editorLinePerServingProvider';
+}
+
 /// Whether a saved line has no nutrition and nothing scanned for it in
 /// this edit, so the editor offers to scan its package.
 

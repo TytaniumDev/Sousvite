@@ -181,6 +181,15 @@ class EditorDraft() extends _$EditorDraft {
     );
   }
 
+  /// Switches a line between its amount for the whole recipe and for one
+  /// serving, by adding or removing "per serving" in its text.
+  void toggleLinePerServing(IngredientLineId lineId) {
+    final line = state.value?.draft.ingredientLines.firstWhereOrNull(
+      (l) => l.id == lineId,
+    );
+    if (line != null) setLineText(lineId, togglePerServing(line.rawText));
+  }
+
   /// [line] with [text] and the parts the parser read in it, filled in
   /// the same way as imported lines, with an amount per serving counted
   /// for the recipe's [servings].

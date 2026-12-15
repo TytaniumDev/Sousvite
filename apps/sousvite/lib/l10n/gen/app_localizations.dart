@@ -706,11 +706,17 @@ abstract class AppLocalizations {
   /// **'1 ½ cups rolled oats'**
   String get editor_ingredientHint;
 
-  /// Tip above the ingredient lines in the recipe editor. The words in quotes must stay as typed in English, since the app reads them.
+  /// Tooltip of the button on an ingredient line in the recipe editor that makes its amount for one serving, so the recipe uses it once per serving.
   ///
   /// In en, this message translates to:
-  /// **'End a line with “per serving” to give the amount for one serving, like “4 slices bread per serving”.'**
-  String get editor_perServingTip;
+  /// **'Amount per serving'**
+  String get editor_perServingAmount;
+
+  /// Tooltip of the same button while the line is per serving: makes its amount for the whole recipe again.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount for the whole recipe'**
+  String get editor_perRecipeAmount;
 
   /// Under an ingredient line written per serving: how much the whole recipe uses.
   ///
