@@ -12,6 +12,7 @@ void main() {
           (section: 'Broth', text: '4 cups water'),
           (section: null, text: '1 onion'),
           (section: 'Broth', text: '1 tsp salt'),
+          (section: null, text: '1 slice bread per serving'),
         ],
         steps: const [
           (section: 'Simmer', text: 'Boil.'),
@@ -26,6 +27,7 @@ void main() {
       );
 
       expect(snapshot.recipe.servings, Quantity(2));
+      expect(snapshot.ingredientLines[3].quantity, Quantity(2));
       expect(snapshot.recipe.totalTime, const Duration(minutes: 30));
       expect(snapshot.recipe.notes, 'Freezes well.');
       expect(snapshot.recipe.sourceUrl, isNull);

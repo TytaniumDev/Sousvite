@@ -45,6 +45,10 @@ void main() {
       expect(line, parseIngredientLine(line.text).copyForTest(line));
       expect(line.hashCode, line.copyForTest(line).hashCode);
       expect(line, isNot(const ParsedLine(text: 'beans')));
+      expect(
+        const ParsedLine(text: 'beans'),
+        isNot(const ParsedLine(text: 'beans', perServing: true)),
+      );
     });
 
     test('knows when it is a heading', () {
@@ -65,6 +69,10 @@ void main() {
         const ParsedLine(text: 'x', heading: 'Sauce', unit: .cup).toString(),
         'heading: Sauce, unit: cup',
       );
+      expect(
+        const ParsedLine(text: 'x', name: 'bread', perServing: true).toString(),
+        'name: bread, per serving',
+      );
     });
   });
 }
@@ -84,5 +92,6 @@ extension on ParsedLine {
     size: other.size,
     name: other.name,
     preparation: other.preparation,
+    perServing: other.perServing,
   );
 }

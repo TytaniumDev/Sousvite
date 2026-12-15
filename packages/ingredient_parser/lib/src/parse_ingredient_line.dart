@@ -17,13 +17,47 @@ import 'package:ingredient_parser/src/units.dart';
 /// count words ("3 cloves garlic"), sizes ("1 large egg"), container sizes
 /// ("1 (15 oz) can"), the same amount in another unit ("1 cup (240 ml)"),
 /// lines with no amount ("Salt to taste"), and section headings ("For the
-/// sauce:"). The rules and the corpus it is measured against are in
+/// sauce:"), and amounts for one serving ("4 slices bread per serving").
+/// The rules and the corpus it is measured against are in
 /// `test/fixtures/README.md`.
 ParsedLine parseIngredientLine(String line) {
-  final text = cleanLine(line);
-  final heading = _heading(text);
+  final cleaned = cleanLine(line);
+  final heading = _heading(cleaned);
   if (heading != null) return ParsedLine(text: line, heading: heading);
-  return (_Parts(text)..parse()).toParsedLine(line);
+  final (text, perServing) = _withoutPerServing(cleaned);
+  return (_Parts(text)..parse()).toParsedLine(line, perServing: perServing);
+}
+
+/// The words that mark a line's amount as for one serving, for writing
+/// one: "4 slices bread per serving".
+const perServingWords = 'per serving';
+
+/// Whether [line] gives its amount for one serving, "4 slices bread per
+/// serving", as [ParsedLine.perServing] says, without parsing the rest.
+bool isPerServing(String line) => _withoutPerServing(cleanLine(line)).$2;
+
+/// "per serving", "each serving", "for each person", "/serving": the
+/// amount is for one serving. Only at the end of the line or before a
+/// comma, so a note such as "(160 g per serving)" is left as it is.
+final _perServing = RegExp(
+  r'\s*,?\s*(?:(?<![A-Za-z])(?:per|each|for each|for every)\s+|/\s*)'
+  r'(?:serving|person|portion)s?(?![A-Za-z])(?=\s*(?:,|$))',
+  caseSensitive: false,
+);
+
+/// [text] without its per-serving words, and whether it had them.
+(String, bool) _withoutPerServing(String text) {
+  for (final match in _perServing.allMatches(text)) {
+    final before = text.substring(0, match.start);
+    final open = '('.allMatches(before).length - ')'.allMatches(before).length;
+    if (open > 0) continue;
+    final rest = text.substring(match.end).trimLeft();
+    return (
+      '$before${rest.isEmpty || rest.startsWith(',') ? '' : ' '}$rest',
+      true,
+    );
+  }
+  return (text, false);
 }
 
 const _sizes = [
@@ -556,7 +590,7 @@ final class _Parts(final String _cleaned) {
     _rest = match.rest;
   }
 
-  ParsedLine toParsedLine(String line) {
+  ParsedLine toParsedLine(String line, {required bool perServing}) {
     final parts = [
       for (final part in _preparation)
         for (final piece in part.split(','))
@@ -580,6 +614,7 @@ final class _Parts(final String _cleaned) {
       preparation: ordered.isEmpty
           ? null
           : ordered.map((entry) => entry.$3).join(', '),
+      perServing: perServing,
     );
   }
 }
