@@ -550,6 +550,12 @@ abstract class AppLocalizations {
   /// **'Show as garlic cloves'**
   String get recipe_showGarlicCloves;
 
+  /// Under an ingredient line written per serving, such as "4 slices bread per serving": how much one serving takes. The amount beside the line is for the whole batch.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} per serving'**
+  String recipe_perServing(String amount);
+
   /// Under an ingredient line of ginger root counted in knobs or inches, such as "1 knob ginger". Says how much minced ginger it makes; a knob or an inch makes about 1 tablespoon.
   ///
   /// In en, this message translates to:
@@ -699,6 +705,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 ½ cups rolled oats'**
   String get editor_ingredientHint;
+
+  /// Tip above the ingredient lines in the recipe editor. The words in quotes must stay as typed in English, since the app reads them.
+  ///
+  /// In en, this message translates to:
+  /// **'End a line with “per serving” to give the amount for one serving, like “4 slices bread per serving”.'**
+  String get editor_perServingTip;
+
+  /// Under an ingredient line written per serving: how much the whole recipe uses.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} for {count, plural, =1{1 serving} other{{servings} servings}}'**
+  String editor_perServingTotal(String amount, num count, String servings);
 
   /// Button that adds an ingredient line.
   ///
@@ -1538,6 +1556,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change food'**
   String get nutrition_sheetChangeFood;
+
+  /// Choice in the ingredient sheet: the amount is for the whole recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole recipe'**
+  String get nutrition_sheetPerRecipe;
+
+  /// Choice in the ingredient sheet: the amount is for one serving, and the recipe needs it once for each of its servings.
+  ///
+  /// In en, this message translates to:
+  /// **'Per serving'**
+  String get nutrition_sheetPerServing;
 
   /// Label of the weight field when the new amount can't be weighed for this food.
   ///

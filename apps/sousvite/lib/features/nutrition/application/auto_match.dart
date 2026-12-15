@@ -30,8 +30,17 @@ class AutoMatch({
   required final String Function() newId,
 }) {
   /// Matches [recipeId]'s unmatched lines.
-  Future<AutoMatchResult> matchRecipe(RecipeId recipeId) async {
-    final lines = await recipes.watchIngredientLines(recipeId).first;
+  Future<AutoMatchResult> matchRecipe(RecipeId recipeId) => recipes
+      .watchIngredientLines(recipeId)
+      .first
+      .then((lines) => matchLines(recipeId, lines));
+
+  /// Matches those of [lines], from [recipeId], that are unmatched, such as
+  /// the lines just added or renamed in the editor.
+  Future<AutoMatchResult> matchLines(
+    RecipeId recipeId,
+    Iterable<IngredientLine> lines,
+  ) async {
     final matchedIds = {
       for (final match in await foods.watchMatches(recipeId).first)
         match.ingredientLineId,

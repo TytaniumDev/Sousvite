@@ -463,3 +463,109 @@ final class MincedGingerFamily extends $Family
   @override
   String toString() => r'mincedGingerProvider';
 }
+
+/// How much one serving takes of a line written per serving, "4 slices
+/// bread per serving", in this recipe's unit system. The line's own amount
+/// is for the whole batch: 8 slices for 2 servings. Scaling makes more
+/// servings, not bigger ones, so this stays the same. Null while loading,
+/// once the line is gone, and for lines not written per serving.
+
+@ProviderFor(perServingAmount)
+final perServingAmountProvider = PerServingAmountFamily._();
+
+/// How much one serving takes of a line written per serving, "4 slices
+/// bread per serving", in this recipe's unit system. The line's own amount
+/// is for the whole batch: 8 slices for 2 servings. Scaling makes more
+/// servings, not bigger ones, so this stays the same. Null while loading,
+/// once the line is gone, and for lines not written per serving.
+
+final class PerServingAmountProvider
+    extends $FunctionalProvider<LineAmount?, LineAmount?, LineAmount?>
+    with $Provider<LineAmount?> {
+  /// How much one serving takes of a line written per serving, "4 slices
+  /// bread per serving", in this recipe's unit system. The line's own amount
+  /// is for the whole batch: 8 slices for 2 servings. Scaling makes more
+  /// servings, not bigger ones, so this stays the same. Null while loading,
+  /// once the line is gone, and for lines not written per serving.
+  PerServingAmountProvider._({
+    required PerServingAmountFamily super.from,
+    required (RecipeId, IngredientLineId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'perServingAmountProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$perServingAmountHash();
+
+  @override
+  String toString() {
+    return r'perServingAmountProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<LineAmount?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LineAmount? create(Ref ref) {
+    final argument = this.argument as (RecipeId, IngredientLineId);
+    return perServingAmount(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LineAmount? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LineAmount?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PerServingAmountProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$perServingAmountHash() => r'2051631fddad17c05d05e00e164fbb3925e761d5';
+
+/// How much one serving takes of a line written per serving, "4 slices
+/// bread per serving", in this recipe's unit system. The line's own amount
+/// is for the whole batch: 8 slices for 2 servings. Scaling makes more
+/// servings, not bigger ones, so this stays the same. Null while loading,
+/// once the line is gone, and for lines not written per serving.
+
+final class PerServingAmountFamily extends $Family
+    with $FunctionalFamilyOverride<LineAmount?, (RecipeId, IngredientLineId)> {
+  PerServingAmountFamily._()
+    : super(
+        retry: null,
+        name: r'perServingAmountProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// How much one serving takes of a line written per serving, "4 slices
+  /// bread per serving", in this recipe's unit system. The line's own amount
+  /// is for the whole batch: 8 slices for 2 servings. Scaling makes more
+  /// servings, not bigger ones, so this stays the same. Null while loading,
+  /// once the line is gone, and for lines not written per serving.
+
+  PerServingAmountProvider call(RecipeId recipeId, IngredientLineId lineId) =>
+      PerServingAmountProvider._(argument: (recipeId, lineId), from: this);
+
+  @override
+  String toString() => r'perServingAmountProvider';
+}

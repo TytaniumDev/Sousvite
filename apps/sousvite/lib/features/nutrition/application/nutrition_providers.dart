@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:sousvite/app/providers/repositories.dart';
 import 'package:sousvite/app/services/nutrition_api.dart';
+import 'package:sousvite/features/nutrition/application/auto_match.dart';
 import 'package:sousvite/features/nutrition/application/food_choice.dart';
 import 'package:sousvite/features/nutrition/application/nutrition_basis.dart';
 import 'package:sousvite/features/nutrition/application/nutrition_math.dart';
@@ -192,14 +193,29 @@ Future<ScannedProduct?> barcodeProduct(Ref ref, String barcode) =>
 /// Foods matching [query] for changing a match: bundled and cached foods
 /// first, since generic USDA data is the most accurate, then branded
 /// products found online (PRD 7.4).
+///
+/// The generic foods that best fit the query lead, ranked the way
+/// automatic matching ranks them, so "avocado" starts with "Avocados, raw,
+/// all commercial varieties" rather than every food whose name has the
+/// word, such as "Oil, avocado".
 @riverpod
 Future<List<FoodChoice>> foodSearch(Ref ref, String query) async {
   final trimmed = query.trim();
   if (trimmed.isEmpty) return const [];
-  final (saved, online) = await (
+  final (matcher, found, online) = await (
+    ref.watch(foodMatcherProvider.future),
     ref.watch(foodRepositoryProvider).searchFoods(trimmed),
     ref.watch(nutritionApiProvider).search(trimmed),
   ).wait;
+  final best = [
+    for (final ranked in matcher.rank(trimmed, limit: _bestFoods)) ranked.food,
+  ];
+  final bestIds = {for (final food in best) food.id};
+  final saved = [
+    ...best,
+    for (final food in found)
+      if (!bestIds.contains(food.id)) food,
+  ];
   final savedIds = {for (final food in saved) food.id};
   return [
     for (final food in saved) SavedFoodChoice(food),
@@ -207,5 +223,8 @@ Future<List<FoodChoice>> foodSearch(Ref ref, String query) async {
       if (!savedIds.contains(food.food.id)) OnlineFoodChoice(food),
   ];
 }
+
+/// How many of the generic foods that best fit a search lead its results.
+const _bestFoods = 5;
 
 Duration? _noRetry(int retryCount, Object error) => null;

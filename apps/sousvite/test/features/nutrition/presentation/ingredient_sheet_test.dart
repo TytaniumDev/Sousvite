@@ -102,7 +102,10 @@ void main() {
   }
 
   Future<void> save(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    final button = find.widgetWithText(FilledButton, 'Save');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
     await tester.pumpAndSettle();
   }
 
@@ -176,6 +179,31 @@ void main() {
         isNot(DateTime.utc(2026)),
       );
       expect(find.text('Save'), findsNothing);
+    });
+
+    testWidgets('saves an amount per serving for every serving', (
+      tester,
+    ) async {
+      await openSheet(tester, beans);
+
+      await tester.tap(find.text('Per serving'));
+      await tester.pumpAndSettle();
+      // The recipe makes 4 servings.
+      expect(find.textContaining('520 g · 520 kcal'), findsOneWidget);
+      await save(tester);
+
+      expect(savedBeans().rawText, '130 g black beans per serving');
+      expect(savedBeans().quantity, Quantity(520));
+      expect(foods.matches.values.single.gramWeight, 520);
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(field('130'), findsOneWidget);
+      await tester.enterText(field('black beans'), 'pinto beans');
+      await save(tester);
+
+      expect(savedBeans().rawText, '130 g pinto beans per serving');
+      expect(savedBeans().quantity, Quantity(520));
     });
 
     testWidgets('asks what a can weighs, and remembers it for the food', (
@@ -272,6 +300,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Change match'), findsOneWidget);
+      // No food yet, so no weight to correct until one is picked.
+      expect(find.widgetWithText(TextField, 'Weight'), findsNothing);
     });
 
     testWidgets('matches the whole scanned package, as one carton', (

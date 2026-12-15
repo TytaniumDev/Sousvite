@@ -54,6 +54,10 @@ class _ChangeMatchSheetState() extends ConsumerState<_ChangeMatchSheet> {
   late String _query = _search.text;
   bool _needsGrams = false;
 
+  /// Whether the weight field shows: always for a matched line, and once a
+  /// weight was needed for one with no food yet.
+  late bool _showGrams = _match != null;
+
   @override
   void dispose() {
     _search.dispose();
@@ -72,7 +76,7 @@ class _ChangeMatchSheetState() extends ConsumerState<_ChangeMatchSheet> {
     final actions = ref.read(nutritionActionsProvider);
     final grams = _enteredGrams ?? await actions.estimateWeight(line, choice);
     if (grams == null) {
-      setState(() => _needsGrams = true);
+      setState(() => _needsGrams = _showGrams = true);
       return;
     }
     await actions.chooseFood(line, choice, gramWeight: grams, current: _match);
@@ -82,7 +86,7 @@ class _ChangeMatchSheetState() extends ConsumerState<_ChangeMatchSheet> {
   Future<void> _saveWeight(NutritionMatch match) async {
     final grams = _enteredGrams;
     if (grams == null) {
-      setState(() => _needsGrams = true);
+      setState(() => _needsGrams = _showGrams = true);
       return;
     }
     await ref.read(nutritionActionsProvider).setGramWeight(match, grams);
@@ -114,18 +118,21 @@ class _ChangeMatchSheetState() extends ConsumerState<_ChangeMatchSheet> {
             style: context.textStyles.titleLarge,
           ),
           Text(_line?.rawText ?? '', style: context.textStyles.bodyMedium),
-          TextField(
-            controller: _grams,
-            keyboardType: const .numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.nutrition_weight,
-              suffixText: l10n.nutrition_unitGrams,
-              errorText: _needsGrams ? l10n.nutrition_weightNeeded : null,
+          // A line with no food yet needs a weight only once the food
+          // picked can't weigh its amount, so the search comes first.
+          if (_showGrams)
+            TextField(
+              controller: _grams,
+              keyboardType: const .numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.nutrition_weight,
+                suffixText: l10n.nutrition_unitGrams,
+                errorText: _needsGrams ? l10n.nutrition_weightNeeded : null,
+              ),
+              onChanged: (_) {
+                if (_needsGrams) setState(() => _needsGrams = false);
+              },
             ),
-            onChanged: (_) {
-              if (_needsGrams) setState(() => _needsGrams = false);
-            },
-          ),
           if (match != null)
             Row(
               mainAxisAlignment: .end,

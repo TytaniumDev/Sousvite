@@ -1,6 +1,7 @@
 import 'package:design_system/design_system.dart';
 import 'package:domain/domain.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:ingredient_parser/ingredient_parser.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sousvite/features/nutrition/nutrition.dart';
 import 'package:sousvite/features/recipe/application/jarred_garlic.dart';
@@ -8,6 +9,7 @@ import 'package:sousvite/features/recipe/application/minced_ginger.dart';
 import 'package:sousvite/features/recipe/application/recipe_data.dart';
 import 'package:sousvite/features/recipe/application/recipe_scale.dart';
 import 'package:sousvite/features/recipe/presentation/minced_ginger_hint.dart';
+import 'package:sousvite/features/recipe/presentation/per_serving_hint.dart';
 import 'package:sousvite/features/settings/settings.dart';
 import 'package:sousvite/l10n/l10n.dart';
 import 'package:sousvite/shared/units/unit_words.dart';
@@ -20,7 +22,8 @@ import 'package:sousvite/shared/units/unit_words.dart';
 ///
 /// A garlic clove amount can be tapped to show it as jarred garlic, and
 /// back, in every recipe. Ginger root in knobs or inches says under the
-/// name how much minced ginger it makes. With [opensSheet], tapping the
+/// name how much minced ginger it makes, and a line written per serving
+/// how much one serving takes. With [opensSheet], tapping the
 /// rest of the row opens the ingredient's sheet.
 class const RecipeIngredientRow({
   /// The recipe the line belongs to.
@@ -86,6 +89,7 @@ class const RecipeIngredientRow({
                       countWord: line.countWord,
                     ) !=
                     null,
+                perServing: isPerServing(line.rawText),
               ),
       ),
     );
@@ -96,8 +100,10 @@ class const RecipeIngredientRow({
             ref.watch(isLineUnmatchedProvider(recipeId, lineId))
         ? MissingNutritionMark(recipeId: recipeId, lineId: lineId)
         : null;
-    // Ginger root says how much it makes minced, above any other guide.
+    // How much one serving takes, and how much ginger root makes minced,
+    // come above any other guide.
     final guides = [
+      if (text.perServing) PerServingHint(recipeId: recipeId, lineId: lineId),
       if (text.ginger) MincedGingerHint(recipeId: recipeId, lineId: lineId),
       ?(this.guide ?? missingNutrition),
     ];

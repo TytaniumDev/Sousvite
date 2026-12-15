@@ -57,11 +57,12 @@ RecipeSnapshot buildSnapshot({
             )
             .id;
   final parsedLines = _parsedIngredients(ingredients);
+  final servings = servingsFromYield(yield) ?? Quantity.one;
   return RecipeSnapshot(
     recipe: Recipe(
       id: recipeId,
       title: title,
-      servings: servingsFromYield(yield) ?? Quantity.one,
+      servings: servings,
       createdAt: now,
       updatedAt: now,
       prepTime: prepTime,
@@ -82,6 +83,7 @@ RecipeSnapshot buildSnapshot({
             sectionId: ingredientSection(section),
           ),
           parsed,
+          servings: servings,
         ),
     ],
     ingredientSections: ingredientSections.values.toList(),

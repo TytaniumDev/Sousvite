@@ -46,6 +46,10 @@ final class const ParsedLine({
   /// Everything else about the ingredient: preparation, notes, "to
   /// taste", in the order they appear, joined with ", ".
   final String? preparation,
+
+  /// Whether the amount is for one serving, "4 slices bread per serving",
+  /// so the recipe needs it once for each of its servings.
+  final bool perServing = false,
 }) {
   /// Whether this line is a section heading.
   bool get isHeading => heading != null;
@@ -63,7 +67,8 @@ final class const ParsedLine({
       other.alternate == alternate &&
       other.size == size &&
       other.name == name &&
-      other.preparation == preparation;
+      other.preparation == preparation &&
+      other.perServing == perServing;
 
   @override
   int get hashCode => Object.hash(
@@ -78,6 +83,7 @@ final class const ParsedLine({
     size,
     name,
     preparation,
+    perServing,
   );
 
   @override
@@ -92,5 +98,6 @@ final class const ParsedLine({
     if (size != null) 'size: $size',
     if (name != null) 'name: $name',
     if (preparation != null) 'preparation: $preparation',
+    if (perServing) 'per serving',
   ].join(', ');
 }

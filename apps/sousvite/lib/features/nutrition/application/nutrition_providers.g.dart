@@ -1377,6 +1377,11 @@ final class BarcodeProductFamily extends $Family
 /// Foods matching [query] for changing a match: bundled and cached foods
 /// first, since generic USDA data is the most accurate, then branded
 /// products found online (PRD 7.4).
+///
+/// The generic foods that best fit the query lead, ranked the way
+/// automatic matching ranks them, so "avocado" starts with "Avocados, raw,
+/// all commercial varieties" rather than every food whose name has the
+/// word, such as "Oil, avocado".
 
 @ProviderFor(foodSearch)
 final foodSearchProvider = FoodSearchFamily._();
@@ -1384,6 +1389,11 @@ final foodSearchProvider = FoodSearchFamily._();
 /// Foods matching [query] for changing a match: bundled and cached foods
 /// first, since generic USDA data is the most accurate, then branded
 /// products found online (PRD 7.4).
+///
+/// The generic foods that best fit the query lead, ranked the way
+/// automatic matching ranks them, so "avocado" starts with "Avocados, raw,
+/// all commercial varieties" rather than every food whose name has the
+/// word, such as "Oil, avocado".
 
 final class FoodSearchProvider
     extends
@@ -1396,6 +1406,11 @@ final class FoodSearchProvider
   /// Foods matching [query] for changing a match: bundled and cached foods
   /// first, since generic USDA data is the most accurate, then branded
   /// products found online (PRD 7.4).
+  ///
+  /// The generic foods that best fit the query lead, ranked the way
+  /// automatic matching ranks them, so "avocado" starts with "Avocados, raw,
+  /// all commercial varieties" rather than every food whose name has the
+  /// word, such as "Oil, avocado".
   FoodSearchProvider._({
     required FoodSearchFamily super.from,
     required String super.argument,
@@ -1440,11 +1455,16 @@ final class FoodSearchProvider
   }
 }
 
-String _$foodSearchHash() => r'56bc8021e548ccfd0d8795830dba81c156d005e1';
+String _$foodSearchHash() => r'd91348d36080ec0b7bfb4f60c4379b18d260cd32';
 
 /// Foods matching [query] for changing a match: bundled and cached foods
 /// first, since generic USDA data is the most accurate, then branded
 /// products found online (PRD 7.4).
+///
+/// The generic foods that best fit the query lead, ranked the way
+/// automatic matching ranks them, so "avocado" starts with "Avocados, raw,
+/// all commercial varieties" rather than every food whose name has the
+/// word, such as "Oil, avocado".
 
 final class FoodSearchFamily extends $Family
     with $FunctionalFamilyOverride<FutureOr<List<FoodChoice>>, String> {
@@ -1460,6 +1480,11 @@ final class FoodSearchFamily extends $Family
   /// Foods matching [query] for changing a match: bundled and cached foods
   /// first, since generic USDA data is the most accurate, then branded
   /// products found online (PRD 7.4).
+  ///
+  /// The generic foods that best fit the query lead, ranked the way
+  /// automatic matching ranks them, so "avocado" starts with "Avocados, raw,
+  /// all commercial varieties" rather than every food whose name has the
+  /// word, such as "Oil, avocado".
 
   FoodSearchProvider call(String query) =>
       FoodSearchProvider._(argument: query, from: this);

@@ -11,7 +11,11 @@ import '../../../helpers/fakes/fake_folder_repository.dart';
 import '../../../helpers/fakes/fake_recipe_repository.dart';
 import '../../../helpers/fakes/recipe_fixtures.dart';
 import '../../nutrition/fakes.dart'
-    show FakeFoodRepository, FakeUserRecipePrefsRepository, NutritionFixtures;
+    show
+        FakeFoodRepository,
+        FakeUserRecipePrefsRepository,
+        NutritionFixtures,
+        emptyBundledFoods;
 
 void main() {
   const recipeId = RecipeId('r1');
@@ -54,6 +58,7 @@ void main() {
         userRecipePrefsRepositoryProvider.overrideWithValue(
           FakeUserRecipePrefsRepository(),
         ),
+        emptyBundledFoods,
       ],
     );
   });
@@ -228,6 +233,66 @@ void main() {
       expect(glazeLines.single.name, 'sugar');
     },
   );
+
+  group('per serving', () {
+    test('counts a line per serving for every serving', () async {
+      final editor = await load()
+        ..setServings(Quantity(2))
+        ..setLineText(flour, '1/2 cup flour per serving');
+      expect(
+        container.read(editorLineProvider(recipeId, flour))?.quantity,
+        Quantity.one,
+      );
+      expect(container.read(editorPerServingTotalProvider(recipeId, flour)), (
+        quantity: Quantity.one,
+        quantityMax: null,
+        unit: Unit.cup,
+        countWord: null,
+        servings: Quantity(2),
+      ));
+
+      editor.setServings(Quantity(3));
+      expect(
+        container.read(editorLineProvider(recipeId, flour))?.quantity,
+        Quantity(3, 2),
+      );
+      final added = editor.addLines(['1 egg each serving']).single;
+      expect(
+        container.read(editorLineProvider(recipeId, added))?.quantity,
+        Quantity(3),
+      );
+    });
+
+    test('leaves other lines alone', () async {
+      await load()
+        ..setLineText(flour, '1 cup flour')
+        ..setServings(Quantity(3));
+      expect(
+        container.read(editorLineProvider(recipeId, flour))?.quantity,
+        Quantity.one,
+      );
+      expect(
+        container.read(editorPerServingTotalProvider(recipeId, flour)),
+        isNull,
+      );
+    });
+  });
+
+  test('matches new and renamed lines to foods that clearly fit', () async {
+    foods.addFood(NutritionFixtures.food('Avocados, raw'));
+    final editor = await load()
+      ..setLineText(flour, '100 g avocado');
+    final added = editor.addLines(['50 g avocados']).single;
+    final unnamed = editor.addLines(['100 g']).single;
+    expect(await editor.save(), isTrue);
+
+    final matched = {
+      for (final match in foods.matches.values)
+        match.ingredientLineId: match.gramWeight,
+    };
+    expect(matched, {flour: 100, added: 50});
+    expect(matched, isNot(contains(unnamed)));
+  });
 
   test('keeps a size in the name', () async {
     (await load()).setLineText(flour, '1 large egg');

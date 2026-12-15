@@ -837,6 +837,110 @@ final class EditorLineCanScanFamily extends $Family
   String toString() => r'editorLineCanScanProvider';
 }
 
+/// The [PerServingTotal] of [lineId], or null when it isn't written per
+/// serving or has no amount.
+
+@ProviderFor(editorPerServingTotal)
+final editorPerServingTotalProvider = EditorPerServingTotalFamily._();
+
+/// The [PerServingTotal] of [lineId], or null when it isn't written per
+/// serving or has no amount.
+
+final class EditorPerServingTotalProvider
+    extends
+        $FunctionalProvider<
+          PerServingTotal?,
+          PerServingTotal?,
+          PerServingTotal?
+        >
+    with $Provider<PerServingTotal?> {
+  /// The [PerServingTotal] of [lineId], or null when it isn't written per
+  /// serving or has no amount.
+  EditorPerServingTotalProvider._({
+    required EditorPerServingTotalFamily super.from,
+    required (RecipeId, IngredientLineId) super.argument,
+  }) : super(
+         retry: null,
+         name: r'editorPerServingTotalProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$editorPerServingTotalHash();
+
+  @override
+  String toString() {
+    return r'editorPerServingTotalProvider'
+        ''
+        '$argument';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<PerServingTotal?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  PerServingTotal? create(Ref ref) {
+    final argument = this.argument as (RecipeId, IngredientLineId);
+    return editorPerServingTotal(ref, argument.$1, argument.$2);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(PerServingTotal? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<PerServingTotal?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is EditorPerServingTotalProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$editorPerServingTotalHash() =>
+    r'c93a0abb513ffd5deb07ac9a2a685a17a2afd2cc';
+
+/// The [PerServingTotal] of [lineId], or null when it isn't written per
+/// serving or has no amount.
+
+final class EditorPerServingTotalFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          PerServingTotal?,
+          (RecipeId, IngredientLineId)
+        > {
+  EditorPerServingTotalFamily._()
+    : super(
+        retry: null,
+        name: r'editorPerServingTotalProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The [PerServingTotal] of [lineId], or null when it isn't written per
+  /// serving or has no amount.
+
+  EditorPerServingTotalProvider call(
+    RecipeId recipeId,
+    IngredientLineId lineId,
+  ) =>
+      EditorPerServingTotalProvider._(argument: (recipeId, lineId), from: this);
+
+  @override
+  String toString() => r'editorPerServingTotalProvider';
+}
+
 /// Whether a saved line has no nutrition and nothing scanned for it in
 /// this edit, so the editor offers to scan its package.
 

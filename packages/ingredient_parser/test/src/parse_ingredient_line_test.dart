@@ -81,5 +81,73 @@ void main() {
     test('drops commas at the end of the name', () {
       expect(parseIngredientLine('2 eggs,').name, 'eggs');
     });
+
+    group('per serving', () {
+      test('reads an amount for one serving', () {
+        final line = parseIngredientLine('4 slices bread per serving');
+
+        expect(line.perServing, isTrue);
+        expect(line.quantity, Quantity(4));
+        expect(line.countWord, 'slice');
+        expect(line.name, 'bread');
+        expect(line.preparation, isNull);
+        expect(line.text, '4 slices bread per serving');
+      });
+
+      test('reads the ways people write it', () {
+        for (final text in [
+          '1/2 avocado each serving',
+          '1/2 avocado for each person',
+          '1/2 avocado, per serving',
+          '1/2 avocado /serving',
+          '1/2 avocado per portion',
+          '1/2 avocado PER PERSON',
+        ]) {
+          final line = parseIngredientLine(text);
+          expect(line.perServing, isTrue, reason: text);
+          expect(line.name, 'avocado', reason: text);
+          expect(line.quantity, Quantity(1, 2), reason: text);
+        }
+      });
+
+      test('keeps the notes around it', () {
+        final line = parseIngredientLine('1/2 avocado per serving, sliced');
+
+        expect(line.perServing, isTrue);
+        expect(line.name, 'avocado');
+        expect(line.preparation, 'sliced');
+        expect(
+          parseIngredientLine('1 cup rice, cooked, per serving').preparation,
+          'cooked',
+        );
+      });
+
+      test('leaves a note in parentheses alone', () {
+        final line = parseIngredientLine(
+          '640g rice (160g per serving, about 220g uncooked)',
+        );
+
+        expect(line.perServing, isFalse);
+        expect(line.quantity, Quantity(640));
+        expect(line.preparation, '160g per serving, about 220g uncooked');
+      });
+
+      test('can be checked without parsing the rest', () {
+        expect(isPerServing('4 slices bread per serving'), isTrue);
+        expect(isPerServing('4 slices bread'), isFalse);
+      });
+
+      test('needs the words on their own', () {
+        expect(
+          parseIngredientLine('1 cup chopped peppers').perServing,
+          isFalse,
+        );
+        expect(parseIngredientLine('2 servings pasta').perServing, isFalse);
+        expect(
+          parseIngredientLine('1 cup per serving sauce').perServing,
+          isFalse,
+        );
+      });
+    });
   });
 }

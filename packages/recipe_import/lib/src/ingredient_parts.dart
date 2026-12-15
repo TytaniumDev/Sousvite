@@ -10,15 +10,29 @@ import 'package:ingredient_parser/ingredient_parser.dart';
 /// An ingredient line has no field for a size, so it stays in the name as
 /// written: "1 large egg" is named "large egg". The raw text keeps
 /// everything else, such as a container size.
-IngredientLine withParsedParts(IngredientLine line, ParsedLine parsed) =>
-    line.copyWith(
-      quantity: parsed.quantity,
-      quantityMax: parsed.quantityMax,
-      unit: parsed.unit,
-      countWord: parsed.countWord,
-      name: _nameWithSize(parsed),
-      preparation: parsed.preparation,
-    );
+///
+/// An amount for one serving, "4 slices bread per serving", is stored for
+/// the whole batch: times the recipe's [servings], so 8 slices for 2
+/// servings. Everything that reads amounts, such as nutrition, the grocery
+/// list, and scaling, then works as for any other line.
+IngredientLine withParsedParts(
+  IngredientLine line,
+  ParsedLine parsed, {
+  required Quantity servings,
+}) {
+  final times = parsed.perServing ? servings : Quantity.one;
+  return line.copyWith(
+    quantity: _times(parsed.quantity, times),
+    quantityMax: _times(parsed.quantityMax, times),
+    unit: parsed.unit,
+    countWord: parsed.countWord,
+    name: _nameWithSize(parsed),
+    preparation: parsed.preparation,
+  );
+}
+
+Quantity? _times(Quantity? quantity, Quantity factor) =>
+    quantity == null ? null : quantity * factor;
 
 /// The span of [ParsedLine.text] from the size to the end of the name, or
 /// the parsed name when there is no size or they can't both be found.

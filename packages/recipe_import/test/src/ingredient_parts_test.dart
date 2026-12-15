@@ -3,7 +3,7 @@ import 'package:ingredient_parser/ingredient_parser.dart';
 import 'package:recipe_import/src/ingredient_parts.dart';
 import 'package:test/test.dart';
 
-IngredientLine _parts(String text) => withParsedParts(
+IngredientLine _parts(String text, {Quantity? servings}) => withParsedParts(
   IngredientLine(
     id: const IngredientLineId('l1'),
     recipeId: const RecipeId('r1'),
@@ -11,6 +11,7 @@ IngredientLine _parts(String text) => withParsedParts(
     sortKey: const SortKey('a'),
   ),
   parseIngredientLine(text),
+  servings: servings ?? Quantity(4),
 );
 
 void main() {
@@ -33,6 +34,24 @@ void main() {
       expect(garlic.name, 'garlic');
       expect(_parts('1 large egg').name, 'large egg');
       expect(_parts('2 Large Eggs').name, 'Large Eggs');
+    });
+
+    test('stores an amount per serving for the whole batch', () {
+      final bread = _parts('4 slices bread per serving', servings: Quantity(2));
+      expect(bread.quantity, Quantity(8));
+      expect(bread.countWord, 'slice');
+      expect(bread.name, 'bread');
+      expect(bread.rawText, '4 slices bread per serving');
+
+      final avocado = _parts('1/2-1 avocado each serving');
+      expect(avocado.quantity, Quantity(2));
+      expect(avocado.quantityMax, Quantity(4));
+
+      expect(_parts('salt per serving').quantity, isNull);
+    });
+
+    test('keeps a batch amount as written', () {
+      expect(_parts('4 slices bread').quantity, Quantity(4));
     });
 
     test('leaves a line with no name unnamed', () {

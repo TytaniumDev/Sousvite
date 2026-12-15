@@ -220,6 +220,26 @@ void main() {
   });
 
   group('foodSearch', () {
+    test('leads with the generic foods that fit best', () async {
+      final raw = _F.food('Avocados, raw');
+      final oil = _F.food('Oil, avocado');
+      foods
+        ..addFood(raw)
+        ..addFood(oil)
+        ..searchResults = [oil, raw];
+      final search = ProviderContainer.test(
+        overrides: [
+          foodRepositoryProvider.overrideWithValue(foods),
+          emptyBundledFoods,
+          nutritionApiProvider.overrideWithValue(FakeNutritionApi(const [])),
+        ],
+      );
+      final results = search.listen(foodSearchProvider('avocado'), (_, _) {});
+      await pumpEventQueue();
+
+      expect(results.read().value!.map((choice) => choice.food), [raw, oil]);
+    });
+
     test('is empty for a blank query', () async {
       final results = await settle(foodSearchProvider('  '));
       expect(results.read().value, isEmpty);
@@ -232,6 +252,7 @@ void main() {
       final online = ProviderContainer.test(
         overrides: [
           foodRepositoryProvider.overrideWithValue(foods),
+          emptyBundledFoods,
           nutritionApiProvider.overrideWithValue(
             FakeNutritionApi([
               (food: oats, nutrients: const [], portions: const []),

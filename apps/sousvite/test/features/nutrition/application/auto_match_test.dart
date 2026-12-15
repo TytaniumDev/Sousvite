@@ -96,6 +96,20 @@ void main() {
       expect(foods.matches.values.single, existing);
     });
 
+    test('matches only the lines given', () async {
+      final given = line('garlic', 'garlic', quantity: Quantity(10));
+      await recipes.saveIngredientLine(given);
+      await recipes.saveIngredientLine(
+        line('other', 'garlic', quantity: Quantity(5)),
+      );
+
+      expect(await autoMatch.matchLines(_F.recipeId, [given]), (
+        matched: 1,
+        unmatched: 0,
+      ));
+      expect(foods.matches.values.single.ingredientLineId, given.id);
+    });
+
     test('matches every recipe in the library', () async {
       await recipes.saveIngredientLine(
         line('garlic', 'garlic', quantity: Quantity(10)),
