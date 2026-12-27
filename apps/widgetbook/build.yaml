@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      # Widgetbook's generator also reports anonymous usage data to its
+      # makers on every build. We don't send data anywhere from our builds.
+      widgetbook:telemetry:
+        enabled: false

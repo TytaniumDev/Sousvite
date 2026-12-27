@@ -128,7 +128,7 @@ ENGINEERING.md §5 is the rule. In practice:
 - Icons: `Symbols.<name>_rounded` from `material_symbols_icons`; `fill: 1` for selected states.
 - A shared widget moves into `design_system` only once two features need it, takes plain values (never entities or providers), and gets golden tests in all four schemes plus 200% text scale.
 - `design_system` has no l10n: every label is a parameter, and features pass `context.l10n.*`. Amount widgets (`AmountText`, `IngredientRow`) take a `Quantity` plus a unit word from `l10n.unitWord(unit, quantity, countWord:)` in `lib/shared/units/unit_words.dart`.
-- Goldens use `designSystemGoldenTest` and are committed in two sets, `goldens/ci/` and `goldens/linux/` (update them on Linux). Every component also gets a Widgetbook entry in `apps/widgetbook/lib/src/components/`, listed in `directories.dart`; `directories_test.dart` pins the count.
+- Goldens use `designSystemGoldenTest` and are committed in two sets, `goldens/ci/` and `goldens/linux/` (update them on Linux). Every component also gets Widgetbook stories in `apps/widgetbook/lib/src/<folder>/<name>.stories.dart` (generated with `build_runner`); `widgetbook_config_test.dart` pins the count.
 - Building or changing a screen: follow the [`build-screen` skill](.claude/skills/build-screen/SKILL.md).
 
 ## Strings

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sousvite_widgetbook/src/helpers/preview.dart';
+import 'package:widgetbook/widgetbook.dart';
 
 void main() {
   group(Preview, () {
@@ -17,5 +18,31 @@ void main() {
 
       expect(tester.getSize(find.byKey(const Key('box'))).width, 500);
     });
+
+    group('as a story setup', () {
+      final args = _Args();
+
+      testWidgets('phone frames the story at a phone width', (tester) async {
+        await tester.pumpWidget(
+          Builder(builder: (context) => Preview.phone(context, box, args)),
+        );
+
+        expect(tester.getSize(find.byKey(const Key('box'))).width, 360);
+      });
+
+      testWidgets('fit lets the story size itself', (tester) async {
+        await tester.pumpWidget(
+          Builder(builder: (context) => Preview.fit(context, box, args)),
+        );
+
+        expect(tester.getSize(find.byKey(const Key('box'))).width, 500);
+      });
+    });
   });
+}
+
+/// Args for a story with none.
+class _Args() extends StoryArgs<SizedBox> {
+  @override
+  List<Arg<Object?>?> get list => [];
 }

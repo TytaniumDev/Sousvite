@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:sousvite_widgetbook/src/sousvite_widgetbook.dart';
+import 'package:sousvite_widgetbook/src/widgetbook_config.dart';
+import 'package:widgetbook/widgetbook.dart';
 
-void main() => runApp(const SousviteWidgetbook());
+void main() => runWidgetbook(widgetbookConfig);
