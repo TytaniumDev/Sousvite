@@ -1,0 +1,66 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+// dart format off
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_import, prefer_relative_imports, directives_ordering, unused_element, strict_raw_type
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+
+import 'package:widgetbook/widgetbook.dart' as _widgetbook;
+import 'package:sousvite_widgetbook/src/cooking/amount_text.stories.dart' as _sousvite_widgetbook_src_cooking_amount_text_stories;
+import 'package:sousvite_widgetbook/src/cooking/measuring_guide.stories.dart' as _sousvite_widgetbook_src_cooking_measuring_guide_stories;
+import 'package:sousvite_widgetbook/src/cooking/step_text.stories.dart' as _sousvite_widgetbook_src_cooking_step_text_stories;
+import 'package:sousvite_widgetbook/src/cooking/timer_button.stories.dart' as _sousvite_widgetbook_src_cooking_timer_button_stories;
+import 'package:sousvite_widgetbook/src/grocery/grocery_item_row.stories.dart' as _sousvite_widgetbook_src_grocery_grocery_item_row_stories;
+import 'package:sousvite_widgetbook/src/layout/fading_edges.stories.dart' as _sousvite_widgetbook_src_layout_fading_edges_stories;
+import 'package:sousvite_widgetbook/src/layout/page_scaffold.stories.dart' as _sousvite_widgetbook_src_layout_page_scaffold_stories;
+import 'package:sousvite_widgetbook/src/layout/pane_layout.stories.dart' as _sousvite_widgetbook_src_layout_pane_layout_stories;
+import 'package:sousvite_widgetbook/src/layout/reading_column.stories.dart' as _sousvite_widgetbook_src_layout_reading_column_stories;
+import 'package:sousvite_widgetbook/src/nutrition/basis_toggle.stories.dart' as _sousvite_widgetbook_src_nutrition_basis_toggle_stories;
+import 'package:sousvite_widgetbook/src/nutrition/compact_density.stories.dart' as _sousvite_widgetbook_src_nutrition_compact_density_stories;
+import 'package:sousvite_widgetbook/src/nutrition/macro_bar.stories.dart' as _sousvite_widgetbook_src_nutrition_macro_bar_stories;
+import 'package:sousvite_widgetbook/src/nutrition/macro_summary.stories.dart' as _sousvite_widgetbook_src_nutrition_macro_summary_stories;
+import 'package:sousvite_widgetbook/src/nutrition/match_status_chip.stories.dart' as _sousvite_widgetbook_src_nutrition_match_status_chip_stories;
+import 'package:sousvite_widgetbook/src/nutrition/nutrient_row.stories.dart' as _sousvite_widgetbook_src_nutrition_nutrient_row_stories;
+import 'package:sousvite_widgetbook/src/recipes/ingredient_row.stories.dart' as _sousvite_widgetbook_src_recipes_ingredient_row_stories;
+import 'package:sousvite_widgetbook/src/recipes/ingredient_split_preview.stories.dart' as _sousvite_widgetbook_src_recipes_ingredient_split_preview_stories;
+import 'package:sousvite_widgetbook/src/recipes/recipe_card.stories.dart' as _sousvite_widgetbook_src_recipes_recipe_card_stories;
+import 'package:sousvite_widgetbook/src/recipes/section_header.stories.dart' as _sousvite_widgetbook_src_recipes_section_header_stories;
+import 'package:sousvite_widgetbook/src/recipes/serving_stepper.stories.dart' as _sousvite_widgetbook_src_recipes_serving_stepper_stories;
+import 'package:sousvite_widgetbook/src/states/empty_state.stories.dart' as _sousvite_widgetbook_src_states_empty_state_stories;
+import 'package:sousvite_widgetbook/src/states/error_state.stories.dart' as _sousvite_widgetbook_src_states_error_state_stories;
+import 'package:sousvite_widgetbook/src/status/experiment_badge.stories.dart' as _sousvite_widgetbook_src_status_experiment_badge_stories;
+import 'package:sousvite_widgetbook/src/status/pro_badge.stories.dart' as _sousvite_widgetbook_src_status_pro_badge_stories;
+import 'package:sousvite_widgetbook/src/status/share_badge.stories.dart' as _sousvite_widgetbook_src_status_share_badge_stories;
+import 'package:sousvite_widgetbook/src/status/sync_status_icon.stories.dart' as _sousvite_widgetbook_src_status_sync_status_icon_stories;
+import 'package:sousvite_widgetbook/src/touch/padded_ink_well.stories.dart' as _sousvite_widgetbook_src_touch_padded_ink_well_stories;
+
+final components = <_widgetbook.Component>[
+  _sousvite_widgetbook_src_cooking_amount_text_stories.AmountTextComponent,
+  _sousvite_widgetbook_src_cooking_measuring_guide_stories.MeasuringGuideComponent,
+  _sousvite_widgetbook_src_cooking_step_text_stories.StepTextComponent,
+  _sousvite_widgetbook_src_cooking_timer_button_stories.TimerButtonComponent,
+  _sousvite_widgetbook_src_grocery_grocery_item_row_stories.GroceryItemRowComponent,
+  _sousvite_widgetbook_src_layout_fading_edges_stories.FadingEdgesComponent,
+  _sousvite_widgetbook_src_layout_page_scaffold_stories.PageScaffoldComponent,
+  _sousvite_widgetbook_src_layout_pane_layout_stories.PaneLayoutComponent,
+  _sousvite_widgetbook_src_layout_reading_column_stories.ReadingColumnComponent,
+  _sousvite_widgetbook_src_nutrition_basis_toggle_stories.BasisToggleComponent,
+  _sousvite_widgetbook_src_nutrition_compact_density_stories.CompactDensityComponent,
+  _sousvite_widgetbook_src_nutrition_macro_bar_stories.MacroBarComponent,
+  _sousvite_widgetbook_src_nutrition_macro_summary_stories.MacroSummaryComponent,
+  _sousvite_widgetbook_src_nutrition_match_status_chip_stories.MatchStatusChipComponent,
+  _sousvite_widgetbook_src_nutrition_nutrient_row_stories.NutrientRowComponent,
+  _sousvite_widgetbook_src_recipes_ingredient_row_stories.IngredientRowComponent,
+  _sousvite_widgetbook_src_recipes_ingredient_split_preview_stories.IngredientSplitPreviewComponent,
+  _sousvite_widgetbook_src_recipes_recipe_card_stories.RecipeCardComponent,
+  _sousvite_widgetbook_src_recipes_section_header_stories.SectionHeaderComponent,
+  _sousvite_widgetbook_src_recipes_serving_stepper_stories.ServingStepperComponent,
+  _sousvite_widgetbook_src_states_empty_state_stories.EmptyStateComponent,
+  _sousvite_widgetbook_src_states_error_state_stories.ErrorStateComponent,
+  _sousvite_widgetbook_src_status_experiment_badge_stories.ExperimentBadgeComponent,
+  _sousvite_widgetbook_src_status_pro_badge_stories.ProBadgeComponent,
+  _sousvite_widgetbook_src_status_share_badge_stories.ShareBadgeComponent,
+  _sousvite_widgetbook_src_status_sync_status_icon_stories.SyncStatusIconComponent,
+  _sousvite_widgetbook_src_touch_padded_ink_well_stories.PaddedInkWellComponent,
+];

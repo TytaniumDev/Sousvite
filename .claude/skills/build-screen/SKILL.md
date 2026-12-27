@@ -54,7 +54,7 @@ Only when a second feature needs it (one feature's widget stays in that feature)
 2. A test in `test/src/widgets/<name>_test.dart` with:
    - `designSystemGoldenTest(...)` from `test/helpers/golden.dart`, which renders light, dark, cooking light, cooking dark, and 200% text. Pass `width:` for widgets that fill their row. Run `flutter test --update-goldens` on Linux and commit both `goldens/ci/` and `goldens/linux/`.
    - `tester.expectMeetsGuidelines(widget)`. If the pixel contrast check misfires on thin text, pass `textContrast: false` with a comment and add the color pair to `test/src/tokens/contrast_test.dart`.
-3. A Widgetbook entry in `apps/widgetbook/`: use cases with knobs in `lib/src/components/<name>.dart`, listed in `lib/src/directories.dart`. Bump the count in `test/src/directories_test.dart`, which fails until you do.
+3. A Widgetbook entry in `apps/widgetbook/`: stories in `lib/src/<folder>/<name>.stories.dart` (copy a neighbor's shape), then `dart run build_runner build --workspace` at the root. Bump the count in `test/src/widgetbook_config_test.dart`, which fails until you do.
 4. Add the widget to DESIGN_SYSTEM.md §9.2 in the same PR.
 
 ## 6. Strings
